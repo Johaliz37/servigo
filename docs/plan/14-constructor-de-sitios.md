@@ -17,7 +17,7 @@ Fases 09 (portal público), 10 (reserva) y 13 (CSP, axe, presupuesto de JS). Dec
 ## Decisiones
 
 - **Contenido híbrido.** Unas secciones leen datos reales: servicios, productos, destacados (`is_featured`), sedes, reservas (abre el asistente), patrocinadores, mapa y contacto. Otras son texto libre guardado en la configuración: portada, sobre nosotros, CTA, galería, horario, eventos y equipo.
-- **Plan Básica/Pro.** Se guarda en `companies.site_plan` y solo lo cambia el superadmin desde `/console`. No hay cobro: la facturación sigue fuera de alcance. Cambiar de plan oculta o muestra las secciones Pro sin perder su contenido.
+- **Plan Básica/Pro.** Se guarda en `companies.site_plan` (`basic` o `pro`) y solo lo cambia el superadmin desde `/console`. No hay cobro: la facturación sigue fuera de alcance. Cambiar de plan oculta o muestra las secciones Pro sin perder su contenido.
 - **Solo fuentes del sistema** (D32). El selector ofrece pilas del sistema, sin Google Fonts, y la CSP no cambia.
 - **Fuera de alcance:**
   - el selector ES·EN, porque el multi-idioma está fuera de alcance (00 §9);
@@ -50,8 +50,8 @@ Fases 09 (portal público), 10 (reserva) y 13 (CSP, axe, presupuesto de JS). Dec
 - [x] Este archivo (antes `14-plantillas-del-sitio.md`), README del plan y D32 en `00`.
 
 ### Etapa 1 — Núcleo compartido
-- [ ] `src/shared/site-builder/`: tipos, `parseSiteConfig`, `defaultSiteConfig`, temas, fuentes, `siteVars`, secciones, menú y parsers.
-- [ ] Unitarias (`src/shared/fase14.test.ts`): colores contra los valores de la referencia, entradas hostiles, visibilidad por plan y sede, menú, alternancia de fondos y estilo de encabezado. Cobertura ≥ 90 %.
+- [x] `src/shared/site-builder/`: tipos, `parseSiteConfig`, `defaultSiteConfig`, temas, fuentes, `siteVars`, secciones, menú y parsers.
+- [x] Unitarias (`src/shared/site-builder/site-builder.test.ts`): colores contra los valores de la referencia, entradas hostiles, visibilidad por plan y sede, menú, alternancia de fondos y estilo de encabezado. Cobertura: 100 % de líneas y 96,5 % de ramas. El esquema Zod del editor y de la importación JSON está en `schema.ts`, que solo carga el panel.
 
 ### Etapa 2 — Base de datos y Worker
 - [ ] Migración `…_site_builder.sql`, que reemplaza `20261126192941_site_templates.sql` (no aplicada en producción):
