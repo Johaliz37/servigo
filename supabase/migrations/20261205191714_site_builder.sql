@@ -76,3 +76,48 @@ as $$
   from public.public_company(p_slug) c
   where c.id is not null;
 $$;
+
+-- La consola muestra el plan de cada empresa (y lo cambia por el Worker, como el estado).
+-- Cambia la forma de lo que devuelve: hay que borrarla y crearla de nuevo.
+drop function public.console_companies();
+create function public.console_companies()
+returns table (
+  id uuid,
+  name text,
+  slug text,
+  status public.company_status,
+  site_plan text,
+  branches_count int,
+  bookings_this_month int,
+  created_at timestamptz
+)
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+begin
+  if not public.is_platform_admin() then
+    raise exception 'Solo el superadmin puede ver la consola' using errcode = '42501';
+  end if;
+  return query
+    select
+      c.id,
+      c.name,
+      c.slug::text,
+      c.status,
+      c.site_plan,
+      (select count(*)::int from public.branches b where b.company_id = c.id),
+      -- "Del mes" en la zona horaria de la empresa.
+      (select count(*)::int from public.bookings k
+        where k.company_id = c.id
+          and k.starts_at >= (date_trunc('month', now() at time zone c.timezone) at time zone c.timezone)
+          and k.starts_at < ((date_trunc('month', now() at time zone c.timezone) + interval '1 month') at time zone c.timezone)),
+      c.created_at
+    from public.companies c
+    order by c.created_at desc;
+end;
+$$;
+
+revoke execute on function public.console_companies() from public, anon;
+grant execute on function public.console_companies() to authenticated, service_role;

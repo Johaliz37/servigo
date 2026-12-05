@@ -138,3 +138,42 @@ test('editor: 0 violaciones serias de axe', async ({ page }) => {
     .map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`);
   expect(serious).toEqual([]);
 });
+
+test('el superadmin cambia el plan en la consola: el editor y el sitio de la empresa lo reflejan al instante', async ({
+  page,
+  browser,
+}) => {
+  const platform = await browser.newContext();
+  const admin = await platform.newPage();
+  await admin.goto('http://localhost:5273/console/login');
+  await admin.getByLabel('Correo').fill('superadmin@servigo.local');
+  await admin.getByLabel('Contraseña', { exact: true }).fill('Servigo123!');
+  await admin.getByRole('button', { name: 'Entrar' }).click();
+  await expect(admin.getByRole('heading', { name: 'Empresas' })).toBeVisible();
+
+  const setPlan = async (label: 'Pro' | 'Básica') => {
+    const plan = admin.getByRole('combobox', { name: 'Plan del sitio de Barbería Demo' });
+    await plan.click();
+    await admin.getByRole('option', { name: label, exact: true }).click();
+    await expect(admin.getByText(`Barbería Demo: plan ${label}`)).toBeVisible();
+    await expect(plan).toHaveText(label);
+  };
+
+  try {
+    await setPlan('Pro');
+    // El dueño ve el plan Pro y puede activar las secciones Pro.
+    await openEditor(page, DEMO, 'owner@demo.local');
+    await expect(page.getByText('Plan Pro')).toBeVisible();
+    await page.getByRole('tab', { name: 'Secciones' }).click();
+    await expect(page.getByRole('switch', { name: 'Mostrar Llamado a la acción' })).toBeEnabled();
+  } finally {
+    await setPlan('Básica');
+    await platform.close();
+  }
+  // De vuelta en Básica, el sitio no muestra secciones Pro (la caché pública se purgó).
+  const proSections = await visitor(browser, `${DEMO}/s/centro`, async (p) => {
+    await expect(p.getByRole('heading', { level: 1 })).toBeVisible();
+    return p.locator('[data-section="cta"], [data-section="featured"], .w-wa').count();
+  });
+  expect(proSections).toBe(0);
+});

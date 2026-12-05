@@ -98,8 +98,13 @@ Fases 09 (portal público), 10 (reserva) y 13 (CSP, axe, presupuesto de JS). Dec
 - [x] `fase05.spec.ts` cambia color y logo en el constructor.
 
 ### Etapa 5 — Consola y plan
-- [ ] Selector Básica/Pro en `/console` (por el Worker, como el estado).
-- [x] En el editor, las secciones Pro quedan bloqueadas en Básica (con su contenido) y la galería muestra 6 o 9 fotos según el plan. El botón flotante de WhatsApp es solo de Pro (Etapa 3).
+- [x] Columna «Plan del sitio» (Básica/Pro) en `/console`. Cambia por `PATCH /api/superadmin/companies/:id/plan`, como el estado. El trigger `companies_guard_platform_fields` lo restringe al superadmin, y la ruta purga la caché del tenant y la pública, porque el plan viaja con `get_public_site`.
+- [x] `console_companies` devuelve `site_plan` (recreada en la migración de la fase, que no está en producción).
+- [x] En el editor, las secciones Pro quedan bloqueadas en Básica (con su contenido) y la galería muestra 6 o 9 fotos según el plan. El botón flotante de WhatsApp es solo de Pro.
+- [x] Pruebas:
+  - pgTAP: la consola muestra el plan y es solo del superadmin (15 pruebas en `fase14_site_builder.test.sql`);
+  - Worker: la ruta valida, exige superadmin y actualiza;
+  - E2E: el superadmin cambia demo a Pro; el editor lo muestra y habilita las secciones Pro; al volver a Básica, el sitio no muestra secciones Pro.
 
 ### Etapa 6 — «Acerca de» y calidad
 - [ ] Retirar «Acerca de»: `/acerca`, su página del panel, `get_public_about`, el enlace y su entrada en el sitemap. Su texto general pasa a «Sobre nosotros» en la configuración inicial. La tabla `about_sections` se borra en una migración posterior.

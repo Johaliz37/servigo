@@ -25,7 +25,15 @@ import { DateTimeInSede } from '@client/components/common/DateTimeInSede';
 import { PageHeader } from '@client/components/common/PageHeader';
 import { messageOf } from '@client/lib/errors';
 import { ROOT_DOMAIN } from '@client/lib/platform';
-import { useConsoleCompanies, useResendOwnerInvite, useSetCompanyStatus, type ConsoleCompany } from './api';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@client/components/ui/select';
+import type { SitePlan } from '@shared/site-builder/types';
+import {
+  useConsoleCompanies,
+  useResendOwnerInvite,
+  useSetCompanyPlan,
+  useSetCompanyStatus,
+  type ConsoleCompany,
+} from './api';
 import { CreateCompanyDialog } from './CreateCompanyDialog';
 const urlOf = (slug: string) => companyOrigin(window.location.href, ROOT_DOMAIN, slug);
 const TZ = 'America/Bogota';
@@ -33,6 +41,16 @@ const TZ = 'America/Bogota';
 export function Component() {
   const companies = useConsoleCompanies();
   const setStatus = useSetCompanyStatus();
+  const setPlan = useSetCompanyPlan();
+
+  async function changePlan(c: ConsoleCompany, plan: SitePlan) {
+    try {
+      await setPlan.mutateAsync({ id: c.id, plan });
+      toast.success(`${c.name}: plan ${plan === 'pro' ? 'Pro' : 'Básica'}`);
+    } catch (error) {
+      toast.error(messageOf(error));
+    }
+  }
   const resend = useResendOwnerInvite();
   const [creating, setCreating] = useState(false);
   const [toggling, setToggling] = useState<ConsoleCompany | null>(null);
@@ -64,6 +82,25 @@ export function Component() {
         ) : (
           <Badge variant="destructive">Suspendida</Badge>
         ),
+    },
+    {
+      accessorKey: 'plan',
+      header: 'Plan del sitio',
+      cell: ({ row }) => (
+        <Select
+          value={row.original.plan}
+          onValueChange={(v) => void changePlan(row.original, v as SitePlan)}
+          disabled={setPlan.isPending}
+        >
+          <SelectTrigger size="sm" className="w-28" aria-label={`Plan del sitio de ${row.original.name}`}>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="basic">Básica</SelectItem>
+            <SelectItem value="pro">Pro</SelectItem>
+          </SelectContent>
+        </Select>
+      ),
     },
     {
       accessorKey: 'branchesCount',

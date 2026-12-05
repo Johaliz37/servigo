@@ -1,6 +1,6 @@
 -- Fase 14: constructor de sitios (companies.site_config y site_plan, D32).
 begin;
-select plan(13);
+select plan(15);
 
 create temp table fx on commit drop as select tests.create_tenant('site-co') as a;
 alter table fx add column superadmin uuid;
@@ -46,6 +46,12 @@ select lives_ok(
   'el superadmin cambia el plan'
 );
 
+select is(
+  (select site_plan from public.console_companies() where slug = 'site-co'),
+  'pro',
+  'la consola muestra el plan de cada empresa'
+);
+
 select tests.authenticate_as((select (a ->> 'owner')::uuid from fx));
 select lives_ok(
   $$update public.companies set name = 'Empresa renombrada' where slug = 'site-co'$$,
@@ -69,6 +75,9 @@ select ok(
   not (public.get_company_by_slug('site-co') -> 'branding' ? 'site_theme'),
   'get_company_by_slug ya no expone plantillas'
 );
+
+select tests.authenticate_as((select (a ->> 'owner')::uuid from fx));
+select throws_ok($$ select * from public.console_companies() $$, '42501', null, 'console_companies: solo superadmin');
 
 select tests.clear_authentication();
 select * from finish();

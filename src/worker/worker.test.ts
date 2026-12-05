@@ -163,6 +163,36 @@ describe('worker', () => {
     expect((await req('http://localhost:5273/api/superadmin/companies', { method: 'POST' })).status).toBe(401);
   });
 
+  it('/api/superadmin/companies/:id/plan: valida el plan, exige superadmin y actualiza (fase 14)', async () => {
+    let admin = true;
+    const updates: unknown[] = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+        const url = String(input instanceof Request ? input.url : input);
+        if (url.endsWith('/rpc/is_platform_admin')) return Response.json(admin);
+        if (url.includes('/rest/v1/companies')) {
+          updates.push(JSON.parse(String(init?.body ?? 'null')));
+          return Response.json({ id: 'c1', slug: 'demo', site_plan: 'pro' });
+        }
+        return Response.json({ message: 'unexpected' }, { status: 500 });
+      }),
+    );
+    const patch = (plan: string) =>
+      req('http://localhost:5273/api/superadmin/companies/c1/plan', {
+        method: 'PATCH',
+        headers: { authorization: 'Bearer jwt', 'content-type': 'application/json' },
+        body: JSON.stringify({ plan }),
+      });
+    expect((await patch('gold')).status).toBe(400);
+    const ok = await patch('pro');
+    expect(ok.status).toBe(200);
+    expect(await ok.json()).toEqual({ id: 'c1', slug: 'demo', site_plan: 'pro' });
+    expect(updates).toEqual([{ site_plan: 'pro' }]);
+    admin = false;
+    expect((await patch('basic')).status).toBe(403);
+  });
+
   it('/api/admin/purge-tenant: owner/admin recibe la empresa fresca; staff, 403', async () => {
     let allowed = true;
     let row: CompanyBySlugRow = demoRow;

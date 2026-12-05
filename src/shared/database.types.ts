@@ -1418,6 +1418,7 @@ export type Database = {
           created_at: string;
           id: string;
           name: string;
+          site_plan: string;
           slug: string;
           status: Database['public']['Enums']['company_status'];
         }[];
