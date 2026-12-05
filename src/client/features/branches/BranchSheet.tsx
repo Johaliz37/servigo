@@ -4,6 +4,7 @@ import { useForm, useWatch, type Control } from 'react-hook-form';
 import { toast } from 'sonner';
 import { branchSchema, parseBranchHeader, type BranchInput, type BranchValues } from '@shared/content';
 import { slugify } from '@shared/format';
+import { DEFAULT_HERO_STYLE, parseHeroStyle } from '@shared/site-theme';
 import { Button } from '@client/components/ui/button';
 import {
   Form,
@@ -28,9 +29,10 @@ import { Switch } from '@client/components/ui/switch';
 import { TimezoneCombobox } from '@client/components/common/TimezoneCombobox';
 import { ImageUploader } from '@client/components/media/ImageUploader';
 import { useCompany } from '@client/app/tenant-context';
+import { HeroDesignEditor } from '@client/features/content/HeroDesignEditor';
 import { messageOf } from '@client/lib/errors';
 import { ROOT_DOMAIN } from '@client/lib/platform';
-import { cleanupReplaced, mediaUrl } from '@client/lib/media';
+import { cleanupReplaced } from '@client/lib/media';
 import { useSaveBranch, type BranchRow } from '@client/features/content/api';
 
 const EMPTY: BranchInput = {
@@ -44,7 +46,7 @@ const EMPTY: BranchInput = {
   maps_url: '',
   timezone: null,
   cover_image_path: null,
-  header: { title: '', subtitle: '', image_path: null, overlay_opacity: 0.4 },
+  header: { title: '', subtitle: '', image_path: null, ...DEFAULT_HERO_STYLE },
   own_availability: false,
   own_catalog: false,
   show_sponsors: true,
@@ -366,24 +368,24 @@ function Toggle({
 function HeaderFields({ control }: { control: Ctl }) {
   const header = useWatch({ control, name: 'header' });
   const name = useWatch({ control, name: 'name' });
-  const image = mediaUrl(header?.image_path ?? null);
-  const opacity = Number(header?.overlay_opacity ?? 0.4);
+  const cover = useWatch({ control, name: 'cover_image_path' });
 
   return (
     <div className="space-y-4 rounded-lg border p-3">
-      <p className="text-sm font-medium">Encabezado de la página de la sede</p>
+      <p className="text-sm font-medium">Portada de la página de la sede</p>
       <FormField
         control={control}
         name="header.image_path"
         render={({ field }) => (
           <FormItem>
-            <FormLabel>Imagen del encabezado</FormLabel>
+            <FormLabel>Imagen de la portada</FormLabel>
             <ImageUploader
               value={field.value ?? null}
               onChange={field.onChange}
               entity="branches"
-              label="Imagen del encabezado"
+              label="Imagen de la portada"
               aspect={16 / 9}
+              hint="Sin imagen se usa la portada de la tarjeta o la imagen principal de la empresa."
             />
           </FormItem>
         )}
@@ -418,36 +420,19 @@ function HeaderFields({ control }: { control: Ctl }) {
       </div>
       <FormField
         control={control}
-        name="header.overlay_opacity"
+        name="header"
         render={({ field }) => (
-          <FormItem>
-            <FormLabel>Oscurecer imagen ({Math.round(opacity * 100)} %)</FormLabel>
-            <FormControl>
-              <input
-                type="range"
-                min={0}
-                max={0.9}
-                step={0.05}
-                value={Number(field.value ?? 0.4)}
-                onChange={(e) => field.onChange(Number(e.target.value))}
-                className="w-full accent-primary"
-              />
-            </FormControl>
-            <FormDescription>Ayuda a que el texto se lea sobre la imagen.</FormDescription>
-          </FormItem>
+          <HeroDesignEditor
+            name="branch-hero"
+            value={parseHeroStyle(field.value)}
+            onChange={(style) => field.onChange({ ...field.value, ...style })}
+            image={header?.image_path ?? cover ?? null}
+            title={header?.title || name || 'Nombre de la sede'}
+            subtitle={header?.subtitle}
+            defaultShowLogo={false}
+          />
         )}
       />
-      <div
-        aria-label="Vista previa del encabezado"
-        className="relative flex aspect-[16/6] items-end overflow-hidden rounded-md bg-neutral-800 text-white"
-      >
-        {image && <img src={image} alt="" className="absolute inset-0 size-full object-cover" />}
-        <div className="absolute inset-0 bg-black" style={{ opacity }} />
-        <div className="relative p-4">
-          <p className="text-lg font-semibold">{header?.title || name || 'Nombre de la sede'}</p>
-          {header?.subtitle && <p className="text-sm text-white/85">{header.subtitle}</p>}
-        </div>
-      </div>
     </div>
   );
 }

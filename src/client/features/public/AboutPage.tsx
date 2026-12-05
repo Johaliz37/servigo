@@ -28,7 +28,7 @@ export function Component() {
     return (
       <div className="mx-auto max-w-3xl space-y-4 px-4 py-12" aria-busy="true" aria-label="Cargando">
         <Skeleton className="h-10 w-1/2" />
-        <Skeleton className="aspect-[16/9] w-full rounded-2xl" />
+        <Skeleton className="aspect-[4/3] w-full rounded-2xl" />
         <Skeleton className="h-24 w-full" />
       </div>
     );
@@ -56,11 +56,11 @@ export function Component() {
                 <PublicImg
                   path={s.image_path}
                   alt=""
-                  width={1600}
+                  width={1200}
                   height={900}
                   sizes="(min-width: 768px) 768px, 100vw"
                   priority={i === 0}
-                  className="aspect-[16/9] w-full rounded-2xl object-cover"
+                  className="aspect-[4/3] w-full rounded-2xl object-cover"
                 />
               )}
               {s.body && (

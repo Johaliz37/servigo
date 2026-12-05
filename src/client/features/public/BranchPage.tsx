@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { CalendarCheckIcon, MapPinIcon, PhoneIcon, SparklesIcon } from 'lucide-react';
+import { CalendarCheckIcon, MailIcon, MapPinIcon, NavigationIcon, PhoneIcon, SparklesIcon } from 'lucide-react';
 import { Link, useParams } from 'react-router';
 import {
   bookingPath,
@@ -21,8 +21,10 @@ import { isNotFound, usePublicBranch, usePublicSite } from './api';
 import { rememberBranch, useDocumentTitle } from './hooks';
 import {
   BrandPlaceholder,
+  Hero,
   ItemCard,
   ItemCardSkeleton,
+  PriceList,
   PublicImg,
   PublicNotFound,
   QueryError,
@@ -34,105 +36,181 @@ import {
 // 3.1 Encabezado
 // ---------------------------------------------------------------------------
 
-function BranchHeader({ data }: { data: PublicBranch }) {
+function useWhatsapp(data: PublicBranch) {
   const site = usePublicSite();
+  return whatsappUrl(
+    data.branch.whatsapp ?? site.data?.company.contact.whatsapp,
+    `Hola, quiero información de ${data.branch.name}`,
+  );
+}
+
+function BranchHeader({ data }: { data: PublicBranch }) {
   const { branch } = data;
-  const image = branch.header.image_path ?? branch.cover_image_path;
-  const overlay = branch.header.overlay_opacity ?? 0.4;
   const title = branch.header.title?.trim() || branch.name;
   const subtitle = branch.header.subtitle?.trim();
-  const whatsapp = whatsappUrl(
-    branch.whatsapp ?? site.data?.company.contact.whatsapp,
-    `Hola, quiero información de ${branch.name}`,
-  );
+  const whatsapp = useWhatsapp(data);
   const phone = telUrl(branch.phone);
   const maps = mapsUrl(branch);
   const address = [branch.address, branch.city].filter(Boolean).join(', ');
 
   return (
-    <section
-      data-section="header"
-      aria-labelledby="sede-title"
-      className={cn(
-        'relative isolate overflow-hidden',
-        image ? 'text-white' : 'bg-gradient-to-br from-primary/15 via-background to-background',
-      )}
-    >
-      {image && (
+    <Hero
+      hero={data.hero}
+      image={data.hero.image_path}
+      title={title}
+      titleId="sede-title"
+      section="header"
+      actions={({ primary, secondary }) => (
         <>
-          <PublicImg
-            path={image}
-            alt=""
-            width={1600}
-            height={900}
-            sizes="100vw"
-            priority
-            className="absolute inset-0 -z-10 size-full object-cover"
-          />
-          <div aria-hidden className="absolute inset-0 -z-10 bg-black" style={{ opacity: overlay }} />
-        </>
-      )}
-      <div className="mx-auto flex min-h-[22rem] max-w-6xl flex-col justify-end gap-5 px-4 py-12 sm:min-h-[28rem] sm:py-16">
-        <div className="max-w-2xl space-y-3">
-          <h1 id="sede-title" className="text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
-            {title}
-          </h1>
-          {subtitle && <p className={cn('text-lg', image ? 'text-white/90' : 'text-muted-foreground')}>{subtitle}</p>}
-          {address &&
-            (maps ? (
-              <a
-                href={maps}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={cn(
-                  'inline-flex items-center gap-1.5 text-sm underline-offset-4 hover:underline',
-                  image ? 'text-white/90' : 'text-muted-foreground',
-                )}
-              >
-                <MapPinIcon aria-hidden className="size-4 shrink-0" />
-                {address}
-                <span className="sr-only"> (abre Google Maps)</span>
-              </a>
-            ) : (
-              <p className="inline-flex items-center gap-1.5 text-sm">
-                <MapPinIcon aria-hidden className="size-4 shrink-0" />
-                {address}
-              </p>
-            ))}
-        </div>
-        <div className="flex flex-wrap gap-3">
-          <Button asChild size="lg">
+          <Button asChild size="lg" className={primary}>
             <Link to={bookingPath(branch.slug)}>
               <CalendarCheckIcon aria-hidden /> Reservar
             </Link>
           </Button>
           {whatsapp && (
-            <Button
-              asChild
-              size="lg"
-              variant="outline"
-              className={cn(image && 'border-white/60 bg-white/10 text-white hover:bg-white/20 hover:text-white')}
-            >
+            <Button asChild size="lg" variant="outline" className={secondary}>
               <a href={whatsapp} target="_blank" rel="noopener noreferrer">
                 <SocialIcon network="whatsapp" /> WhatsApp
               </a>
             </Button>
           )}
           {phone && (
-            <Button
-              asChild
-              size="lg"
-              variant="outline"
-              className={cn(image && 'border-white/60 bg-white/10 text-white hover:bg-white/20 hover:text-white')}
-            >
+            <Button asChild size="lg" variant="outline" className={secondary}>
               <a href={phone}>
                 <PhoneIcon aria-hidden /> Llamar
               </a>
             </Button>
           )}
-        </div>
+        </>
+      )}
+    >
+      {({ sub }) => (
+        <>
+          {subtitle && <p className={sub}>{subtitle}</p>}
+          {address &&
+            (maps ? (
+              <a
+                href={maps}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={cn('inline-flex items-center gap-1.5 text-sm underline-offset-4 hover:underline', sub)}
+              >
+                <MapPinIcon aria-hidden className="size-4 shrink-0" />
+                {address}
+                <span className="sr-only"> (abre Google Maps)</span>
+              </a>
+            ) : (
+              <p className={cn('inline-flex items-center gap-1.5 text-sm', sub)}>
+                <MapPinIcon aria-hidden className="size-4 shrink-0" />
+                {address}
+              </p>
+            ))}
+        </>
+      )}
+    </Hero>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Visítanos (fase 14): dirección, cómo llegar y contacto antes del footer
+// ---------------------------------------------------------------------------
+
+function VisitSection({ data }: { data: PublicBranch }) {
+  const site = usePublicSite();
+  const { branch } = data;
+  const address = [branch.address, branch.city].filter(Boolean).join(', ');
+  const maps = mapsUrl(branch);
+  const phoneText = branch.phone ?? site.data?.company.contact.phone;
+  const phone = telUrl(phoneText);
+  const whatsapp = whatsappUrl(
+    branch.whatsapp ?? site.data?.company.contact.whatsapp,
+    `Hola, quiero información de ${branch.name}`,
+  );
+  const email = site.data?.company.contact.email;
+  if (!address && !phone && !whatsapp && !email) return null;
+
+  const row = 'flex items-start gap-3 rounded-xl border bg-card p-4 text-sm';
+  const icon = 'mt-0.5 size-5 shrink-0 text-primary';
+  return (
+    <Section id="visitanos" title="Visítanos" className="bg-muted/40">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {address && (
+          <div className={row}>
+            <MapPinIcon aria-hidden className={icon} />
+            <div className="min-w-0 space-y-2">
+              <p className="font-medium">Dirección</p>
+              <p className="text-muted-foreground">{address}</p>
+              {maps && (
+                <Button asChild size="sm" variant="outline">
+                  <a href={maps} target="_blank" rel="noopener noreferrer">
+                    <NavigationIcon aria-hidden /> Cómo llegar
+                    <span className="sr-only"> (abre Google Maps)</span>
+                  </a>
+                </Button>
+              )}
+            </div>
+          </div>
+        )}
+        {(phone || whatsapp) && (
+          <div className={row}>
+            <PhoneIcon aria-hidden className={icon} />
+            <div className="min-w-0 space-y-2">
+              <p className="font-medium">Teléfono</p>
+              {phone && (
+                <a href={phone} className="block text-muted-foreground underline-offset-4 hover:underline">
+                  {phoneText}
+                </a>
+              )}
+              {whatsapp && (
+                <Button asChild size="sm" variant="outline">
+                  <a href={whatsapp} target="_blank" rel="noopener noreferrer">
+                    <SocialIcon network="whatsapp" /> Escríbenos
+                  </a>
+                </Button>
+              )}
+            </div>
+          </div>
+        )}
+        {email && (
+          <div className={row}>
+            <MailIcon aria-hidden className={icon} />
+            <div className="min-w-0 space-y-2">
+              <p className="font-medium">Correo</p>
+              <a
+                href={`mailto:${email}`}
+                className="block break-all text-muted-foreground underline-offset-4 hover:underline"
+              >
+                {email}
+              </a>
+            </div>
+          </div>
+        )}
       </div>
-    </section>
+    </Section>
+  );
+}
+
+/** Botón «Reservar» siempre a mano en móvil (la ficha tiene el suyo). */
+function MobileBookingBar({ data }: { data: PublicBranch }) {
+  const whatsapp = useWhatsapp(data);
+  return (
+    <>
+      <div aria-hidden className="h-20 sm:hidden" />
+      <div className="fixed inset-x-0 bottom-0 z-30 flex gap-2 border-t bg-background/95 p-3 backdrop-blur sm:hidden">
+        <Button asChild size="lg" className="flex-1">
+          <Link to={bookingPath(data.branch.slug)}>
+            <CalendarCheckIcon aria-hidden /> Reservar cita
+          </Link>
+        </Button>
+        {whatsapp && (
+          <Button asChild size="lg" variant="outline" className="px-3">
+            <a href={whatsapp} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp">
+              <SocialIcon network="whatsapp" />
+            </a>
+          </Button>
+        )}
+      </div>
+    </>
   );
 }
 
@@ -141,6 +219,19 @@ function BranchHeader({ data }: { data: PublicBranch }) {
 // ---------------------------------------------------------------------------
 
 function ServicesCarousel({ items, branchSlug }: { items: PublicItem[]; branchSlug: string }) {
+  // Con uno o dos servicios el carrusel deja media pantalla vacía: rejilla. La foto conserva el
+  // 4:3 con que se recorta al subirla (catálogo); otra proporción cortaría textos de la imagen.
+  if (items.length <= 2) {
+    return (
+      <ul className={cn('grid gap-6', items.length === 2 ? 'sm:grid-cols-2' : 'max-w-xl')}>
+        {items.map((item) => (
+          <li key={item.id}>
+            <ItemCard item={item} branchSlug={branchSlug} />
+          </li>
+        ))}
+      </ul>
+    );
+  }
   return (
     <SnapCarousel
       items={items}
@@ -260,13 +351,17 @@ export function Component() {
 
       {products.length > 0 && (
         <Section id="productos" section="products" title="Productos" className="pt-0 sm:pt-0">
-          <ul className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-            {products.map((p) => (
-              <li key={p.id}>
-                <ItemCard item={p} branchSlug={slug} />
-              </li>
-            ))}
-          </ul>
+          {products.some((p) => p.cover) ? (
+            <ul className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+              {products.map((p) => (
+                <li key={p.id}>
+                  <ItemCard item={p} branchSlug={slug} />
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <PriceList items={products} branchSlug={slug} />
+          )}
         </Section>
       )}
 
@@ -285,6 +380,9 @@ export function Component() {
           <SocialLinks links={socials} large />
         </Section>
       )}
+
+      <VisitSection data={data!} />
+      <MobileBookingBar data={data!} />
     </>
   );
 }

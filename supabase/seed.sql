@@ -56,6 +56,9 @@ values
 update public.companies set booking_settings = booking_settings || '{"auto_confirm": true, "require_email": true}'
 where slug = 'spa';
 
+-- Fase 14: spa usa la plantilla Elegante (demo se queda en Clásica) para cubrir ambas en E2E.
+update public.companies set site_theme = '{"template": "elegant"}' where slug = 'spa';
+
 insert into public.branches (id, company_id, slug, name, address, city, phone, own_availability, sort_order, header)
 values
   ('20000000-0000-4000-a000-000000000001', '10000000-0000-4000-a000-000000000001', 'centro', 'Sede Centro',

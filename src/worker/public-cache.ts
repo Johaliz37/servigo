@@ -4,6 +4,7 @@
  * usarse sin tener que enumerarlas (la Cache API no borra por prefijo).
  */
 import type { TenantCompany } from '@shared/tenant';
+import { withBranchHero, withSiteHero } from './hero';
 import { rpcJson } from './supabase';
 import { edgeCache } from './tenant';
 
@@ -16,6 +17,11 @@ const VERSION_TTL_SECONDS = 86_400;
 export const PUBLIC_CACHE_CONTROL = `public, max-age=${PUBLIC_TTL_SECONDS}, stale-while-revalidate=300`;
 
 const ORIGIN = 'https://public-cache.servigo.internal';
+/**
+ * Forma de lo guardado. Subirla cuando cambie lo que el Worker añade a las RPC (fase 14: `hero`),
+ * para que tras un despliegue no se sirvan entradas viejas.
+ */
+const SCHEMA = 's2';
 const versionKey = (companyId: string) => new Request(`${ORIGIN}/${companyId}/version`);
 
 async function publicVersion(cache: Cache, companyId: string): Promise<string> {
@@ -39,7 +45,7 @@ export interface PublicRead<T> {
 
 /**
  * Lee una RPC pública con caché. `key` identifica la consulta dentro de la empresa
- * (p. ej. `branch/centro`).
+ * (p. ej. `branch/centro`). `transform` completa los datos de la RPC antes de guardarlos.
  */
 export async function readPublic<T>(
   env: Env,
@@ -47,17 +53,19 @@ export async function readPublic<T>(
   key: string,
   fn: string,
   args: Record<string, unknown>,
+  transform?: (data: T) => T | Promise<T>,
 ): Promise<PublicRead<T>> {
   const cache = edgeCache();
   const version = cache ? await publicVersion(cache, company.id) : '0';
-  const request = new Request(`${ORIGIN}/${company.id}/v${version}/${key}`);
+  const request = new Request(`${ORIGIN}/${company.id}/v${version}/${SCHEMA}/${key}`);
   const hit = await cache?.match(request);
   if (hit) {
     const body = await hit.text();
     return { data: JSON.parse(body) as T | null, body };
   }
 
-  const data = await rpcJson<T>(env, fn, args);
+  const raw = await rpcJson<T>(env, fn, args);
+  const data = raw !== null && transform ? await transform(raw) : raw;
   const body = JSON.stringify(data);
   const ttl = data === null ? MISSING_TTL_SECONDS : PUBLIC_TTL_SECONDS;
   await cache?.put(
@@ -70,12 +78,30 @@ export async function readPublic<T>(
 /** Lecturas públicas con nombre (la misma clave sirve al endpoint y a los meta del HTML). */
 export const publicReads = {
   site: <T>(env: Env, company: TenantCompany) =>
-    readPublic<T>(env, company, 'site', 'get_public_site', { p_slug: company.slug }),
+    readPublic<T>(
+      env,
+      company,
+      'site',
+      'get_public_site',
+      { p_slug: company.slug },
+      (d) => withSiteHero(company, d as never) as T,
+    ),
   branch: <T>(env: Env, company: TenantCompany, branchSlug: string) =>
-    readPublic<T>(env, company, `branch/${encodeURIComponent(branchSlug)}`, 'get_public_branch', {
-      p_slug: company.slug,
-      p_branch_slug: branchSlug,
-    }),
+    readPublic<T>(
+      env,
+      company,
+      `branch/${encodeURIComponent(branchSlug)}`,
+      'get_public_branch',
+      {
+        p_slug: company.slug,
+        p_branch_slug: branchSlug,
+      },
+      async (d) => {
+        // Sin imagen propia, la sede usa la de la portada de la empresa (lectura cacheada).
+        const site = await publicReads.site<{ company: { hero_image_path: string | null } }>(env, company);
+        return withBranchHero(company, d as never, site.data?.company.hero_image_path) as T;
+      },
+    ),
   item: <T>(env: Env, company: TenantCompany, branchSlug: string, id: string) =>
     readPublic<T>(env, company, `item/${encodeURIComponent(branchSlug)}/${id}`, 'get_public_item', {
       p_slug: company.slug,
