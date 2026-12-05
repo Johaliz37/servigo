@@ -268,7 +268,9 @@
   .w-kicker {
     max-width: 46ch;
     margin: 22px 0 30px;
-    color: var(--w-c1-clara);
+    /* Sobre la foto con velo oscuro: el principal aclarado y llevado hacia el blanco, para que
+       se lea aunque la marca sea oscura (el degradado impide que axe lo mida). */
+    color: color-mix(in srgb, var(--w-c1-clara) 45%, #fff);
     font-size: 14px;
     font-weight: 600;
     letter-spacing: 0.12em;

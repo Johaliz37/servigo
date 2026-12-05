@@ -38,7 +38,7 @@ flowchart LR
 | --- | --- | --- |
 | Worker | Resuelve el tenant por el `Host`, sirve el HTML con meta/SEO, el esqueleto y los datos iniciales, y expone `/api/public/*`, `/api/bookings/*`, `/api/admin/*`, `/api/superadmin/*`, `/api/client-errors` y `/api/health`. Pone las cabeceras de seguridad (CSP con nonce) y registra una línea JSON por petición | `src/worker/` |
 | SPA | Sitio público (sin supabase-js en el JS inicial), panel `/admin` y consola `/console`, con carga diferida por ruta | `src/client/` |
-| Compartido | Esquemas Zod, motor de cupos, precios, calendario, dashboard y privacidad. TS puro, usado por el Worker, la SPA y las pruebas | `src/shared/` |
+| Compartido | Esquemas Zod, motor de cupos, precios, calendario, dashboard, privacidad y el núcleo del constructor de sitios (`site-builder/`). TS puro, usado por el Worker, la SPA y las pruebas | `src/shared/` |
 | Base de datos | Esquema, RLS, triggers y RPC. Una migración por cambio | `supabase/migrations/` |
 
 ## 2. Tenants
@@ -48,6 +48,7 @@ flowchart LR
 - El Worker busca la empresa con `get_company_by_slug` y la guarda en caché. Si no existe, responde 404 desde el Worker.
 - Los slugs reservados viven en la tabla `reserved_slugs`.
 - En local se usa `{slug}.localhost:5273`.
+- **Diseño del sitio** (constructor, fase 14, D32): cada empresa lo arma en `/admin/sitio` y se guarda en `companies.site_config`. El plan (`companies.site_plan`: Básica o Pro) lo cambia el superadmin en `/console`. Un solo renderizador, alimentado por `buildSitePage` (`src/shared/site-builder/`), pinta el sitio publicado y la vista previa del editor. El esqueleto del Worker escribe el mismo HTML del encabezado y la portada, y una prueba de paridad lo compara con React.
 
 ## 3. Seguridad
 
@@ -102,7 +103,7 @@ sequenceDiagram
 
 ## 5. Rendimiento y límites gratuitos
 
-- **JS inicial del sitio público** ≤ 150 KiB gzip; hoy 147,9 KiB en 3 archivos (chunk `core`). Lo vigila `scripts/check-bundle.mjs` en CI.
+- **JS inicial del sitio público** ≤ 150 KiB gzip; hoy 148,2 KiB en 3 archivos (chunk `core`); el editor del constructor carga aparte. Lo vigila `scripts/check-bundle.mjs` en CI.
 - **Esqueleto estático y datos de la página en el HTML** (D27): LCP de 1,6–1,9 s en Lighthouse con perfil 4G.
 - **Imágenes**:
   - WebP comprimidas en el navegador;

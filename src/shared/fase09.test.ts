@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { effectivePrice } from './pricing';
 import {
-  aboutPath,
   bookingPath,
   discountDeadline,
   discountOff,
@@ -25,8 +24,6 @@ describe('rutas públicas', () => {
     expect(itemPath('centro', { id: ID, kind: 'product' })).toBe(`/s/centro/productos/${ID}`);
     expect(bookingPath('centro')).toBe('/s/centro/reservar');
     expect(bookingPath('centro', ID)).toBe(`/s/centro/reservar/${ID}`);
-    expect(aboutPath()).toBe('/acerca');
-    expect(aboutPath('norte')).toBe('/acerca#sede-norte');
   });
 
   it('reconoce las rutas con meta propios', () => {
@@ -121,13 +118,13 @@ describe('robots y sitemap', () => {
     );
   });
 
-  it('sitemap con «Acerca de» visible y caracteres escapados', () => {
+  it('sitemap con sedes y fichas, y caracteres escapados', () => {
     const xml = sitemapXml('https://demo.roquintech.com', {
-      about_visible: true,
       branches: [{ slug: 'centro', items: [{ id: ID, kind: 'product' }] }],
     });
-    expect(xml).toContain('<loc>https://demo.roquintech.com/acerca</loc>');
+    expect(xml).toContain('<loc>https://demo.roquintech.com/</loc>');
+    expect(xml).not.toContain('/acerca');
     expect(xml).toContain(`<loc>https://demo.roquintech.com/s/centro/productos/${ID}</loc>`);
-    expect(sitemapXml('https://x.test/?a=1&b', { about_visible: false, branches: [] })).toContain('&amp;b');
+    expect(sitemapXml('https://x.test/?a=1&b', { branches: [] })).toContain('&amp;b');
   });
 });

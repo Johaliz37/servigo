@@ -111,7 +111,10 @@ function SiteEditor({ source, site }: { source: DraftSource; site: PublicSite })
   const [resetOpen, setResetOpen] = useState(false);
   const [discardOpen, setDiscardOpen] = useState(false);
   const plan = planOf(row);
-  const dirty = !sameDraft(draft, baseline);
+  // Sin diseño publicado, el sitio usa la configuración genérica: «Guardar» publica la inicial.
+  const unpublished = row.site_config === null;
+  const changed = !sameDraft(draft, baseline);
+  const dirty = unpublished || changed;
   const update: Update = (fn) => setDraft(fn);
 
   // Imágenes subidas en esta sesión: las que no queden en el sitio se borran del Storage.
@@ -124,18 +127,18 @@ function SiteEditor({ source, site }: { source: DraftSource; site: PublicSite })
   // Respaldo local: si se cierra la pestaña sin guardar, se ofrece recuperar el borrador.
   useEffect(() => {
     if (backup) return;
-    writeBackup(company.id, dirty ? draft : null);
-  }, [draft, dirty, backup, company.id]);
+    writeBackup(company.id, changed ? draft : null);
+  }, [draft, changed, backup, company.id]);
 
   useEffect(() => {
-    if (!dirty) return;
+    if (!changed) return;
     const warn = (e: BeforeUnloadEvent) => e.preventDefault();
     window.addEventListener('beforeunload', warn);
     return () => window.removeEventListener('beforeunload', warn);
-  }, [dirty]);
+  }, [changed]);
   const blocker = useBlocker(
     ({ currentLocation, nextLocation }) =>
-      dirty && !save.isPending && currentLocation.pathname !== nextLocation.pathname,
+      changed && !save.isPending && currentLocation.pathname !== nextLocation.pathname,
   );
 
   // Vista previa: inicio o una sede (con una sola sede, esa).
@@ -241,13 +244,23 @@ function SiteEditor({ source, site }: { source: DraftSource; site: PublicSite })
             <ExternalLinkIcon aria-hidden /> Ver mi sitio<span className="sr-only"> (pestaña nueva)</span>
           </a>
         </Button>
-        <Button size="sm" variant="outline" disabled={!dirty || save.isPending} onClick={() => setDiscardOpen(true)}>
+        <Button size="sm" variant="outline" disabled={!changed || save.isPending} onClick={() => setDiscardOpen(true)}>
           Descartar
         </Button>
         <Button size="sm" disabled={!dirty || save.isPending} onClick={() => void publish()}>
           {save.isPending ? 'Guardando…' : 'Guardar'}
         </Button>
       </div>
+
+      {unpublished && !backup && (
+        <Alert className="m-4 mb-0 w-auto">
+          <AlertTitle>Tu diseño aún no está publicado</AlertTitle>
+          <AlertDescription>
+            Partimos de un diseño con tus colores, tu descripción y tu texto de «Acerca de». Ajústalo y pulsa Guardar
+            para publicarlo.
+          </AlertDescription>
+        </Alert>
+      )}
 
       {backup && (
         <Alert className="m-4 mb-0 w-auto">

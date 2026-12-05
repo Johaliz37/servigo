@@ -149,17 +149,15 @@ describe('API pública del sitio', () => {
     const calls = mockSupabase({});
     expect((await req('/api/public/branch/a--b')).status).toBe(404);
     expect((await req('/api/public/item/centro/no-es-uuid')).status).toBe(404);
-    expect((await req('/api/public/about?branch=-x')).status).toBe(404);
     expect(calls).toEqual([]);
   });
 
-  it('/item y /about pasan la sede y el ítem', async () => {
-    const calls = mockSupabase({ get_public_item: item, get_public_about: [] });
+  it('/item pasa la sede y el ítem; «Acerca de» ya no existe (fase 14)', async () => {
+    const calls = mockSupabase({ get_public_item: item });
     expect((await req(`/api/public/item/centro/${ITEM_ID.toUpperCase()}`)).status).toBe(200);
-    expect((await req('/api/public/about?branch=norte')).status).toBe(200);
+    expect((await req('/api/public/about')).status).toBe(404);
     expect(calls).toEqual([
       { fn: 'get_public_item', args: { p_slug: 'demo', p_branch_slug: 'centro', p_item_id: ITEM_ID } },
-      { fn: 'get_public_about', args: { p_slug: 'demo', p_branch_slug: 'norte' } },
     ]);
   });
 
@@ -184,7 +182,6 @@ describe('SEO por tenant', () => {
   it('sitemap.xml lista inicio, sedes y fichas', async () => {
     mockSupabase({
       get_public_sitemap: {
-        about_visible: false,
         branches: [{ slug: 'centro', items: [{ id: ITEM_ID, kind: 'service' }] }],
       },
     });
@@ -228,8 +225,8 @@ describe('SEO por tenant', () => {
     expect((await lookupPage(env, company, `/s/centro/productos/${ITEM_ID}`)).status).toBe(404);
     mockSupabase({ get_public_site: { company: { hero_image_path: null }, branches: [] } });
     expect((await lookupPage(env, company, '/s/nada')).status).toBe(404);
-    expect(await lookupPage(env, company, '/acerca')).toEqual({
-      meta: null,
+    expect(await lookupPage(env, company, '/privacidad')).toEqual({
+      meta: { title: 'Política de privacidad · Barbería Demo' },
       status: 200,
       data: {
         site: {
@@ -293,7 +290,6 @@ function siteFixture(branches: number, over: Partial<PublicSite> = {}): PublicSi
       sort_order: i,
     })),
     socials_company: [],
-    about_visible: false,
     config: defaultSiteConfig({ name: 'Barbería Demo', description: 'Cortes clásicos' }),
     plan: 'basic',
     ...over,
@@ -318,7 +314,6 @@ const fullBranch = {
   products: [],
   sponsors: [],
   socials: [],
-  about_branch_visible: false,
 } as unknown as PublicBranch;
 
 describe('esqueleto estático', () => {

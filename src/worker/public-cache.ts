@@ -3,6 +3,7 @@
  * y una **versión** por empresa. Purgar = cambiar la versión: las claves viejas dejan de
  * usarse sin tener que enumerarlas (la Cache API no borra por prefijo).
  */
+import { defaultSiteConfig } from '@shared/site-builder/defaults';
 import { parseSiteConfig, parseSitePlan } from '@shared/site-builder/parse';
 import type { TenantCompany } from '@shared/tenant';
 import { rpcJson } from './supabase';
@@ -28,13 +29,17 @@ const SCHEMA = 's3';
  * El sitio sale con la configuración del constructor ya normalizada (D32): el navegador del
  * visitante no carga el parser, y una fila vieja o rota nunca llega al renderizador.
  */
-function withSiteConfig<T extends { config?: unknown; plan?: unknown; company?: { name?: string } }>(
-  company: TenantCompany,
-  data: T,
-): T {
+function withSiteConfig<
+  T extends { config?: unknown; plan?: unknown; company?: { name?: string; seo?: { description?: string } } },
+>(company: TenantCompany, data: T): T {
+  const name = data.company?.name ?? company.name;
   return {
     ...data,
-    config: parseSiteConfig(data.config, { companyId: company.id, name: data.company?.name ?? company.name }),
+    // Sin diseño guardado, la configuración inicial (con la descripción de la empresa en la portada).
+    config:
+      data.config == null
+        ? defaultSiteConfig({ name, description: data.company?.seo?.description ?? null })
+        : parseSiteConfig(data.config, { companyId: company.id, name }),
     plan: parseSitePlan(data.plan),
   };
 }
@@ -112,11 +117,6 @@ export const publicReads = {
       p_slug: company.slug,
       p_branch_slug: branchSlug,
       p_item_id: id,
-    }),
-  about: <T>(env: Env, company: TenantCompany, branchSlug: string | null) =>
-    readPublic<T>(env, company, `about/${branchSlug ? encodeURIComponent(branchSlug) : ''}`, 'get_public_about', {
-      p_slug: company.slug,
-      p_branch_slug: branchSlug,
     }),
   bookingForm: <T>(env: Env, company: TenantCompany, branchSlug: string, serviceId: string) =>
     readPublic<T>(env, company, `booking-form/${encodeURIComponent(branchSlug)}/${serviceId}`, 'get_booking_form', {

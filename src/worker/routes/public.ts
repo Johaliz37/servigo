@@ -128,13 +128,6 @@ publicRoutes.get('/item/:branchSlug/:id', (c) => {
   );
 });
 
-publicRoutes.get('/about', (c) => {
-  const raw = c.req.query('branch');
-  const slug = raw ? branchSlugParam.safeParse(raw) : null;
-  if (slug && !slug.success) return apiError(c, 404, 'not_found', 'Esta sede no existe');
-  return sendPublic(c, () => publicReads.about(c.env, c.get('company')!, slug?.data ?? null), 'Esta empresa no existe');
-});
-
 /** Política de privacidad (fase 13, D31): `policy` null = la SPA usa la plantilla. */
 publicRoutes.get('/privacy', (c) =>
   sendPublic(c, () => publicReads.privacy(c.env, c.get('company')!), 'Esta empresa no existe'),

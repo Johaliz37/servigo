@@ -70,8 +70,7 @@ as $$
       from public.branches b
       where b.company_id = c.id and b.is_active
     ), '[]'::jsonb),
-    'socials_company', public.public_socials(c.id, null),
-    'about_visible', public.public_about_visible(c.id)
+    'socials_company', public.public_socials(c.id, null)
   )
   from public.public_company(p_slug) c
   where c.id is not null;
@@ -121,3 +120,76 @@ $$;
 
 revoke execute on function public.console_companies() from public, anon;
 grant execute on function public.console_companies() to authenticated, service_role;
+
+-- «Acerca de» se retira del sitio público: su texto general pasa a la sección «Sobre nosotros»
+-- del constructor. La tabla about_sections se conserva (sus datos siguen disponibles) y se
+-- borrará en una migración posterior.
+create or replace function public.get_public_branch(p_slug text, p_branch_slug text)
+returns jsonb
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select jsonb_build_object(
+    'branch', jsonb_build_object(
+      'id', b.id,
+      'slug', b.slug,
+      'name', b.name,
+      'city', b.city,
+      'header', b.header,
+      'cover_image_path', b.cover_image_path,
+      'address', b.address,
+      'phone', b.phone,
+      'whatsapp', b.whatsapp,
+      'maps_url', b.maps_url,
+      'timezone', coalesce(b.timezone, c.timezone)
+    ),
+    'services', coalesce((
+      select jsonb_agg(pc.item order by pc.sort_order, pc.name)
+      from public.public_catalog(b.id) pc where pc.kind = 'service'
+    ), '[]'::jsonb),
+    'products', coalesce((
+      select jsonb_agg(pc.item order by pc.sort_order, pc.name)
+      from public.public_catalog(b.id) pc where pc.kind = 'product'
+    ), '[]'::jsonb),
+    'sponsors', case when b.show_sponsors then coalesce((
+      select jsonb_agg(jsonb_build_object(
+        'name', s.name, 'description', s.description, 'image_path', s.image_path, 'url', s.url
+      ) order by s.sort_order, s.created_at)
+      from public.sponsors s
+      where s.branch_id = b.id and s.is_visible
+    ), '[]'::jsonb) else '[]'::jsonb end,
+    'socials', public.public_socials(c.id, b.id)
+  )
+  from public.public_company(p_slug) c
+  join lateral public.public_branch(c.id, p_branch_slug) b on b.id is not null
+  where c.id is not null;
+$$;
+
+create or replace function public.get_public_sitemap(p_slug text)
+returns jsonb
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select jsonb_build_object(
+    'branches', coalesce((
+      select jsonb_agg(jsonb_build_object(
+        'slug', b.slug,
+        'items', coalesce((
+          select jsonb_agg(jsonb_build_object('id', pc.item_id, 'kind', pc.kind) order by pc.kind, pc.sort_order, pc.name)
+          from public.public_catalog(b.id) pc
+        ), '[]'::jsonb)
+      ) order by b.sort_order, b.name)
+      from public.branches b
+      where b.company_id = c.id and b.is_active
+    ), '[]'::jsonb)
+  )
+  from public.public_company(p_slug) c
+  where c.id is not null;
+$$;
+
+drop function public.get_public_about(text, text);
+drop function public.public_about_visible(uuid, uuid);

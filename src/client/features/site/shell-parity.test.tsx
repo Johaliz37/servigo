@@ -50,7 +50,6 @@ function site(config: SiteConfig, branches = 1, name = 'Barbería "Demo" & Co'):
       sort_order: i,
     })),
     socials_company: [],
-    about_visible: false,
     config,
     plan: 'pro',
   };
@@ -74,7 +73,6 @@ const branch = {
   products: [],
   sponsors: [],
   socials: [],
-  about_branch_visible: false,
 } as unknown as PublicBranch;
 
 function both(input: SitePageInput, logoUrl: string | null) {

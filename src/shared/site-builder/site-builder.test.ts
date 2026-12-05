@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { contrastRatio } from '../color';
 import { colorScale, footerColor, mix, normalizeHex, onColor, siteVars, siteVarsStyle } from './colors';
 import { applyTheme, defaultSiteConfig, resolveBrand, setColorMode } from './defaults';
 import { FONTS, fontStack } from './fonts';
@@ -37,7 +38,6 @@ const refLum = (h: string) => {
   }) as [number, number, number];
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 };
-const refSobre = (h: string) => (refLum(h) > 0.42 ? '#1c1b19' : '#ffffff');
 const refEscalas = (b: string, fondo: string) => ({
   base: b,
   oscura: refMix(b, '#000', 0.4),
@@ -88,7 +88,6 @@ describe('fase 14: colores del constructor (espec. §6)', () => {
         soft: ref.suave,
         softDark: ref.suaveOscura,
       });
-      expect(onColor(c)).toBe(refSobre(c));
       expect(footerColor(c, 'dark')).toBe(refPie(c, true));
       expect(footerColor(c, 'light')).toBe(refPie(c, false));
     }
@@ -98,9 +97,24 @@ describe('fase 14: colores del constructor (espec. §6)', () => {
     const s = colorScale('#2bb3c0', '#071c2a');
     expect(s.dark).toBe('#1a6b73');
     expect(s.light).toBe('#75ced6');
-    expect(onColor('#2bb3c0')).toBe('#ffffff');
+    // Turquesa de Marea: la referencia ponía texto blanco (2,6:1); el más legible es el oscuro.
+    expect(onColor('#2bb3c0')).toBe('#1c1b19');
+    expect(onColor('#0b2a3f')).toBe('#ffffff');
     expect(onColor('#f4d58d')).toBe('#1c1b19');
     expect(footerColor('#0b2a3f', 'dark')).toBe('#061520');
+  });
+
+  it('el texto sobre un color es el de mayor contraste (≥ 4,5:1 en los colores de los temas)', () => {
+    for (const c of SAMPLE_COLORS) {
+      const fg = onColor(c);
+      const other = fg === '#ffffff' ? '#1c1b19' : '#ffffff';
+      expect(contrastRatio(c, fg)!).toBeGreaterThanOrEqual(contrastRatio(c, other)!);
+    }
+    for (const t of Object.values(THEMES)) {
+      for (const c of [t.brand.primary, t.brand.secondary, t.colors.accent]) {
+        expect(contrastRatio(c, onColor(c))!).toBeGreaterThanOrEqual(4.5);
+      }
+    }
   });
 
   it('normalizeHex acepta #rgb y #rrggbb, y rechaza lo demás', () => {

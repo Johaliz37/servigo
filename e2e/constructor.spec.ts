@@ -177,3 +177,29 @@ test('el superadmin cambia el plan en la consola: el editor y el sitio de la emp
   });
   expect(proSections).toBe(0);
 });
+
+test('los 4 temas: 0 violaciones serias de axe en el sitio (vista previa con el contenido real de spa)', async ({
+  page,
+}) => {
+  test.setTimeout(90_000);
+  await openEditor(page, SPA, 'owner@spa.local');
+  await page.getByRole('tab', { name: 'Tema y colores' }).click();
+  const found: string[] = [];
+  // La vista previa usa el mismo renderizador que el sitio publicado (criterio 6).
+  for (const theme of ['Nocturno', 'Marea', 'Clásico claro', 'Huerta']) {
+    await page.getByRole('button', { name: new RegExp(`^${theme}`) }).click();
+    await page.waitForTimeout(300);
+    const result = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+      .include('[data-testid="site-preview"]')
+      .analyze();
+    for (const v of result.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')) {
+      found.push(`${theme} → ${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`);
+    }
+  }
+  expect(found).toEqual([]);
+  // No se guarda nada: el borrador se descarta.
+  await page.getByRole('button', { name: 'Descartar' }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Descartar' }).click();
+  await expect(page.getByRole('button', { name: 'Guardar', exact: true })).toBeDisabled();
+});

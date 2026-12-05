@@ -166,38 +166,6 @@ test('sedes: no se puede inactivar la última activa ni borrar una sede con rese
   await expect(page.getByText('Sede Norte activada')).toBeVisible();
 });
 
-test('acerca de: la general visible y la de una sede oculta se guardan por separado', async ({ page }) => {
-  await login(page, 'owner@demo.local');
-  await page.goto(`${DEMO}/admin/contenido/acerca`);
-
-  const general = page.getByRole('tabpanel', { name: 'General' });
-  await general.getByLabel('Título').fill('Nuestra historia');
-  await general.getByLabel('Texto').fill('## Desde 2010\n\nCortes con **estilo**.');
-  const generalVisible = general.getByRole('switch', { name: 'Visible para clientes' });
-  if (!(await generalVisible.isChecked())) await generalVisible.click();
-  await general.getByRole('button', { name: 'Vista previa' }).click();
-  await expect(general.getByRole('heading', { name: 'Desde 2010' })).toBeVisible();
-  await general.getByRole('button', { name: 'Guardar' }).click();
-  await expect(page.getByText('Guardado y visible en el sitio')).toBeVisible();
-
-  await page.getByRole('tab', { name: 'Sede Norte' }).click();
-  const norte = page.getByRole('tabpanel', { name: 'Sede Norte' });
-  const visible = norte.getByRole('switch', { name: 'Visible para clientes' });
-  if (await visible.isChecked()) await visible.click();
-  await norte.getByLabel('Título').fill('Sede Norte');
-  await norte.getByRole('button', { name: 'Guardar' }).click();
-  await expect(page.getByText('Guardado (oculto para los clientes)')).toBeVisible();
-
-  await page.reload();
-  await expect(
-    page.getByRole('tabpanel', { name: 'General' }).getByRole('switch', { name: 'Visible para clientes' }),
-  ).toBeChecked();
-  await page.getByRole('tab', { name: 'Sede Norte' }).click();
-  await expect(
-    page.getByRole('tabpanel', { name: 'Sede Norte' }).getByRole('switch', { name: 'Visible para clientes' }),
-  ).not.toBeChecked();
-});
-
 test('redes: herencia empresa → sede y normalización de WhatsApp; patrocinadores ocultos', async ({ page }) => {
   await login(page, 'owner@demo.local');
   await page.goto(`${DEMO}/admin/contenido/redes`);
@@ -244,7 +212,7 @@ test('redes: herencia empresa → sede y normalización de WhatsApp; patrocinado
 
 test('staff no ve los menús de contenido ni puede abrirlos', async ({ page }) => {
   await login(page, 'staff@demo.local');
-  for (const name of ['Mi sitio web', 'Sedes', 'Acerca de', 'Patrocinadores', 'Redes sociales', 'Empresa']) {
+  for (const name of ['Mi sitio web', 'Sedes', 'Patrocinadores', 'Redes sociales', 'Empresa']) {
     await expect(page.getByRole('link', { name, exact: true })).toHaveCount(0);
   }
   await page.goto(`${DEMO}/admin/sedes`);

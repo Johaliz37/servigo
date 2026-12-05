@@ -107,19 +107,30 @@ Fases 09 (portal público), 10 (reserva) y 13 (CSP, axe, presupuesto de JS). Dec
   - E2E: el superadmin cambia demo a Pro; el editor lo muestra y habilita las secciones Pro; al volver a Básica, el sitio no muestra secciones Pro.
 
 ### Etapa 6 — «Acerca de» y calidad
-- [ ] Retirar «Acerca de»: `/acerca`, su página del panel, `get_public_about`, el enlace y su entrada en el sitemap. Su texto general pasa a «Sobre nosotros» en la configuración inicial. La tabla `about_sections` se borra en una migración posterior.
-- [ ] E2E `constructor.spec.ts` y `public-site.spec.ts` ajustada. Axe sin violaciones serias con los 4 temas.
-- [ ] Manual de empresa («Mi sitio web») y `docs/arquitectura.md`.
+- [x] Se retiró «Acerca de» del sitio público:
+  - `/acerca`, `public/AboutPage.tsx` y `content/AboutPage.tsx` del panel;
+  - `/api/public/about` y `publicReads.about`;
+  - en la migración de la fase: `get_public_about` y `public_about_visible`, y los campos `about_visible` y `about_branch_visible` de `get_public_site`, `get_public_branch` y `get_public_sitemap`;
+  - `aboutPath` y `/acerca` en el sitemap.
+- [x] Su texto general pasa a «Sobre nosotros» en la configuración inicial del editor. La tabla `about_sections` se conserva y se borrará en una migración posterior.
+- [x] Una empresa sin diseño guardado: el Worker usa la configuración inicial con su descripción SEO en la portada. En el editor, «Guardar» queda habilitado, con el aviso «Tu diseño aún no está publicado», para publicarla con el texto de «Acerca de».
+- [x] Calidad:
+  - E2E `constructor.spec.ts` (6 pruebas): axe sin violaciones serias con los 4 temas en la vista previa con el contenido real de spa;
+  - `fase13.spec.ts` revisa también spa (Pro) en el sitio público, en otra pestaña por un fallo de Playwright con WebKit;
+  - `public-site.spec.ts`, `fase05.spec.ts` y las pgTAP `fase09`/`anon` ajustadas.
+- [x] Contraste: `onColor` elige entre blanco y casi negro el de mayor contraste. Sustituye al umbral fijo de la espec. §6 para cumplir la §10. La bajada de la portada va más clara sobre la foto.
+- [x] Manual de empresa (§8 «Tu sitio web», capturas regeneradas con `scripts/manual-screenshots.mjs`), `docs/arquitectura.md` y `docs/er.md`.
 
 ## Criterios de aceptación (espec. §11)
 
-- [ ] Una empresa parte de un tema y cambia nombre, logo, colores, fuentes, secciones, encabezado y pie sin tocar código.
-- [ ] Cada cambio se ve al instante en la vista previa, en escritorio y en móvil.
-- [ ] Cambiar de plan oculta o muestra las secciones Pro, sin perder su contenido.
-- [ ] Reordenar o desactivar secciones actualiza el menú del encabezado.
-- [ ] La configuración se guarda por empresa en el backend y se puede exportar e importar como JSON.
-- [ ] El sitio publicado es idéntico a la vista previa.
-- [ ] Sin violaciones serias de axe ni de la CSP; JS inicial ≤ 150 KiB; Lighthouse CI (4G) en verde.
+- [x] Una empresa parte de un tema y cambia nombre, logo, colores, fuentes, secciones, encabezado y pie sin tocar código (`constructor.spec.ts`, `fase05.spec.ts`).
+- [x] Cada cambio se ve al instante en la vista previa, en escritorio y en móvil.
+- [x] Cambiar de plan oculta o muestra las secciones Pro, sin perder su contenido (consola → editor → sitio).
+- [x] Reordenar o desactivar secciones actualiza el menú del encabezado.
+- [x] La configuración se guarda por empresa en el backend y se puede exportar e importar como JSON.
+- [x] El sitio publicado es idéntico a la vista previa: un solo renderizador; esqueleto del Worker comparado con React (`shell-parity.test.tsx`); un visitante nuevo ve el mismo menú y tema que la vista previa (E2E).
+- [x] Sin violaciones serias de axe ni de la CSP; JS inicial ≤ 150 KiB (148,2).
+- [ ] Lighthouse CI (4G) en verde: se comprueba en el PR.
 
 ## Notas de ejecución
 
@@ -129,6 +140,8 @@ Fases 09 (portal público), 10 (reserva) y 13 (CSP, axe, presupuesto de JS). Dec
 - **Privacidad.** El enlace a la política va siempre en el pie (Ley 1581, D31). `footer.showLegal` solo decide los enlaces propios del pie.
 - **Diálogo JSON.** El contenido se monta al abrir (`JsonEditor`) para mostrar siempre el borrador actual: Radix no llama a `onOpenChange` cuando el padre abre el diálogo.
 - **Pie con Markdown.** El texto del pie se muestra como texto plano (sin cargar el Markdown en el sitio). Un pie antiguo con `**negrita**` mostrará los asteriscos hasta que se edite.
+- **Contraste del texto sobre la marca.** La regla de la espec. §6 (luminancia > 0,42 → texto oscuro) dejaba texto blanco a ~2,6:1 sobre el naranja de Nocturno y el turquesa de Marea (axe). `onColor` elige el de mayor contraste, y una prueba exige ≥ 4,5:1 en los colores de los 4 temas.
+- **Playwright con WebKit** falla (`_WKPage._onTargetCreated`) si una misma pestaña pasa de `demo.localhost` a `spa.localhost`: la prueba de axe abre spa en otra pestaña.
 - **Llamado a la acción.** El texto usa el color calculado sobre el secundario (`--w-sobre-c2`): con un secundario claro, como el de spa, el blanco no se leía.
 
 - **Chunk `core`** (`vite.config.ts`): lo que el sitio público carga siempre va en un solo archivo. Rolldown lo repartía en 18 y Lighthouse, que suma ~0,5 KiB de cabeceras por archivo, medía 157,8 KiB. Con `core` son 3 archivos y 144,9 KiB de código.

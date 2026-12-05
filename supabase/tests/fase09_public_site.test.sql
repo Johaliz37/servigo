@@ -4,7 +4,7 @@
 -- (10, allow_in_booking) asociado al servicio, patrocinador visible en b1, red de la empresa
 -- visible y la sección «Acerca de» general oculta.
 begin;
-select plan(30);
+select plan(27);
 
 create temp table fx on commit drop as select tests.create_tenant('pub-co') as a;
 alter table fx add column other jsonb;
@@ -21,7 +21,7 @@ select tests.authenticate_as_anon();
 select is(public.get_public_site('PUB-CO') -> 'company' ->> 'name', 'Empresa pub-co',
   'anon lee el sitio (el slug no distingue mayúsculas)');
 select is(jsonb_array_length(public.get_public_site('pub-co') -> 'branches'), 2, 'las dos sedes activas');
-select is(public.get_public_site('pub-co') ->> 'about_visible', 'false', '«Acerca de» oculto: sin enlace');
+select ok(not (public.get_public_site('pub-co') ? 'about_visible'), '«Acerca de» ya no es parte del sitio (fase 14)');
 select is(jsonb_array_length(public.get_public_site('pub-co') -> 'socials_company'), 1, 'redes de la empresa');
 select ok(not (public.get_public_site('pub-co') -> 'company' ?| array['tax_id', 'legal_name', 'booking_settings']),
   'el sitio no expone datos internos de la empresa');
@@ -82,10 +82,6 @@ select is(jsonb_array_length(public.get_public_branch('pub-co', 'sede-1') -> 'sp
   'patrocinador oculto no aparece');
 select is(jsonb_array_length(public.get_public_site('pub-co') -> 'branches'), 1, 'sede inactiva fuera del sitio');
 select is(public.get_public_branch('pub-co', 'sede-2'), null, 'sede inactiva → null');
-select is(public.get_public_site('pub-co') ->> 'about_visible', 'true', 'sección visible: hay enlace');
-select is(
-  (select jsonb_agg(s ->> 'title') from jsonb_array_elements(public.get_public_about('pub-co')) s),
-  '["Acerca"]'::jsonb, 'la sección de una sede inactiva no aparece en «Acerca de»');
 
 select tests.clear_authentication();
 update public.branches set is_active = true where id = pg_temp.fx('b2');
@@ -105,9 +101,6 @@ select is(jsonb_array_length(public.get_public_branch('pub-co', 'sede-1') -> 'sp
   'la sede apagó los patrocinadores');
 select is(jsonb_array_length(public.get_public_branch('pub-co', 'sede-2') -> 'socials'), 0,
   'una sede con redes propias (aunque ocultas) no hereda las de la empresa');
-select is(
-  (select jsonb_agg(s ->> 'title') from jsonb_array_elements(public.get_public_about('pub-co', 'sede-2')) s),
-  '["Acerca", "Sede 2"]'::jsonb, '«Acerca de» de una sede: la general y la suya');
 
 -- Empresa suspendida ---------------------------------------------------------------
 select tests.clear_authentication();

@@ -63,7 +63,6 @@ const CONTENT_ROUTES: RouteObject[] = [
   // Fase 14: constructor de sitios.
   { path: 'sitio', lazy: () => import('@client/features/site-editor/SiteEditorPage') },
   { path: 'sedes', lazy: () => import('@client/features/branches/BranchesPage') },
-  { path: 'contenido/acerca', lazy: () => import('@client/features/content/AboutPage') },
   { path: 'contenido/patrocinadores', lazy: () => import('@client/features/content/SponsorsPage') },
   { path: 'contenido/redes', lazy: () => import('@client/features/content/SocialLinksPage') },
   { path: 'contenido/privacidad', lazy: () => import('@client/features/content/PrivacyPolicyPage') },
@@ -82,7 +81,7 @@ const companyRoutes: RouteObject[] = [
         index: true,
         Component: HomePage,
       },
-      // Fase 09: sede, fichas y «Acerca de».
+      // Fase 09: sede y fichas.
       { path: 's/:branchSlug', Component: BranchPage },
       {
         path: 's/:branchSlug/servicios/:id',
@@ -92,7 +91,6 @@ const companyRoutes: RouteObject[] = [
         path: 's/:branchSlug/productos/:id',
         Component: ProductPage,
       },
-      { path: 'acerca', lazy: () => import('@client/features/public/AboutPage') },
       { path: 'privacidad', lazy: () => import('@client/features/public/PrivacyPage') },
       // Fase 10: reserva y consulta (chunks propios: teléfono, calendario y Turnstile).
       { path: 's/:branchSlug/reservar/:serviceId?', lazy: () => import('@client/features/booking/BookingWizard') },

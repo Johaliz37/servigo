@@ -46,6 +46,8 @@ erDiagram
         citext slug UK "subdominio; contra reserved_slugs"
         text name
         jsonb footer
+        jsonb site_config "constructor de sitios; null = por defecto (fase 14)"
+        text site_plan "basic | pro (solo superadmin)"
         jsonb booking_settings
         jsonb seo
         text privacy_policy "null = plantilla (fase 13)"

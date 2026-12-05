@@ -219,7 +219,6 @@ const PUBLIC_PAGES = [
   '/',
   '/s/norte',
   `/s/centro/servicios/${CORTE}`,
-  '/acerca',
   '/privacidad',
   '/mis-reservas',
   `/s/norte/reservar/${BARBA}`,
@@ -237,8 +236,16 @@ test('sitio público: 0 violaciones serias de axe y ninguna de la CSP', { tag: '
   await page.goto('http://localhost:5273/');
   await settled(page);
   for (const v of await axe(page)) found.push(`plataforma → ${v}`);
+  // spa (fase 14): plan Pro con secciones Pro (CTA, equipo, horario) y una sola sede. En otra
+  // pestaña: Playwright con WebKit falla al pasar de demo.localhost a spa.localhost en la misma
+  // (cambio de proceso entre sitios, `_WKPage._onTargetCreated`).
+  const spa = await page.context().newPage();
+  const spaCsp = watchConsole(spa);
+  await spa.goto(`${SPA}/`);
+  await settled(spa);
+  for (const v of await axe(spa)) found.push(`spa → ${v}`);
   expect(found).toEqual([]);
-  expect(csp).toEqual([]);
+  expect([...csp, ...spaCsp]).toEqual([]);
 });
 
 const ADMIN_PAGES = [

@@ -2,7 +2,7 @@
  * Paleta del sitio (espec. §6): de c1, c2, c3 y los neutros salen las variables `--w-*` que usa
  * el CSS fijo del sitio. Los colores ya vienen validados (`#rrggbb`) por `parseSiteConfig`.
  */
-import { parseHex, relativeLuminance } from '../color';
+import { contrastRatio, parseHex, relativeLuminance } from '../color';
 import { fontStack } from './fonts';
 import type { SiteBrandColors, SiteConfig } from './types';
 
@@ -30,9 +30,16 @@ export function luminance(hex: string): number {
   return relativeLuminance(hex) ?? 0;
 }
 
-/** Texto encima de un color de marca. */
+const DARK_TEXT = '#1c1b19';
+
+/**
+ * Texto encima de un color de marca: blanco o casi negro, el de mayor contraste. La espec. (§6)
+ * usa un umbral fijo (luminancia > 0,42 → oscuro), pero con colores medios como el naranja de
+ * Nocturno o el turquesa de Marea dejaba texto blanco a ~2,6:1; así se cumple la §10 (contraste
+ * automático) y WCAG AA siempre que el color lo permita.
+ */
 export function onColor(hex: string): string {
-  return luminance(hex) > 0.42 ? '#1c1b19' : '#ffffff';
+  return (contrastRatio(hex, '#ffffff') ?? 0) >= (contrastRatio(hex, DARK_TEXT) ?? 0) ? '#ffffff' : DARK_TEXT;
 }
 
 export interface ColorScale {

@@ -133,12 +133,9 @@ test('ficha de servicio: detalles, complementos y meta para compartir', { tag: '
   await expect(page.getByRole('heading', { name: 'Esta sede no existe' })).toBeVisible();
 });
 
-test('«Acerca de», robots.txt y sitemap.xml', async ({ page }) => {
-  // «Acerca de» se retira en la etapa 6 del constructor; mientras, la página sigue en su ruta.
+test('robots.txt y sitemap.xml; «Acerca de» ya no existe (fase 14: es «Sobre nosotros»)', async ({ page }) => {
   await page.goto(`${DEMO}/acerca`);
-  // El texto lo edita la E2E de la fase 05: basta con que la sección visible aparezca.
-  await expect(page.getByRole('heading', { level: 1, name: 'Acerca de Barbería Demo' })).toBeVisible();
-  await expect(page.getByRole('main').getByRole('region')).toHaveCount(1);
+  await expect(page.getByRole('heading', { name: 'Página no encontrada' })).toBeVisible();
 
   const robots = (await (await page.goto(`${DEMO}/robots.txt`))?.text()) ?? '';
   expect(robots).toContain(`Sitemap: ${DEMO}/sitemap.xml`);
