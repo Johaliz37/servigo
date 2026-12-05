@@ -56,8 +56,44 @@ values
 update public.companies set booking_settings = booking_settings || '{"auto_confirm": true, "require_email": true}'
 where slug = 'spa';
 
--- Fase 14: spa usa la plantilla Elegante (demo se queda en Clásica) para cubrir ambas en E2E.
-update public.companies set site_theme = '{"template": "elegant"}' where slug = 'spa';
+-- Fase 14 (constructor de sitios): demo queda en Básica y sin configuración (usa la de por
+-- defecto); spa es Pro, con el tema Huerta y secciones Pro, para cubrir ambos casos en E2E.
+update public.companies set site_plan = 'pro', site_config = $json$
+{
+  "version": 1,
+  "theme": "huerta",
+  "colors": {"mode": "light", "accent": "#e9b949", "background": "#fbfaf5", "background2": "#f1efe4",
+             "card": "#ffffff", "text": "#1f2a1c", "muted": "#5f6b5a", "line": "#e2e0d2"},
+  "typography": {"heading": "transitional", "body": "rounded", "headingWeight": 400, "headingTracking": 0,
+                 "uppercaseH2": false, "radiusCard": 16, "radiusButton": 12, "radiusPhoto": 16},
+  "header": {"style": "centered", "showCta": true, "ctaLabel": "Reservar", "heroAlign": "center",
+             "tagline": "Spa", "showNameWithLogo": true},
+  "footer": {"style": "simple", "showLegal": true},
+  "sections": [
+    {"type": "hero", "enabled": true, "menu": "", "title": "Un respiro en medio de la ciudad",
+     "subtitle": "Masajes y faciales con calma, a tu ritmo.", "button": "Reservar cita", "body": "", "image": null, "images": []},
+    {"type": "about", "enabled": true, "menu": "Nosotros", "title": "Sobre Spa Luna", "subtitle": "",
+     "button": "", "body": "Abrimos en 2015 con una idea sencilla: que una hora aquí se sienta como un día libre.\n\nUsamos aceites naturales y cada terapeuta tiene al menos cinco años de experiencia.",
+     "image": null, "images": []},
+    {"type": "services", "enabled": true, "menu": "Servicios", "title": "Nuestros servicios", "subtitle": "",
+     "button": "", "body": "", "image": null, "images": []},
+    {"type": "cta", "enabled": true, "menu": "", "title": "Regala una tarde de calma",
+     "subtitle": "Reserva para dos y compártela con quien quieras.", "button": "Reservar ahora", "body": "", "image": null, "images": []},
+    {"type": "team", "enabled": true, "menu": "Equipo", "title": "Nuestro equipo", "subtitle": "",
+     "button": "", "body": "Luna Ríos | Fundadora y terapeuta\nCamila Ortiz | Faciales\nDiego Pardo | Masajes deportivos",
+     "image": null, "images": []},
+    {"type": "hours", "enabled": true, "menu": "Horario", "title": "Horario", "subtitle": "",
+     "button": "", "body": "Lunes a viernes | 9:00 – 19:00\nSábado | 9:00 – 15:00\nDomingo | Cerrado", "image": null, "images": []},
+    {"type": "booking", "enabled": true, "menu": "Reservar", "title": "Reserva tu cita",
+     "subtitle": "Elige el servicio y te mostramos los horarios disponibles.", "button": "", "body": "", "image": null, "images": []},
+    {"type": "map", "enabled": true, "menu": "Cómo llegar", "title": "Dónde estamos", "subtitle": "",
+     "button": "", "body": "", "image": null, "images": []},
+    {"type": "contact", "enabled": true, "menu": "Contacto", "title": "Contacto", "subtitle": "",
+     "button": "", "body": "", "image": null, "images": []}
+  ]
+}
+$json$::jsonb
+where slug = 'spa';
 
 insert into public.branches (id, company_id, slug, name, address, city, phone, own_availability, sort_order, header)
 values

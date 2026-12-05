@@ -14,7 +14,6 @@ import {
   HERO_OVERLAYS,
   HERO_POSITIONS,
   HERO_TEXT_STYLES,
-  SITE_TEMPLATES,
 } from './site-theme';
 
 /**
@@ -160,13 +159,9 @@ export const companyProfileSchema = z.object({
   primary_color: hexColorSchema.nullable(),
   secondary_color: hexColorSchema.nullable(),
   logo_path: z.string().nullable(),
-  /** Logo horizontal (fase 14): reemplaza logo y nombre en el header. */
-  logo_wide_path: z.string().nullable().optional(),
   favicon_path: z.string().nullable(),
   hero_image_path: z.string().nullable(),
   seo: companySeoSchema,
-  /** Plantilla del sitio público (fase 14). Si no viene, no se toca. */
-  site_theme: z.object({ template: z.enum(SITE_TEMPLATES), hero: heroStyleSchema.optional() }).optional(),
 });
 export type CompanyProfileInput = z.input<typeof companyProfileSchema>;
 export type CompanyProfile = z.output<typeof companyProfileSchema>;

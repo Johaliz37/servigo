@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { brandCssVariables } from './color';
-import { companyProfileSchema } from './content';
 import {
   DEFAULT_HERO_STYLE,
   DEFAULT_SITE_TEMPLATE,
@@ -52,13 +51,6 @@ describe('fase 14: plantillas del sitio', () => {
     expect(toTenantCompany(wide, 'http://sb').logoWideUrl).toBe(
       'http://sb/storage/v1/object/public/media/c1/company/w.webp',
     );
-  });
-
-  it('el formulario del perfil valida la plantilla', () => {
-    const field = companyProfileSchema.shape.site_theme;
-    expect(field.safeParse({ template: 'elegant' }).success).toBe(true);
-    expect(field.safeParse({ template: 'neon' }).success).toBe(false);
-    expect(field.safeParse(undefined).success).toBe(true);
   });
 
   it('portada: sin foto el fondo es de marca; Elegante pone la foto a un lado', () => {

@@ -4,6 +4,8 @@ import { buildHead } from './html';
 import app from './index';
 import { lookupPage } from './seo';
 import { DEFAULT_HERO_STYLE } from '@shared/site-theme';
+import type { PublicSite } from '@shared/public-site';
+import { SECTION_TYPES } from '@shared/site-builder/types';
 import { brandStyle, publicShell } from './shell';
 
 // Fase 09: endpoints del sitio público, robots/sitemap y meta por ruta.
@@ -18,7 +20,7 @@ const env = {
 } as unknown as Env;
 
 const demoRow: CompanyBySlugRow = {
-  id: 'c1',
+  id: '10000000-0000-4000-a000-000000000001',
   slug: 'demo',
   name: 'Barbería Demo',
   status: 'active',
@@ -30,7 +32,7 @@ const demoRow: CompanyBySlugRow = {
 };
 
 const company: TenantCompany = {
-  id: 'c1',
+  id: '10000000-0000-4000-a000-000000000001',
   slug: 'demo',
   name: 'Barbería Demo',
   status: 'active',
@@ -90,19 +92,54 @@ const req = (path: string, host = 'demo.localhost:5273') => app.request(`http://
 
 afterEach(() => vi.unstubAllGlobals());
 
+/** Lo que el Worker añade a `get_public_site`: portada resuelta, diseño normalizado y plan. */
+const SITE_EXTRAS = {
+  hero: expect.objectContaining({ section: expect.any(String) }),
+  config: expect.objectContaining({ version: 1, sections: expect.any(Array) }),
+  plan: 'basic',
+};
+
 describe('API pública del sitio', () => {
   it('/site responde el JSON de la RPC con caché pública de 60 s', async () => {
     const calls = mockSupabase({ get_public_site: { company: { name: 'Barbería Demo' }, branches: [] } });
     const res = await req('/api/public/site');
     expect(res.status).toBe(200);
     expect(res.headers.get('cache-control')).toBe('public, max-age=60, stale-while-revalidate=300');
-    // El Worker añade la portada resuelta (fase 14).
+    // El Worker añade la portada resuelta y normaliza el diseño del constructor (fase 14).
     expect(await res.json()).toEqual({
       company: { name: 'Barbería Demo' },
       branches: [],
-      hero: expect.objectContaining({ section: expect.any(String) }),
+      ...SITE_EXTRAS,
     });
     expect(calls).toEqual([{ fn: 'get_public_site', args: { p_slug: 'demo' } }]);
+  });
+
+  it('/site normaliza el diseño del constructor: sin imágenes ajenas, plan válido', async () => {
+    const own = `${company.id}/site/aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee-0123456789ab.webp`;
+    const foreign = own.replace(company.id, '99999999-2222-4333-8444-555555555555');
+    mockSupabase({
+      get_public_site: {
+        company: { name: 'Barbería Demo' },
+        branches: [],
+        plan: 'gold',
+        config: {
+          theme: 'marea',
+          colors: { background: 'red' },
+          sections: [
+            { type: 'hero', enabled: true, title: 'Hola', image: foreign },
+            { type: 'gallery', images: [own, foreign] },
+          ],
+        },
+      },
+    });
+    const body = (await (await req('/api/public/site')).json()) as PublicSite;
+    expect(body.plan).toBe('basic');
+    expect(body.config.theme).toBe('marea');
+    expect(body.config.colors.background).toMatch(/^#[0-9a-f]{6}$/);
+    expect(body.config.sections[0]).toMatchObject({ type: 'hero', title: 'Hola', image: null });
+    expect(body.config.sections[1]!.images).toEqual([own]);
+    // Las secciones que faltan se añaden apagadas: el renderizador siempre las tiene todas.
+    expect(body.config.sections).toHaveLength(SECTION_TYPES.length);
   });
 
   it('/branch normaliza el slug y responde 404 si la sede no existe', async () => {
@@ -176,7 +213,7 @@ describe('SEO por tenant', () => {
         image: 'http://sb.test/storage/v1/object/public/media/c1/catalog/a.webp',
       },
       data: {
-        site: { ...site, hero: expect.objectContaining({ section: expect.any(String) }) },
+        site: { ...site, ...SITE_EXTRAS },
         [`item:centro:${ITEM_ID}`]: item,
       },
       shell: { type: 'item', item },
@@ -202,7 +239,7 @@ describe('SEO por tenant', () => {
         site: {
           company: { hero_image_path: null },
           branches: [],
-          hero: expect.objectContaining({ section: expect.any(String) }),
+          ...SITE_EXTRAS,
         },
       },
       shell: null,

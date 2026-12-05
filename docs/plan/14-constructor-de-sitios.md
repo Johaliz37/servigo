@@ -54,20 +54,22 @@ Fases 09 (portal público), 10 (reserva) y 13 (CSP, axe, presupuesto de JS). Dec
 - [x] Unitarias (`src/shared/site-builder/site-builder.test.ts`): colores contra los valores de la referencia, entradas hostiles, visibilidad por plan y sede, menú, alternancia de fondos y estilo de encabezado. Cobertura: 100 % de líneas y 96,5 % de ramas. El esquema Zod del editor y de la importación JSON está en `schema.ts`, que solo carga el panel.
 
 ### Etapa 2 — Base de datos y Worker
-- [ ] Migración `…_site_builder.sql`, que reemplaza `20261126192941_site_templates.sql` (no aplicada en producción):
-  - columnas `site_config` y `site_plan`;
-  - `set_company_site_plan`, solo para el superadmin;
+- [x] Migración `20261205191714_site_builder.sql`, que reemplaza `20261126192941_site_templates.sql` (nunca aplicada en producción; se borró):
+  - columnas `site_config` (objeto, ≤ 64 KB, nulo = configuración por defecto) y `site_plan` (`basic` | `pro`, por defecto `basic`);
+  - el plan, como el slug y el estado, solo lo cambia el superadmin: lo impide el trigger `companies_guard_platform_fields`, así que no hace falta una RPC nueva (la consola lo cambiará por el Worker, como el estado);
   - `get_public_site` con `config` y `plan`;
-  - `get_company_by_slug` sin campos de plantillas.
-- [ ] Storage: entidad `site`.
-- [ ] Seed: `demo` en Básica con la configuración por defecto; `spa` en Pro con secciones Pro.
-- [ ] `pnpm db:types` y pgTAP `fase14_site_builder.test.sql`.
-- [ ] Worker: sin `hero.ts` ni resolución de portada; esqueleto (`shell.ts`) con el encabezado y la portada del constructor; caché pública con esquema `s3`.
+  - `get_company_by_slug` vuelve a su forma de la fase 02, sin campos de plantillas.
+- [x] Storage: las políticas del bucket solo exigen la carpeta de la empresa, así que la entidad `site` no necesita migración.
+- [x] Seed: `demo` en Básica y sin configuración (usa la de por defecto); `spa` en Pro con el tema Huerta y secciones Pro (CTA, equipo).
+- [x] `pnpm db:types` y pgTAP `fase14_site_builder.test.sql` (13 pruebas). `supabase db advisors` sin avisos.
+- [x] Worker: `get_public_site` sale con `config` normalizada por `parseSiteConfig` (imágenes solo de la empresa) y `plan` válido, así el navegador del visitante no carga el parser. Caché pública con esquema `s3`.
+- [x] Empresa (panel): fuera el logo horizontal, «Plantilla del sitio» y el editor de diseño de la portada (se borró `SiteTemplatePicker.tsx`). Por ahora solo queda la imagen de portada.
 
 ### Etapa 3 — Renderizador público
 - [ ] `src/client/features/site/`: `SiteRenderer`, encabezado (compacto, transparente o centrado, con hamburguesa), pie (columnas o simple), una componente por sección y `site.css` con *container queries*.
 - [ ] Portal público con `SiteRenderer`. Ficha de ítem, reserva, «Mis reservas» y privacidad van dentro del mismo `.site`, con variables puente hacia shadcn.
-- [ ] Se retiran las plantillas: `site-theme.ts`, `site-hero.ts`, `site-theme-info.ts`, `Hero`/`HeroLogo`, `VisitSection` y el bloque de plantillas de `index.css`.
+- [ ] Worker: el esqueleto (`shell.ts`) pinta el encabezado y la portada del constructor, con las mismas clases y variables `--w-*` que React (se movió aquí desde la Etapa 2 porque depende del marcado del renderizador). Fuera `hero.ts` y la portada resuelta (`hero`).
+- [ ] Se retiran las plantillas: `site-theme.ts`, `site-hero.ts`, `site-theme-info.ts`, `fase14.test.ts`, `Hero`/`HeroLogo`, `VisitSection`, `HeroDesignEditor` en Sedes y el bloque de plantillas de `index.css`.
 - [ ] JS inicial ≤ 150 KiB (`check-bundle.mjs`).
 
 ### Etapa 4 — Editor en el panel

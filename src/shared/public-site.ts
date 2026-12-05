@@ -5,6 +5,7 @@
  */
 import type { Footer, SocialNetwork } from './content';
 import type { ResolvedHero } from './site-theme';
+import type { SiteConfig, SitePlan } from './site-builder/types';
 
 /**
  * Portada ya resuelta por el Worker (fase 14 §6): clases y velo de `resolveHero` más la imagen
@@ -81,6 +82,9 @@ export interface PublicSite {
   branches: PublicBranchCard[];
   socials_company: PublicSocial[];
   about_visible: boolean;
+  /** Diseño del constructor de sitios (fase 14), ya normalizado por el Worker. */
+  config: SiteConfig;
+  plan: SitePlan;
   /** Portada del inicio (la añade el Worker). */
   hero: PublicHero;
 }
