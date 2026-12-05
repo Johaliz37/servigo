@@ -11,12 +11,15 @@ test.describe.configure({ mode: 'serial' });
 
 /** Posición vertical de cada sección marcada con `data-section`, en orden de aparición. */
 async function sectionOrder(page: Page): Promise<string[]> {
-  return page.evaluate(() =>
+  const order = await page.evaluate(() =>
     [...document.querySelectorAll<HTMLElement>('[data-section]')]
       .map((el) => ({ name: el.dataset.section!, top: el.getBoundingClientRect().top + window.scrollY }))
       .sort((a, b) => a.top - b.top)
       .map((s) => s.name),
   );
+  // «Sobre nosotros» aparece o no según si fase05.spec.ts ya guardó la configuración de demo
+  // desde el constructor (que trae el texto de «Acerca de»): no cuenta para el orden.
+  return order.filter((name) => name !== 'about');
 }
 
 test(

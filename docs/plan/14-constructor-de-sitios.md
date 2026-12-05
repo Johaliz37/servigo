@@ -79,14 +79,27 @@ Fases 09 (portal público), 10 (reserva) y 13 (CSP, axe, presupuesto de JS). Dec
 - [x] E2E `public-site.spec.ts` y `fase03.spec.ts` ajustadas. La suite completa pasa (axe sin violaciones serias en las páginas públicas).
 
 ### Etapa 4 — Editor en el panel
-- [ ] `/admin/sitio` («Mi sitio web», owner/admin), con:
-  - pestañas Marca, Tema y colores, Tipografía, Encabezado, Secciones y Pie;
-  - vista previa Escritorio/Móvil;
-  - configuración JSON (ver, copiar, importar), Restablecer, Guardar con purga de caché, y aviso de cambios sin guardar.
-- [ ] Se retiran `SiteTemplatePicker`, `HeroDesignEditor`, `FooterPage` y las tarjetas «Plantilla» y «Portada» de Empresa.
+- [x] `/admin/sitio` («Mi sitio web», owner/admin, primera entrada de «Sitio público»), en `src/client/features/site-editor/`:
+  - pestañas Marca, Tema y colores, Tipografía, Encabezado, Secciones y Pie de página (`panels.tsx`, `SectionsPanel.tsx`);
+  - vista previa en vivo con el mismo `SiteFrame` del sitio, en Escritorio o Móvil (390 px), y selector Inicio/Sede con varias sedes; en pantallas estrechas se alterna Editar/Ver;
+  - «Configuración JSON» (ver, copiar, pegar y aplicar con Zod; descarta imágenes de otra empresa), «Restablecer» (con confirmación), «Ver mi sitio», «Descartar» y «Guardar».
+- [x] Guardar escribe en una sola actualización `site_config`, nombre, contacto, colores c1/c2, logo y `footer`, y purga la caché (`purge-tenant`). Las imágenes quitadas o subidas y no usadas se borran del Storage (D22).
+- [x] Borrador respaldado en `localStorage` («Tienes cambios sin guardar de una sesión anterior»), con aviso al salir sin guardar (`useBlocker` y `beforeunload`).
+- [x] Imágenes en la entidad `site` (`MediaEntity`): logo, portada, «Sobre nosotros», CTA y galería.
+- [x] Se retiraron `FooterPage.tsx` y su ruta (el pie está en el constructor), y de Empresa el logo, los colores y la portada (queda el ícono de pestaña; el formulario ya no guarda esos campos).
+- [x] E2E `constructor.spec.ts`:
+  - editar nombre, tema y secciones con la vista previa al instante;
+  - escritorio y móvil;
+  - guardar, y que un visitante nuevo vea el mismo menú y tema;
+  - exportar el JSON e importarlo para restaurar;
+  - JSON inválido;
+  - secciones Pro bloqueadas en Básica;
+  - axe del editor.
+- [x] `fase05.spec.ts` cambia color y logo en el constructor.
 
 ### Etapa 5 — Consola y plan
-- [ ] Selector Básica/Pro en `/console`. En el editor, las secciones Pro quedan bloqueadas en Básica. La galería tiene 6 o 9 fotos y el botón flotante de WhatsApp es de Pro.
+- [ ] Selector Básica/Pro en `/console` (por el Worker, como el estado).
+- [x] En el editor, las secciones Pro quedan bloqueadas en Básica (con su contenido) y la galería muestra 6 o 9 fotos según el plan. El botón flotante de WhatsApp es solo de Pro (Etapa 3).
 
 ### Etapa 6 — «Acerca de» y calidad
 - [ ] Retirar «Acerca de»: `/acerca`, su página del panel, `get_public_about`, el enlace y su entrada en el sitemap. Su texto general pasa a «Sobre nosotros» en la configuración inicial. La tabla `about_sections` se borra en una migración posterior.
@@ -109,6 +122,8 @@ Fases 09 (portal público), 10 (reserva) y 13 (CSP, axe, presupuesto de JS). Dec
 - **Capas de CSS.** `site.css` va en `@layer components` y declara antes el orden de capas de Tailwind. Fuera de capa pisaba las utilidades (botones con texto oscuro sobre el primario: axe). Y si solo declaraba `components`, al cargar antes que `index.css` el reset (`base`) quedaba encima (logo a tamaño natural).
 - **Portada por sede.** Solo con varias sedes, cada sede usa su título, subtítulo e imagen (Sedes en el panel). Con una sola, la portada es la del constructor.
 - **Privacidad.** El enlace a la política va siempre en el pie (Ley 1581, D31). `footer.showLegal` solo decide los enlaces propios del pie.
+- **Diálogo JSON.** El contenido se monta al abrir (`JsonEditor`) para mostrar siempre el borrador actual: Radix no llama a `onOpenChange` cuando el padre abre el diálogo.
+- **Pie con Markdown.** El texto del pie se muestra como texto plano (sin cargar el Markdown en el sitio). Un pie antiguo con `**negrita**` mostrará los asteriscos hasta que se edite.
 - **Llamado a la acción.** El texto usa el color calculado sobre el secundario (`--w-sobre-c2`): con un secundario claro, como el de spa, el blanco no se leía.
 
 - **Chunk `core`** (`vite.config.ts`): lo que el sitio público carga siempre va en un solo archivo. Rolldown lo repartía en 18 y Lighthouse, que suma ~0,5 KiB de cabeceras por archivo, medía 157,8 KiB. Con `core` son 3 archivos y 144,9 KiB de código.

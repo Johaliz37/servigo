@@ -52,26 +52,29 @@ async function uploadImage(page: Page, label: string, seed: number) {
   await expect(dialog).toBeHidden({ timeout: 30_000 });
 }
 
-test('perfil: color y logo se reflejan en el panel y en el sitio público; la imagen pesa ≤ 400 KB y la reemplazada se borra', async ({
+test('marca (constructor): color y logo se reflejan en el panel y en el sitio público; la imagen pesa ≤ 400 KB y la reemplazada se borra', async ({
   page,
   request,
 }) => {
   await login(page, 'owner@demo.local');
-  await page.getByRole('link', { name: 'Empresa' }).click();
-  await expect(page.getByRole('heading', { name: 'Empresa', level: 1 })).toBeVisible();
+  // Fase 14: el logo y los colores se editan en el constructor de sitios.
+  await page.getByRole('link', { name: 'Mi sitio web' }).click();
+  await expect(page.getByRole('heading', { name: 'Mi sitio web', level: 1 })).toBeVisible();
 
   const before = await page.evaluate(() => document.documentElement.style.getPropertyValue('--primary'));
+  await page.getByRole('tab', { name: 'Tema y colores' }).click();
   // Siempre un color distinto del guardado, para que la prueba se pueda repetir.
-  const colorInput = page.getByLabel('Color primario', { exact: true });
-  const next = (await colorInput.inputValue()).toUpperCase() === '#7A1F5C' ? '#1F5C7A' : '#7A1F5C';
+  const colorInput = page.getByLabel(/^Principal · botones y acentos/);
+  const next = (await colorInput.inputValue()).toLowerCase() === '#7a1f5c' ? '#1f5c7a' : '#7a1f5c';
   await colorInput.fill(next);
+  await page.getByRole('tab', { name: 'Marca' }).click();
   await uploadImage(page, 'Logo', 1);
   const logo = page.getByRole('img', { name: 'Logo' });
   await expect(logo).toBeVisible();
   const firstUrl = (await logo.getAttribute('src'))!;
 
-  await page.getByRole('button', { name: 'Guardar cambios' }).click();
-  await expect(page.getByText('Cambios guardados')).toBeVisible();
+  await page.getByRole('button', { name: 'Guardar', exact: true }).click();
+  await expect(page.getByText('Sitio guardado')).toBeVisible();
 
   // Panel: la marca se aplica sin recargar.
   await expect
@@ -95,8 +98,8 @@ test('perfil: color y logo se reflejan en el panel y en el sitio público; la im
   // Reemplazar el logo borra el archivo anterior (y su miniatura).
   await uploadImage(page, 'Logo', 2);
   await expect(logo).not.toHaveAttribute('src', firstUrl);
-  await page.getByRole('button', { name: 'Guardar cambios' }).click();
-  await expect(page.getByText('Cambios guardados')).toBeVisible();
+  await page.getByRole('button', { name: 'Guardar', exact: true }).click();
+  await expect(page.getByText('Sitio guardado').last()).toBeVisible();
   await expect.poll(async () => (await request.get(firstUrl)).status()).not.toBe(200);
 });
 
@@ -241,11 +244,13 @@ test('redes: herencia empresa → sede y normalización de WhatsApp; patrocinado
 
 test('staff no ve los menús de contenido ni puede abrirlos', async ({ page }) => {
   await login(page, 'staff@demo.local');
-  for (const name of ['Sedes', 'Acerca de', 'Patrocinadores', 'Redes sociales', 'Pie de página', 'Empresa']) {
+  for (const name of ['Mi sitio web', 'Sedes', 'Acerca de', 'Patrocinadores', 'Redes sociales', 'Empresa']) {
     await expect(page.getByRole('link', { name, exact: true })).toHaveCount(0);
   }
   await page.goto(`${DEMO}/admin/sedes`);
   await expect(page).toHaveURL(`${DEMO}/admin`);
   await page.goto(`${DEMO}/admin/configuracion/empresa`);
+  await expect(page).toHaveURL(`${DEMO}/admin`);
+  await page.goto(`${DEMO}/admin/sitio`);
   await expect(page).toHaveURL(`${DEMO}/admin`);
 });

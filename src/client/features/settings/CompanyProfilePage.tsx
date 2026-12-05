@@ -1,11 +1,9 @@
 import { useEffect } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { AlertTriangleIcon } from 'lucide-react';
-import { useForm, useWatch, type Control } from 'react-hook-form';
+import { Link } from 'react-router';
+import { useForm, type Control } from 'react-hook-form';
 import { toast } from 'sonner';
-import { brandContrast, companyProfileSchema, type CompanyProfile, type CompanyProfileInput } from '@shared/content';
-import { readableForeground } from '@shared/color';
-import { Alert, AlertDescription, AlertTitle } from '@client/components/ui/alert';
+import { companyProfileSchema, type CompanyProfile, type CompanyProfileInput } from '@shared/content';
 import { Button } from '@client/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@client/components/ui/card';
 import {
@@ -25,7 +23,7 @@ import { FullPageSpinner } from '@client/components/common/Spinner';
 import { TimezoneCombobox } from '@client/components/common/TimezoneCombobox';
 import { ImageUploader } from '@client/components/media/ImageUploader';
 import { messageOf } from '@client/lib/errors';
-import { cleanupReplaced, mediaUrl } from '@client/lib/media';
+import { cleanupReplaced } from '@client/lib/media';
 import { RequireAction } from '@client/features/admin/RequireAction';
 import { useCompanyRecord, useUpdateCompany, type CompanyRow } from '@client/features/content/api';
 
@@ -41,7 +39,7 @@ const LOCALES: [string, string][] = [
   ['en-US', 'English (US)'],
 ];
 
-const IMAGE_FIELDS = ['logo_path', 'favicon_path', 'hero_image_path'] as const;
+const IMAGE_FIELDS = ['favicon_path'] as const;
 
 function toForm(row: CompanyRow): CompanyProfileInput {
   const seo = (row.seo ?? {}) as Record<string, unknown>;
@@ -95,7 +93,11 @@ function ProfileForm({ row }: { row: CompanyRow }) {
 
   async function submit(values: CompanyProfile) {
     try {
-      const saved = await update.mutateAsync({ patch: values });
+      // Logo, colores y portada los guarda el constructor (Mi sitio web): aquí no se tocan.
+      const patch: Partial<CompanyProfile> = { ...values };
+      for (const key of ['logo_path', 'primary_color', 'secondary_color', 'hero_image_path'] as const)
+        delete patch[key];
+      const saved = await update.mutateAsync({ patch });
       await cleanupReplaced(
         [...IMAGE_FIELDS.map((f) => row[f]), toForm(row).seo.image_path],
         [...IMAGE_FIELDS.map((f) => saved[f]), values.seo.image_path],
@@ -108,7 +110,7 @@ function ProfileForm({ row }: { row: CompanyRow }) {
 
   return (
     <>
-      <PageHeader title="Empresa" description="Datos, marca y cómo se ve tu sitio al compartirlo." />
+      <PageHeader title="Empresa" description="Datos de la empresa, ícono y cómo se ve tu sitio al compartirlo." />
       <Form {...form}>
         <form onSubmit={form.handleSubmit(submit)} className="max-w-3xl space-y-6" noValidate>
           <Card>
@@ -197,42 +199,22 @@ function ProfileForm({ row }: { row: CompanyRow }) {
 
           <Card>
             <CardHeader>
-              <CardTitle>Marca</CardTitle>
-              <CardDescription>Logos, ícono y colores del sitio.</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-6">
-              <div className="grid gap-4 sm:grid-cols-2">
-                <ImageField control={form.control} name="logo_path" label="Logo" aspect={1} />
-                <ImageField
-                  control={form.control}
-                  name="favicon_path"
-                  label="Ícono de pestaña"
-                  aspect={1}
-                  hint="Cuadrado y simple: se ve muy pequeño."
-                />
-              </div>
-              <div className="grid gap-4 sm:grid-cols-2">
-                <ColorField control={form.control} name="primary_color" label="Color primario" />
-                <ColorField control={form.control} name="secondary_color" label="Color secundario" />
-              </div>
-              <BrandPreview control={form.control} />
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Portada</CardTitle>
+              <CardTitle>Ícono de pestaña</CardTitle>
               <CardDescription>
-                Imagen del inicio. Si una sede no tiene imagen propia, también se usa en la portada de esa sede.
+                El logo, los colores y la portada se diseñan en{' '}
+                <Link to="/admin/sitio" className="font-medium text-primary underline-offset-4 hover:underline">
+                  Mi sitio web
+                </Link>
+                .
               </CardDescription>
             </CardHeader>
-            <CardContent className="space-y-6">
+            <CardContent>
               <ImageField
                 control={form.control}
-                name="hero_image_path"
-                label="Imagen de la portada"
-                aspect={16 / 9}
-                hint="Horizontal (16:9). Cada sede puede tener la suya en Sedes."
+                name="favicon_path"
+                label="Ícono de pestaña"
+                aspect={1}
+                hint="Cuadrado y simple: se ve muy pequeño."
               />
             </CardContent>
           </Card>
@@ -331,7 +313,7 @@ function ImageField({
   hint,
 }: {
   control: Ctl;
-  name: 'logo_path' | 'favicon_path' | 'hero_image_path' | 'seo.image_path';
+  name: 'favicon_path' | 'seo.image_path';
   label: string;
   aspect?: number;
   hint?: string;
@@ -354,111 +336,5 @@ function ImageField({
         </FormItem>
       )}
     />
-  );
-}
-
-function ColorField({
-  control,
-  name,
-  label,
-}: {
-  control: Ctl;
-  name: 'primary_color' | 'secondary_color';
-  label: string;
-}) {
-  return (
-    <FormField
-      control={control}
-      name={name}
-      render={({ field }) => (
-        <FormItem>
-          <FormLabel>{label}</FormLabel>
-          <div className="flex items-center gap-2">
-            <input
-              type="color"
-              aria-label={`${label} (selector)`}
-              value={field.value ?? '#000000'}
-              onChange={(e) => field.onChange(e.target.value.toUpperCase())}
-              className="h-9 w-12 shrink-0 cursor-pointer rounded-md border bg-transparent p-1"
-            />
-            <FormControl>
-              <Input
-                value={field.value ?? ''}
-                placeholder="#1F4E79"
-                maxLength={7}
-                onChange={(e) => field.onChange(e.target.value === '' ? null : e.target.value.toUpperCase())}
-              />
-            </FormControl>
-          </div>
-          <FormMessage />
-        </FormItem>
-      )}
-    />
-  );
-}
-
-/** Vista previa en vivo del encabezado y el botón con los colores elegidos (sin guardar). */
-function BrandPreview({ control }: { control: Ctl }) {
-  const [primary, secondary, name, logo] = useWatch({
-    control,
-    name: ['primary_color', 'secondary_color', 'name', 'logo_path'],
-  });
-  const valid = (c: string | null | undefined) => (c && /^#[0-9a-fA-F]{6}$/.test(c) ? c : null);
-  const p = valid(primary) ?? '#171717';
-  const s = valid(secondary);
-  const contrast = brandContrast(valid(primary));
-  const logoUrl = mediaUrl(logo);
-
-  return (
-    <div className="space-y-3">
-      <p className="text-sm font-medium">Vista previa</p>
-      <div className="overflow-hidden rounded-lg border bg-white text-neutral-900">
-        <div className="flex items-center gap-2 border-b px-4 py-3">
-          {logoUrl ? (
-            <img src={logoUrl} alt="" className="size-8 rounded object-contain" />
-          ) : (
-            <span
-              className="flex size-8 items-center justify-center rounded font-semibold"
-              style={{ background: p, color: readableForeground(p) }}
-            >
-              {(name || 'E').charAt(0).toUpperCase()}
-            </span>
-          )}
-          <span className="font-semibold">{name || 'Tu empresa'}</span>
-          <span className="ml-auto text-sm font-medium" style={{ color: p }}>
-            Acerca de
-          </span>
-        </div>
-        <div className="flex flex-wrap items-center gap-3 px-4 py-5">
-          <span
-            className="inline-flex h-9 items-center rounded-md px-4 text-sm font-medium"
-            style={{ background: p, color: readableForeground(p) }}
-          >
-            Reservar
-          </span>
-          {s && (
-            <span
-              className="inline-flex h-9 items-center rounded-md px-4 text-sm font-medium"
-              style={{ background: s, color: readableForeground(s) }}
-            >
-              Ver servicios
-            </span>
-          )}
-          <span className="text-sm font-medium underline underline-offset-4" style={{ color: p }}>
-            Consultar mi reserva
-          </span>
-        </div>
-      </div>
-      {contrast && !contrast.passesAA && (
-        <Alert>
-          <AlertTriangleIcon aria-hidden />
-          <AlertTitle>Este color se ve poco sobre fondo blanco</AlertTitle>
-          <AlertDescription>
-            Contraste {contrast.onWhite.toFixed(1)}:1 (mínimo recomendado 3:1). Los botones se leen bien, pero los
-            enlaces y títulos en este color costarán de ver. Prueba un tono más oscuro.
-          </AlertDescription>
-        </Alert>
-      )}
-    </div>
   );
 }

@@ -60,11 +60,12 @@ const CATALOG_ROUTES: RouteObject[] = [
 
 // Fase 05: empresa, sedes y contenido del sitio.
 const CONTENT_ROUTES: RouteObject[] = [
+  // Fase 14: constructor de sitios.
+  { path: 'sitio', lazy: () => import('@client/features/site-editor/SiteEditorPage') },
   { path: 'sedes', lazy: () => import('@client/features/branches/BranchesPage') },
   { path: 'contenido/acerca', lazy: () => import('@client/features/content/AboutPage') },
   { path: 'contenido/patrocinadores', lazy: () => import('@client/features/content/SponsorsPage') },
   { path: 'contenido/redes', lazy: () => import('@client/features/content/SocialLinksPage') },
-  { path: 'contenido/footer', lazy: () => import('@client/features/content/FooterPage') },
   { path: 'contenido/privacidad', lazy: () => import('@client/features/content/PrivacyPolicyPage') },
   { path: 'configuracion/empresa', lazy: () => import('@client/features/settings/CompanyProfilePage') },
   { path: 'configuracion/reservas', lazy: () => import('@client/features/settings/BookingSettingsPage') },
