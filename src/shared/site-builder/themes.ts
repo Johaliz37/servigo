@@ -3,6 +3,7 @@
  * estilo de encabezado; después la empresa puede cambiar cada valor. Las fuentes de la referencia
  * (Google Fonts) se cambian por la pila del sistema más parecida (D32).
  */
+import { normalizeHex } from './colors';
 import type { ColorMode, HeaderStyle, SiteBrandColors, SiteColors, SiteTypography, ThemeId } from './types';
 
 export const NEUTRALS: Record<ColorMode, Omit<SiteColors, 'mode' | 'accent'>> = {
@@ -121,3 +122,17 @@ export const THEMES: Record<ThemeId, SiteTheme> = {
     header: 'centered',
   },
 };
+
+export const DEFAULT_THEME: ThemeId = 'claro';
+
+/** Colores de marca de la empresa; si faltan, los del tema por defecto. */
+export function resolveBrand(
+  primary: string | null | undefined,
+  secondary: string | null | undefined,
+): SiteBrandColors {
+  const fallback = THEMES[DEFAULT_THEME].brand;
+  return {
+    primary: normalizeHex(primary) ?? fallback.primary,
+    secondary: normalizeHex(secondary) ?? fallback.secondary,
+  };
+}

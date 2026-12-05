@@ -31,25 +31,3 @@ export function useDocumentTitle(title: string | null | undefined) {
     if (title) document.title = title;
   }, [title]);
 }
-
-// ---------------------------------------------------------------------------
-// Última sede elegida (para «Continuar en …»)
-// ---------------------------------------------------------------------------
-
-const lastBranchKey = (companyId: string) => `servigo:last-branch:${companyId}`;
-
-export function readLastBranch(companyId: string): string | null {
-  try {
-    return localStorage.getItem(lastBranchKey(companyId));
-  } catch {
-    return null;
-  }
-}
-
-export function rememberBranch(companyId: string, slug: string): void {
-  try {
-    localStorage.setItem(lastBranchKey(companyId), slug);
-  } catch {
-    // Sin localStorage (modo privado estricto): no se recuerda.
-  }
-}

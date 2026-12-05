@@ -4,7 +4,6 @@ import { useForm, useWatch, type Control } from 'react-hook-form';
 import { toast } from 'sonner';
 import { branchSchema, parseBranchHeader, type BranchInput, type BranchValues } from '@shared/content';
 import { slugify } from '@shared/format';
-import { DEFAULT_HERO_STYLE, parseHeroStyle } from '@shared/site-theme';
 import { Button } from '@client/components/ui/button';
 import {
   Form,
@@ -29,7 +28,6 @@ import { Switch } from '@client/components/ui/switch';
 import { TimezoneCombobox } from '@client/components/common/TimezoneCombobox';
 import { ImageUploader } from '@client/components/media/ImageUploader';
 import { useCompany } from '@client/app/tenant-context';
-import { HeroDesignEditor } from '@client/features/content/HeroDesignEditor';
 import { messageOf } from '@client/lib/errors';
 import { ROOT_DOMAIN } from '@client/lib/platform';
 import { cleanupReplaced } from '@client/lib/media';
@@ -46,7 +44,7 @@ const EMPTY: BranchInput = {
   maps_url: '',
   timezone: null,
   cover_image_path: null,
-  header: { title: '', subtitle: '', image_path: null, ...DEFAULT_HERO_STYLE },
+  header: { title: '', subtitle: '', image_path: null },
   own_availability: false,
   own_catalog: false,
   show_sponsors: true,
@@ -364,11 +362,9 @@ function Toggle({
   );
 }
 
-/** Encabezado de la página de la sede: imagen, título, subtítulo y velo, con vista previa. */
+/** Portada de la página de la sede (con varias sedes): imagen, título y subtítulo propios. */
 function HeaderFields({ control }: { control: Ctl }) {
-  const header = useWatch({ control, name: 'header' });
   const name = useWatch({ control, name: 'name' });
-  const cover = useWatch({ control, name: 'cover_image_path' });
 
   return (
     <div className="space-y-4 rounded-lg border p-3">
@@ -385,7 +381,7 @@ function HeaderFields({ control }: { control: Ctl }) {
               entity="branches"
               label="Imagen de la portada"
               aspect={16 / 9}
-              hint="Sin imagen se usa la portada de la tarjeta o la imagen principal de la empresa."
+              hint="Solo con varias sedes. Sin imagen se usa la de la portada del sitio o la de la tarjeta."
             />
           </FormItem>
         )}
@@ -418,21 +414,6 @@ function HeaderFields({ control }: { control: Ctl }) {
           )}
         />
       </div>
-      <FormField
-        control={control}
-        name="header"
-        render={({ field }) => (
-          <HeroDesignEditor
-            name="branch-hero"
-            value={parseHeroStyle(field.value)}
-            onChange={(style) => field.onChange({ ...field.value, ...style })}
-            image={header?.image_path ?? cover ?? null}
-            title={header?.title || name || 'Nombre de la sede'}
-            subtitle={header?.subtitle}
-            defaultShowLogo={false}
-          />
-        )}
-      />
     </div>
   );
 }

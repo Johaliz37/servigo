@@ -4,16 +4,7 @@
  * Sin date-fns: el bundle público usa `Intl` para fechas.
  */
 import type { Footer, SocialNetwork } from './content';
-import type { ResolvedHero } from './site-theme';
 import type { SiteConfig, SitePlan } from './site-builder/types';
-
-/**
- * Portada ya resuelta por el Worker (fase 14 §6): clases y velo de `resolveHero` más la imagen
- * elegida. El navegador solo la pinta: así el cálculo no viaja en el JS público (D27).
- */
-export interface PublicHero extends ResolvedHero {
-  image_path: string | null;
-}
 
 export interface PublicDiscount {
   label: string | null;
@@ -85,15 +76,12 @@ export interface PublicSite {
   /** Diseño del constructor de sitios (fase 14), ya normalizado por el Worker. */
   config: SiteConfig;
   plan: SitePlan;
-  /** Portada del inicio (la añade el Worker). */
-  hero: PublicHero;
 }
 
 export interface PublicBranchHeader {
   title?: string;
   subtitle?: string;
   image_path?: string | null;
-  overlay_opacity?: number;
 }
 
 export interface PublicSponsor {
@@ -122,8 +110,6 @@ export interface PublicBranch {
   sponsors: PublicSponsor[];
   socials: PublicSocial[];
   about_branch_visible: boolean;
-  /** Portada de la sede (la añade el Worker). */
-  hero: PublicHero;
 }
 
 export interface PublicAboutSection {
@@ -241,17 +227,6 @@ export function telUrl(phone: string | null | undefined): string | null {
 }
 
 /** Enlace a Google Maps: el guardado o una búsqueda por dirección. */
-/**
- * Imagen de la portada de una sede: la del encabezado, la de su tarjeta o, si no tiene, la
- * imagen principal de la empresa (fase 14: con una sola sede, el inicio no se ve).
- */
-export function branchHeroImage(
-  branch: Pick<PublicBranch['branch'], 'header' | 'cover_image_path'>,
-  companyHero: string | null | undefined,
-): string | null {
-  return branch.header.image_path ?? branch.cover_image_path ?? companyHero ?? null;
-}
-
 export function mapsUrl(branch: Pick<PublicBranch['branch'], 'maps_url' | 'address' | 'city'>): string | null {
   if (branch.maps_url) return branch.maps_url;
   const query = [branch.address, branch.city].filter(Boolean).join(', ');

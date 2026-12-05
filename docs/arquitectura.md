@@ -102,7 +102,7 @@ sequenceDiagram
 
 ## 5. Rendimiento y límites gratuitos
 
-- **JS inicial del sitio público** ≤ 150 KiB gzip; hoy 144,9 KiB en 3 archivos (chunk `core`). Lo vigila `scripts/check-bundle.mjs` en CI.
+- **JS inicial del sitio público** ≤ 150 KiB gzip; hoy 147,9 KiB en 3 archivos (chunk `core`). Lo vigila `scripts/check-bundle.mjs` en CI.
 - **Esqueleto estático y datos de la página en el HTML** (D27): LCP de 1,6–1,9 s en Lighthouse con perfil 4G.
 - **Imágenes**:
   - WebP comprimidas en el navegador;

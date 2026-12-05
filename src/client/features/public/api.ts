@@ -42,11 +42,13 @@ export function usePublicSite() {
   });
 }
 
-export function usePublicBranch(branchSlug: string) {
+/** `branchSlug` nulo: no hay sede de contexto (inicio con varias sedes) y no se consulta. */
+export function usePublicBranch(branchSlug: string | null) {
   const company = useCompany();
   return useQuery({
-    queryKey: ['public', company.id, 'branch', branchSlug],
-    queryFn: () => publicFetch<PublicBranch>(`/api/public/branch/${encodeURIComponent(branchSlug)}`),
+    queryKey: ['public', company.id, 'branch', branchSlug ?? ''],
+    queryFn: () => publicFetch<PublicBranch>(`/api/public/branch/${encodeURIComponent(branchSlug ?? '')}`),
+    enabled: branchSlug !== null,
     staleTime: STALE,
     retry,
   });

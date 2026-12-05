@@ -145,7 +145,7 @@ describe('esquemas de contenido', () => {
       maps_url: '',
       timezone: null,
       cover_image_path: null,
-      header: { title: '', subtitle: '', image_path: null, overlay_opacity: 0.4 },
+      header: { title: '', subtitle: '', image_path: null },
       own_availability: false,
       own_catalog: false,
       show_sponsors: true,
@@ -153,7 +153,12 @@ describe('esquemas de contenido', () => {
     expect(branchSchema.parse(base).maps_url).toBeNull();
     expect(branchSchema.safeParse({ ...base, slug: 'Centro Norte' }).success).toBe(false);
     expect(branchSchema.safeParse({ ...base, maps_url: 'maps' }).success).toBe(false);
-    expect(parseBranchHeader({ overlay_opacity: 2 }).overlay_opacity).toBe(0.4);
+    // Claves viejas (velo de la fase 14) o desconocidas se descartan.
+    expect(parseBranchHeader({ title: 'Centro', overlay_opacity: 2 })).toEqual({
+      title: 'Centro',
+      subtitle: '',
+      image_path: null,
+    });
   });
 
   it('acerca de y patrocinadores', () => {

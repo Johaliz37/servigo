@@ -44,22 +44,24 @@ export async function lookupPage(env: Env, company: TenantCompany, path: string)
     if (!route) {
       const site = await sitePromise;
       if (!site.data) return empty;
+      // Con una sola sede, el inicio es la página completa de esa sede (constructor, fase 14).
+      const only = path === '/' && site.data.branches.length === 1 ? site.data.branches[0]!.slug : null;
+      const branch = only ? await publicReads.branch<PublicBranch>(env, company, only) : null;
       return {
         ...empty,
         meta: path === PRIVACY_PATH ? { title: `Política de privacidad · ${company.name}` } : null,
-        data: { [publicDataKey.site()]: site.data },
-        shell:
-          path === '/'
-            ? { type: 'home', site: site.data }
-            : path === '/acerca' && site.data.about_visible
-              ? { type: 'about' }
-              : null,
+        data: {
+          [publicDataKey.site()]: site.data,
+          ...(only && branch?.data ? { [publicDataKey.branch(only)]: branch.data } : {}),
+        },
+        shell: path === '/' ? { type: 'home', site: site.data, branch: branch?.data ?? null } : null,
       };
     }
     if (route.type === 'item') {
-      const [site, item] = await Promise.all([
+      const [site, item, branch] = await Promise.all([
         sitePromise,
         publicReads.item<PublicItemDetail>(env, company, route.branchSlug, route.id),
+        publicReads.branch<PublicBranch>(env, company, route.branchSlug),
       ]);
       const data = item.data;
       if (!data || data.kind !== route.kind) return { ...empty, status: 404 };
@@ -73,9 +75,10 @@ export async function lookupPage(env: Env, company: TenantCompany, path: string)
         },
         data: {
           ...(site.data ? { [publicDataKey.site()]: site.data } : {}),
+          ...(branch.data ? { [publicDataKey.branch(route.branchSlug)]: branch.data } : {}),
           [publicDataKey.item(route.branchSlug, route.id)]: data,
         },
-        shell: { type: 'item', item: data },
+        shell: site.data ? { type: 'item', site: site.data, item: data, branch: branch.data } : null,
       };
     }
     const [site, branch] = await Promise.all([
@@ -95,7 +98,7 @@ export async function lookupPage(env: Env, company: TenantCompany, path: string)
         ...(site.data ? { [publicDataKey.site()]: site.data } : {}),
         [publicDataKey.branch(route.branchSlug)]: branch.data,
       },
-      shell: { type: 'branch', data: branch.data, companyHero: site.data?.company.hero_image_path ?? null },
+      shell: site.data ? { type: 'branch', site: site.data, data: branch.data } : null,
     };
   } catch (err) {
     // Si la BD falla, la página sale con los meta de la empresa: la SPA reintenta sola.

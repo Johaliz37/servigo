@@ -66,11 +66,17 @@ Fases 09 (portal público), 10 (reserva) y 13 (CSP, axe, presupuesto de JS). Dec
 - [x] Empresa (panel): fuera el logo horizontal, «Plantilla del sitio» y el editor de diseño de la portada (se borró `SiteTemplatePicker.tsx`). Por ahora solo queda la imagen de portada.
 
 ### Etapa 3 — Renderizador público
-- [ ] `src/client/features/site/`: `SiteRenderer`, encabezado (compacto, transparente o centrado, con hamburguesa), pie (columnas o simple), una componente por sección y `site.css` con *container queries*.
-- [ ] Portal público con `SiteRenderer`. Ficha de ítem, reserva, «Mis reservas» y privacidad van dentro del mismo `.site`, con variables puente hacia shadcn.
-- [ ] Worker: el esqueleto (`shell.ts`) pinta el encabezado y la portada del constructor, con las mismas clases y variables `--w-*` que React (se movió aquí desde la Etapa 2 porque depende del marcado del renderizador). Fuera `hero.ts` y la portada resuelta (`hero`).
-- [ ] Se retiran las plantillas: `site-theme.ts`, `site-hero.ts`, `site-theme-info.ts`, `fase14.test.ts`, `Hero`/`HeroLogo`, `VisitSection`, `HeroDesignEditor` en Sedes y el bloque de plantillas de `index.css`.
-- [ ] JS inicial ≤ 150 KiB (`check-bundle.mjs`).
+- [x] `src/shared/site-builder/page.ts`: `buildSitePage` arma el modelo de la página (variables, clases, secciones visibles con su fondo, menú, portada, contacto, redes, destacados) para React, la vista previa y el esqueleto. Las secciones conectadas sin datos se ocultan y salen del menú.
+- [x] `src/client/features/site/`:
+  - `chrome.tsx`: encabezado compacto, transparente o centrado, con hamburguesa; portada; pie en columnas o simple; barra «Reservar cita» en pantallas estrechas; WhatsApp flotante en Pro;
+  - `sections.tsx`: una componente por sección, que reutiliza `ItemCard`, `PriceList`, `SnapCarousel`, `ItemPrice` y `PublicImg`;
+  - `SiteFrame.tsx`, `SiteLanding.tsx` y `site.css` (*container queries*).
+- [x] Portal público: `PublicLayout` calcula el modelo y lo pasa por el `Outlet`. Con una sola sede, `/` pinta la página completa sin redirigir. Ficha, reserva, «Mis reservas» y privacidad van dentro del mismo `.site` con variables puente hacia shadcn.
+- [x] Worker: el esqueleto (`shell.ts`) pinta el encabezado y la portada desde `buildSitePage`, con las variables `--w-*` en el `style`. El inicio con una sola sede y la ficha leen también la sede (cacheada) para que el esqueleto y React coincidan. Se borró `hero.ts`.
+- [x] Prueba de paridad `src/client/features/site/shell-parity.test.tsx`: `renderToStaticMarkup` de `SiteHeader` y `SiteHero` contra `headerHtml` y `heroHtml` del Worker, con los 4 temas, con y sin logo, foto y sede.
+- [x] Se retiraron las plantillas: `site-theme.ts`, `site-hero.ts`, `site-theme-info.ts`, `fase14.test.ts`, `e2e/fase14.spec.ts`, `HeroDesignEditor.tsx`, `Hero`/`HeroLogo`, `VisitSection` (la cubren Contacto y Cómo llegar), «Continuar en…», `--brand-accent`, los campos de velo de `branches.header` y el bloque de plantillas de `index.css`.
+- [x] JS inicial: 147,9 KiB de 150 (antes 144,9).
+- [x] E2E `public-site.spec.ts` y `fase03.spec.ts` ajustadas. La suite completa pasa (axe sin violaciones serias en las páginas públicas).
 
 ### Etapa 4 — Editor en el panel
 - [ ] `/admin/sitio` («Mi sitio web», owner/admin), con:
@@ -98,5 +104,11 @@ Fases 09 (portal público), 10 (reserva) y 13 (CSP, axe, presupuesto de JS). Dec
 - [ ] Sin violaciones serias de axe ni de la CSP; JS inicial ≤ 150 KiB; Lighthouse CI (4G) en verde.
 
 ## Notas de ejecución
+
+- **Sin router en el encabezado, la portada ni el pie.** Son `<a>` normales: así el Worker escribe el mismo HTML. `SiteFrame` convierte los clics internos en navegación del SPA (sitio) o los anula (vista previa, en fase de captura, para que tampoco naveguen los `Link` de las tarjetas).
+- **Capas de CSS.** `site.css` va en `@layer components` y declara antes el orden de capas de Tailwind. Fuera de capa pisaba las utilidades (botones con texto oscuro sobre el primario: axe). Y si solo declaraba `components`, al cargar antes que `index.css` el reset (`base`) quedaba encima (logo a tamaño natural).
+- **Portada por sede.** Solo con varias sedes, cada sede usa su título, subtítulo e imagen (Sedes en el panel). Con una sola, la portada es la del constructor.
+- **Privacidad.** El enlace a la política va siempre en el pie (Ley 1581, D31). `footer.showLegal` solo decide los enlaces propios del pie.
+- **Llamado a la acción.** El texto usa el color calculado sobre el secundario (`--w-sobre-c2`): con un secundario claro, como el de spa, el blanco no se leía.
 
 - **Chunk `core`** (`vite.config.ts`): lo que el sitio público carga siempre va en un solo archivo. Rolldown lo repartía en 18 y Lighthouse, que suma ~0,5 KiB de cabeceras por archivo, medía 157,8 KiB. Con `core` son 3 archivos y 144,9 KiB de código.

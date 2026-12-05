@@ -99,13 +99,13 @@ insert into public.branches (id, company_id, slug, name, address, city, phone, o
 values
   ('20000000-0000-4000-a000-000000000001', '10000000-0000-4000-a000-000000000001', 'centro', 'Sede Centro',
    'Calle 10 # 20-30', 'Bogotá', '+573001112233', false, 1,
-   '{"title": "Sede Centro", "subtitle": "Lunes a sábado", "overlay_opacity": 0.4}'),
+   '{"title": "Sede Centro", "subtitle": "Lunes a sábado"}'),
   ('20000000-0000-4000-a000-000000000002', '10000000-0000-4000-a000-000000000001', 'norte', 'Sede Norte',
    'Calle 127 # 15-40', 'Bogotá', '+573001112244', true, 2,
-   '{"title": "Sede Norte", "subtitle": "Martes a sábado", "overlay_opacity": 0.4}'),
+   '{"title": "Sede Norte", "subtitle": "Martes a sábado"}'),
   ('20000000-0000-4000-a000-000000000003', '10000000-0000-4000-a000-000000000002', 'principal', 'Spa Luna Chapinero',
    'Carrera 7 # 80-12', 'Bogotá', '+573004445566', false, 1,
-   '{"title": "Spa Luna", "subtitle": "Todos los días", "overlay_opacity": 0.3}');
+   '{"title": "Spa Luna", "subtitle": "Todos los días"}');
 
 insert into public.company_members (company_id, user_id, role, branch_ids)
 values

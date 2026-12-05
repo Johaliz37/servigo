@@ -5,7 +5,6 @@
  */
 import { parseSiteConfig, parseSitePlan } from '@shared/site-builder/parse';
 import type { TenantCompany } from '@shared/tenant';
-import { withBranchHero, withSiteHero } from './hero';
 import { rpcJson } from './supabase';
 import { edgeCache } from './tenant';
 
@@ -101,24 +100,13 @@ export const publicReads = {
       'site',
       'get_public_site',
       { p_slug: company.slug },
-      (d) => withSiteHero(company, withSiteConfig(company, d as never)) as T,
+      (d) => withSiteConfig(company, d as never) as T,
     ),
   branch: <T>(env: Env, company: TenantCompany, branchSlug: string) =>
-    readPublic<T>(
-      env,
-      company,
-      `branch/${encodeURIComponent(branchSlug)}`,
-      'get_public_branch',
-      {
-        p_slug: company.slug,
-        p_branch_slug: branchSlug,
-      },
-      async (d) => {
-        // Sin imagen propia, la sede usa la de la portada de la empresa (lectura cacheada).
-        const site = await publicReads.site<{ company: { hero_image_path: string | null } }>(env, company);
-        return withBranchHero(company, d as never, site.data?.company.hero_image_path) as T;
-      },
-    ),
+    readPublic<T>(env, company, `branch/${encodeURIComponent(branchSlug)}`, 'get_public_branch', {
+      p_slug: company.slug,
+      p_branch_slug: branchSlug,
+    }),
   item: <T>(env: Env, company: TenantCompany, branchSlug: string, id: string) =>
     readPublic<T>(env, company, `item/${encodeURIComponent(branchSlug)}/${id}`, 'get_public_item', {
       p_slug: company.slug,

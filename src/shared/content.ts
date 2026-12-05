@@ -5,40 +5,6 @@
 import { z } from 'zod';
 import { contrastRatio, readableForeground } from './color';
 import { emailSchema } from './schemas';
-import {
-  DEFAULT_HERO_STYLE,
-  HERO_ALIGNS,
-  HERO_IMAGE_EFFECTS,
-  HERO_LAYOUTS,
-  HERO_OVERLAY_MODES,
-  HERO_OVERLAYS,
-  HERO_POSITIONS,
-  HERO_TEXT_STYLES,
-} from './site-theme';
-
-/**
- * Diseño de una portada (fase 14 §6). Mismos valores que `parseHeroStyle`, que es la regla en
- * el sitio público (sin zod). `overlay_opacity` va de 0 a 0.9; con texto directo el sitio la
- * sube al mínimo legible.
- */
-const d = DEFAULT_HERO_STYLE;
-export const heroStyleShape = {
-  layout: z.enum(HERO_LAYOUTS).default(d.layout),
-  image_effect: z.enum(HERO_IMAGE_EFFECTS).default(d.image_effect),
-  overlay: z.enum(HERO_OVERLAYS).default(d.overlay),
-  overlay_color: z
-    .string()
-    .regex(/^#[0-9a-fA-F]{6}$/)
-    .nullable()
-    .default(null),
-  overlay_opacity: z.coerce.number().min(0).max(0.9).default(d.overlay_opacity),
-  overlay_mode: z.enum(HERO_OVERLAY_MODES).default(d.overlay_mode),
-  text_style: z.enum(HERO_TEXT_STYLES).default(d.text_style),
-  text_align: z.enum(HERO_ALIGNS).default(d.text_align),
-  text_position: z.enum(HERO_POSITIONS).default(d.text_position),
-  show_logo: z.boolean().nullable().default(null),
-};
-export const heroStyleSchema = z.object(heroStyleShape);
 
 // ---------------------------------------------------------------------------
 // Imágenes (bucket `media`, 00 D14)
@@ -261,8 +227,6 @@ export const branchHeaderSchema = z.object({
   title: z.string().trim().max(80).default(''),
   subtitle: z.string().trim().max(160).default(''),
   image_path: z.string().nullable().default(null),
-  /** Diseño de la portada (fase 14): velo, efecto de la imagen y estilo del texto. */
-  ...heroStyleShape,
 });
 export type BranchHeader = z.output<typeof branchHeaderSchema>;
 

@@ -103,7 +103,7 @@ export interface SiteHeader {
 /** El texto, la dirección, las redes y el crédito del pie siguen en `companies.footer`. */
 export interface SiteFooter {
   style: FooterStyle;
-  /** Enlaces legales (privacidad) en el pie. */
+  /** Enlaces propios del pie (`companies.footer.links`). La política de privacidad va siempre (D31). */
   showLegal: boolean;
 }
 

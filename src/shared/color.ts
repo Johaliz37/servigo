@@ -100,8 +100,5 @@ export function brandCssVariables(primary: string | null, secondary: string | nu
       '--secondary-foreground': formatOklch(hexToOklch(readableForeground(secondary)) ?? s),
     });
   }
-  // Color de acento de las plantillas del sitio (fase 14): el secundario si hay, si no el primario.
-  const accent = s ?? p;
-  if (accent) vars['--brand-accent'] = formatOklch(accent);
   return vars;
 }

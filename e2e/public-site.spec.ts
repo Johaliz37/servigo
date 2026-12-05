@@ -1,8 +1,8 @@
 import { expect, test, type Page } from '@playwright/test';
 
-// Fase 09: sitio público. Requiere `pnpm db:start` (con seed) y `pnpm dev`.
-// demo = 2 sedes (Centro con 3 servicios, 2 patrocinadores y las redes de la empresa);
-// spa = 1 sede.
+// Fases 09 y 14: sitio público hecho con el constructor. Requiere `pnpm db:start` (con seed) y
+// `pnpm dev`. demo = 2 sedes (Centro con 3 servicios, 2 patrocinadores y las redes de la empresa),
+// plan Básica y configuración por defecto; spa = 1 sede, plan Pro, tema Huerta.
 const DEMO = 'http://demo.localhost:5273';
 const SPA = 'http://spa.localhost:5273';
 const CORTE = '30000000-0000-4000-a000-000000000001';
@@ -19,73 +19,94 @@ async function sectionOrder(page: Page): Promise<string[]> {
   );
 }
 
-test('empresa con 2 sedes: elige sede y ve 3.1 → 3.5 en orden', { tag: '@mobile' }, async ({ page }) => {
-  await page.goto(`${DEMO}/`);
-  await expect(page.getByRole('heading', { level: 1, name: 'Barbería Demo' })).toBeVisible();
-  const cards = page.getByRole('region', { name: 'Elige tu sede' }).getByRole('link');
-  await expect(cards).toHaveCount(2);
+test(
+  'empresa con 2 sedes: elige sede y ve sus secciones en el orden del constructor',
+  { tag: '@mobile' },
+  async ({ page }) => {
+    // demo no ha usado el constructor: secciones por defecto en el plan Básica.
+    await page.goto(`${DEMO}/`);
+    await expect(page.getByRole('heading', { level: 1, name: 'Barbería Demo' })).toBeVisible();
+    // Sin sede de contexto, el inicio muestra las secciones generales y las sedes.
+    expect(await sectionOrder(page)).toEqual(['hero', 'branches', 'contact', 'footer']);
+    const cards = page.getByRole('region', { name: 'Elige tu sede' }).getByRole('link');
+    await expect(cards).toHaveCount(2);
 
-  await page
-    .getByRole('link', { name: /Sede Centro/ })
-    .first()
-    .click();
-  await expect(page).toHaveURL(`${DEMO}/s/centro`);
+    await cards.filter({ hasText: 'Sede Centro' }).click();
+    await expect(page).toHaveURL(`${DEMO}/s/centro`);
 
-  // 3.1 Encabezado
-  await expect(page.getByRole('heading', { level: 1, name: 'Sede Centro' })).toBeVisible();
-  await expect(page.getByText('Lunes a sábado')).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Reservar', exact: true })).toHaveAttribute('href', '/s/centro/reservar');
-  // 3.2 Carrusel con los 3 servicios
-  const carousel = page.getByRole('region', { name: 'Carrusel de servicios' });
-  await expect(carousel.getByRole('group', { name: /de 3:/ })).toHaveCount(3);
-  await expect(carousel.getByRole('heading', { name: 'Corte de cabello' })).toBeVisible();
-  // 3.3 Patrocinadores, 3.4 redes (heredadas de la empresa), 3.5 footer
-  await expect(page.getByRole('region', { name: 'Patrocinadores' }).getByRole('listitem')).toHaveCount(2);
-  const socials = page.getByRole('region', { name: 'Síguenos' });
-  await expect(socials.getByRole('link', { name: 'Instagram' })).toHaveAttribute(
-    'href',
-    'https://instagram.com/barberiademo',
-  );
-  await expect(page.getByRole('contentinfo')).toContainText('Hecho con Servigo');
+    // Portada de la sede (con varias sedes, su título y subtítulo propios) y botón de reserva.
+    await expect(page.getByRole('heading', { level: 1, name: 'Sede Centro' })).toBeVisible();
+    await expect(page.getByText('Lunes a sábado')).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Reservar cita' }).first()).toHaveAttribute(
+      'href',
+      '/s/centro/reservar',
+    );
+    // Carrusel con los 3 servicios.
+    const carousel = page.getByRole('region', { name: 'Carrusel de servicios' });
+    await expect(carousel.getByRole('group', { name: /de 3:/ })).toHaveCount(3);
+    await expect(carousel.getByRole('heading', { name: 'Corte de cabello' })).toBeVisible();
+    // Patrocinadores, redes de la empresa en Contacto y pie.
+    await expect(page.getByRole('region', { name: 'Nos acompañan' }).getByRole('listitem')).toHaveCount(2);
+    const contact = page.getByRole('region', { name: 'Contacto' });
+    await expect(contact.getByRole('link', { name: 'Instagram' })).toHaveAttribute(
+      'href',
+      'https://instagram.com/barberiademo',
+    );
+    await expect(page.getByRole('contentinfo')).toContainText('Hecho con Servigo');
+    // Las secciones Pro (destacados, CTA) no salen en Básica.
+    expect(await sectionOrder(page)).toEqual([
+      'hero',
+      'services',
+      'products',
+      'booking',
+      'sponsors',
+      'branches',
+      'map',
+      'contact',
+      'footer',
+    ]);
+    // El menú se arma con las secciones visibles (en móvil está detrás de la hamburguesa).
+    await expect(page.locator('#w-nav a', { hasText: 'Servicios' })).toHaveAttribute('href', '#s-services');
 
-  expect(await sectionOrder(page)).toEqual(['header', 'services', 'products', 'sponsors', 'socials', 'footer']);
+    // Selector de sede del encabezado.
+    await page.getByRole('button', { name: /cambiar de sede/ }).click();
+    await page
+      .getByRole('banner')
+      .getByRole('link', { name: /Sede Norte/ })
+      .click();
+    await expect(page).toHaveURL(`${DEMO}/s/norte`);
+    // Norte tiene redes propias (seed): reemplazan a las de la empresa.
+    await expect(page.getByRole('region', { name: 'Contacto' }).getByRole('listitem')).toHaveCount(1);
+    // Norte no tiene patrocinadores: la sección no aparece.
+    await expect(page.getByRole('region', { name: 'Nos acompañan' })).toHaveCount(0);
+  },
+);
 
-  // El inicio recuerda la última sede.
-  await page.getByRole('link', { name: 'Barbería Demo' }).first().click();
-  await expect(page.getByRole('link', { name: 'Continuar en Sede Centro' })).toBeVisible();
-
-  // Selector de sede del header.
-  await page.getByRole('button', { name: /cambiar de sede/ }).click();
-  await page
-    .getByRole('banner')
-    .getByRole('link', { name: /Sede Norte/ })
-    .click();
-  await expect(page).toHaveURL(`${DEMO}/s/norte`);
-  // Norte tiene redes propias (seed): reemplazan a las de la empresa.
-  await expect(page.getByRole('region', { name: 'Síguenos' }).getByRole('link')).toHaveCount(1);
-  // Norte no tiene patrocinadores: la sección no aparece.
-  await expect(page.getByRole('region', { name: 'Patrocinadores' })).toHaveCount(0);
-});
-
-test('empresa con 1 sede entra directo', { tag: '@mobile' }, async ({ page }) => {
+test('empresa con 1 sede: el inicio es la página completa (Pro, tema Huerta)', { tag: '@mobile' }, async ({ page }) => {
   await page.goto(`${SPA}/`);
-  await expect(page).toHaveURL(`${SPA}/s/principal`);
-  await expect(page.getByRole('heading', { level: 1, name: 'Spa Luna' })).toBeVisible();
+  await expect(page).toHaveURL(`${SPA}/`);
+  await expect(page.getByRole('heading', { level: 1, name: 'Un respiro en medio de la ciudad' })).toBeVisible();
   // Sin selector de sede con una sola.
   await expect(page.getByRole('button', { name: /cambiar de sede/ })).toHaveCount(0);
+  // Secciones Pro del seed (CTA, equipo) y el horario con el día de hoy.
+  await expect(page.getByRole('region', { name: 'Regala una tarde de calma' })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Nuestro equipo' }).getByRole('listitem')).toHaveCount(3);
+  await expect(page.getByRole('region', { name: 'Horario' })).toContainText('Hoy');
   // Descuento vigente: precio final, base tachado y fecha límite.
   const masaje = page
-    .getByRole('region', { name: 'Servicios' })
+    .getByRole('region', { name: 'Nuestros servicios' })
     .getByRole('article')
     .filter({ hasText: 'Masaje relajante' });
   await expect(masaje).toContainText('$ 102.000');
   await expect(masaje).toContainText('−15 % · Hasta el');
+  // Pro: botón flotante de WhatsApp (en móvil lo reemplaza la barra de reserva, que también lo trae).
+  await expect(page.locator('a.w-wa')).toHaveAttribute('href', /wa\.me/);
 });
 
 test('ficha de servicio: detalles, complementos y meta para compartir', { tag: '@mobile' }, async ({ page }) => {
   await page.goto(`${DEMO}/s/centro`);
   await page
-    .getByRole('region', { name: 'Servicios' })
+    .getByRole('region', { name: 'Nuestros servicios' })
     .getByRole('link', { name: /^Corte de cabello/ })
     .click();
   await expect(page).toHaveURL(`${DEMO}/s/centro/servicios/${CORTE}`);
@@ -110,8 +131,8 @@ test('ficha de servicio: detalles, complementos y meta para compartir', { tag: '
 });
 
 test('«Acerca de», robots.txt y sitemap.xml', async ({ page }) => {
-  await page.goto(`${DEMO}/`);
-  await page.getByRole('navigation', { name: 'Principal' }).getByRole('link', { name: 'Acerca de' }).click();
+  // «Acerca de» se retira en la etapa 6 del constructor; mientras, la página sigue en su ruta.
+  await page.goto(`${DEMO}/acerca`);
   // El texto lo edita la E2E de la fase 05: basta con que la sección visible aparezca.
   await expect(page.getByRole('heading', { level: 1, name: 'Acerca de Barbería Demo' })).toBeVisible();
   await expect(page.getByRole('main').getByRole('region')).toHaveCount(1);
@@ -133,7 +154,7 @@ test('ocultar un patrocinador en el panel: un visitante nuevo lo deja de ver al 
     const visitor = await context.newPage();
     await visitor.goto(`${DEMO}/s/centro`);
     await expect(visitor.getByRole('heading', { level: 1, name: 'Sede Centro' })).toBeVisible();
-    const names = await visitor.getByRole('region', { name: 'Patrocinadores' }).getByRole('listitem').allInnerTexts();
+    const names = await visitor.getByRole('region', { name: 'Nos acompañan' }).getByRole('listitem').allInnerTexts();
     await context.close();
     // La tarjeta sin logo muestra la inicial antes del nombre.
     return names.map((n) => n.trim().split('\n').pop()!.trim());

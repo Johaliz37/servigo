@@ -3,8 +3,8 @@ import type { CompanyBySlugRow, TenantCompany } from '@shared/tenant';
 import { buildHead } from './html';
 import app from './index';
 import { lookupPage } from './seo';
-import { DEFAULT_HERO_STYLE } from '@shared/site-theme';
-import type { PublicSite } from '@shared/public-site';
+import { defaultSiteConfig } from '@shared/site-builder/defaults';
+import type { PublicBranch, PublicSite } from '@shared/public-site';
 import { SECTION_TYPES } from '@shared/site-builder/types';
 import { brandStyle, publicShell } from './shell';
 
@@ -43,9 +43,6 @@ const company: TenantCompany = {
   faviconUrl: null,
   primaryColor: '#1F4E79',
   secondaryColor: null,
-  siteTemplate: 'classic',
-  siteHero: DEFAULT_HERO_STYLE,
-  logoWideUrl: null,
   seo: {},
 };
 
@@ -92,9 +89,8 @@ const req = (path: string, host = 'demo.localhost:5273') => app.request(`http://
 
 afterEach(() => vi.unstubAllGlobals());
 
-/** Lo que el Worker añade a `get_public_site`: portada resuelta, diseño normalizado y plan. */
+/** Lo que el Worker añade a `get_public_site`: diseño normalizado y plan. */
 const SITE_EXTRAS = {
-  hero: expect.objectContaining({ section: expect.any(String) }),
   config: expect.objectContaining({ version: 1, sections: expect.any(Array) }),
   plan: 'basic',
 };
@@ -216,7 +212,7 @@ describe('SEO por tenant', () => {
         site: { ...site, ...SITE_EXTRAS },
         [`item:centro:${ITEM_ID}`]: item,
       },
-      shell: { type: 'item', item },
+      shell: { type: 'item', site: { ...site, ...SITE_EXTRAS }, item, branch: null },
     });
     const head = buildHead({ type: 'company', slug: 'demo', company }, '/s/centro', page.meta, page.data);
     expect(head.title).toBe('Corte <clásico> · Barbería Demo');
@@ -263,9 +259,9 @@ describe('SEO por tenant', () => {
     expect(page.meta?.title).toBe('Sede Centro · Barbería Demo');
     expect(page.meta?.description).toBe('Lunes a sábado');
     expect(page.meta?.image).toContain('/c1/branches/c.webp');
-    const withHero = { ...branch, hero: expect.objectContaining({ image_path: 'c1/branches/c.webp' }) };
-    expect(page.data).toEqual({ 'branch:centro': withHero });
-    expect(page.shell).toEqual({ type: 'branch', data: withHero, companyHero: null });
+    expect(page.data).toEqual({ 'branch:centro': branch });
+    // Sin el sitio (la RPC no lo devolvió) no hay esqueleto: la SPA pinta su carga.
+    expect(page.shell).toBeNull();
     mockSupabase({}, 500);
     expect(await lookupPage(env, company, '/s/centro')).toEqual({ meta: null, status: 200, data: {}, shell: null });
   });
@@ -276,82 +272,110 @@ describe('SEO por tenant', () => {
   });
 });
 
+/** Sitio público completo como lo deja el Worker (configuración normalizada). */
+function siteFixture(branches: number, over: Partial<PublicSite> = {}): PublicSite {
+  return {
+    company: {
+      name: 'Barbería Demo',
+      logo_path: null,
+      hero_image_path: null,
+      primary_color: '#1F4E79',
+      secondary_color: '#F2A93B',
+      footer: {},
+      seo: {},
+      contact: { email: 'hola@demo.co', phone: '+573001112233', whatsapp: null },
+    },
+    branches: Array.from({ length: branches }, (_, i) => ({
+      slug: `sede-${i + 1}`,
+      name: `Sede ${i + 1}`,
+      city: null,
+      cover_image_path: null,
+      sort_order: i,
+    })),
+    socials_company: [],
+    about_visible: false,
+    config: defaultSiteConfig({ name: 'Barbería Demo', description: 'Cortes clásicos' }),
+    plan: 'basic',
+    ...over,
+  };
+}
+
+const fullBranch = {
+  branch: {
+    id: 'b1',
+    slug: 'centro',
+    name: 'Sede Centro',
+    city: 'Bogotá',
+    header: { title: '<script>x</script>', subtitle: 'Lunes' },
+    cover_image_path: 'c1/branches/c.webp',
+    address: 'Calle 10',
+    phone: null,
+    whatsapp: null,
+    maps_url: null,
+    timezone: 'America/Bogota',
+  },
+  services: [{ ...item, is_featured: false, duration_minutes: 30, price: 1, final_price: 1, discount: null }],
+  products: [],
+  sponsors: [],
+  socials: [],
+  about_branch_visible: false,
+} as unknown as PublicBranch;
+
 describe('esqueleto estático', () => {
-  it('la sede adelanta encabezado, título e imagen, todo escapado', () => {
-    const html = publicShell(
-      'http://sb.test',
-      { ...company, name: 'A&B <Barbería>' },
-      {
-        type: 'branch',
-        data: {
-          ...branch,
-          branch: {
-            ...branch.branch,
-            header: { title: '<script>x</script>', subtitle: 'Lunes', overlay_opacity: 0.4 },
-          },
-        } as never,
-      },
-    )!;
-    expect(html).toContain('A&amp;B &lt;Barbería&gt;');
-    expect(html).toContain(
-      '<h1 class="font-display text-4xl font-semibold tracking-tight text-balance sm:text-5xl">&lt;script&gt;x&lt;/script&gt;</h1>',
-    );
+  it('la sede adelanta el encabezado y la portada del constructor, todo escapado', () => {
+    const html = publicShell('http://sb.test', company, {
+      type: 'branch',
+      site: siteFixture(2, { company: { ...siteFixture(2).company, name: 'A&B <Barbería>' } }),
+      data: fullBranch,
+    })!;
+    expect(html).toMatch(/^<div class="site header-compact mode-light" style="--w-fondo:#ffffff;/);
+    expect(html).toContain('<b>A&amp;B &lt;Barbería&gt;</b>');
+    // Con varias sedes, la portada de la sede usa su título y su imagen.
+    expect(html).toContain('<h1 id="s-hero-title">&lt;script&gt;x&lt;/script&gt;</h1>');
     expect(html).not.toContain('<script>');
     expect(html).toContain('fetchpriority="high"');
     expect(html).toContain('c1/branches/c.thumb.webp 400w');
+    // Menú con anclas de la página y botón que lleva a reservar en la sede.
+    expect(html).toContain('<a href="#s-services">Servicios</a>');
+    expect(html).toContain('href="/s/centro/reservar"');
   });
 
-  it('la ficha adelanta la primera foto y el título; «Acerca de», su título', () => {
+  it('inicio con una sola sede: página completa con su contexto; con varias, la de sedes', () => {
+    const one = publicShell('http://sb.test', company, { type: 'home', site: siteFixture(1), branch: fullBranch })!;
+    expect(one).toContain('<h1 id="s-hero-title">Barbería Demo</h1>');
+    expect(one).toContain('<p class="w-kicker">Cortes clásicos</p>');
+    expect(one).toContain('href="/s/centro/reservar"');
+    const many = publicShell('http://sb.test', company, { type: 'home', site: siteFixture(2), branch: null })!;
+    expect(many).toContain('<a href="#s-branches">Sedes</a>');
+    expect(many).not.toContain('#s-services');
+    // Sin foto, la portada usa el fondo de respaldo con los colores de marca.
+    expect(many).toContain('<div class="w-photo" style="background-image:radial-gradient(');
+    expect(publicShell('http://sb.test', company, null)).toBeNull();
+  });
+
+  it('sin portada visible, solo el encabezado; el transparente pasa a compacto', () => {
+    const config = defaultSiteConfig({ name: 'X' });
+    config.header.style = 'transparent';
+    config.sections = config.sections.map((s) => (s.type === 'hero' ? { ...s, enabled: false } : s));
+    const html = publicShell('http://sb.test', company, {
+      type: 'home',
+      site: siteFixture(2, { config }),
+      branch: null,
+    })!;
+    expect(html).toContain('class="site header-compact');
+    expect(html).toContain('<main></main>');
+  });
+
+  it('la ficha adelanta la primera foto y el título, con el menú apuntando a la sede', () => {
     const html = publicShell('http://sb.test', company, {
       type: 'item',
+      site: siteFixture(2),
+      branch: fullBranch,
       item: { ...item, branch: { id: 'b', slug: 'centro', name: 'Sede Centro' } } as never,
     })!;
     expect(html).toContain('c1/catalog/a.webp');
     expect(html).toContain('Corte &lt;clásico&gt;</h1>');
-    expect(publicShell('http://sb.test', company, { type: 'about' })).toContain('Acerca de Barbería Demo</h1>');
-  });
-
-  it('inicio: solo con varias sedes (con una, la SPA redirige)', () => {
-    const site = (n: number) => ({ company: { hero_image_path: null }, branches: Array.from({ length: n }) }) as never;
-    expect(publicShell('http://sb.test', company, { type: 'home', site: site(2) })).toContain('Barbería Demo</h1>');
-    expect(publicShell('http://sb.test', company, { type: 'home', site: site(1) })).toBeNull();
-    expect(publicShell('http://sb.test', company, null)).toBeNull();
-  });
-
-  it('el esqueleto lleva la plantilla de la empresa (fase 14)', () => {
-    const site = { company: { hero_image_path: null }, branches: Array.from({ length: 2 }) } as never;
-    expect(publicShell('http://sb.test', company, { type: 'home', site })).toContain(
-      'data-template="classic" class="public-site',
-    );
-    const bold = publicShell('http://sb.test', { ...company, siteTemplate: 'bold' }, { type: 'home', site })!;
-    expect(bold).toContain('data-template="bold"');
-    expect(bold).toContain('uppercase');
-  });
-
-  it('logo horizontal: el header lo muestra solo y el nombre queda para lectores de pantalla', () => {
-    const site = { company: { hero_image_path: null }, branches: Array.from({ length: 2 }) } as never;
-    const html = publicShell(
-      'http://sb.test',
-      { ...company, logoWideUrl: 'http://sb.test/w.webp' },
-      { type: 'home', site },
-    )!;
-    expect(html).toContain('class="brand-wide');
-    expect(html).toContain('<span class="sr-only">Barbería Demo</span>');
-    expect(html).not.toContain('<span class="truncate font-semibold">');
-  });
-
-  it('portada de sede: sin imagen propia usa la de la empresa, con el velo legible', () => {
-    const bare = {
-      ...branch,
-      branch: { ...branch.branch, header: { title: 'Sede' }, cover_image_path: null },
-    } as never;
-    const html = publicShell('http://sb.test', company, {
-      type: 'branch',
-      data: bare,
-      companyHero: 'c1/company/h.webp',
-    })!;
-    expect(html).toContain('media/c1/company/h.webp');
-    expect(html).toMatch(/style="background:rgb\(0 0 0 \/ 0\.\d+\)"/);
+    expect(html).toContain('<a href="/s/centro#s-services">Servicios</a>');
   });
 
   it('la marca va en el style de <html> (sin destello del color por defecto)', () => {

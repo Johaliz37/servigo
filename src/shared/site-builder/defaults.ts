@@ -2,21 +2,10 @@
  * Configuración inicial de una empresa que aún no ha usado el constructor (`site_config` nulo),
  * y las operaciones del editor que reemplazan varios valores a la vez (tema, modo de color).
  */
-import { normalizeHex } from './colors';
-import { NEUTRALS, THEMES } from './themes';
+import { DEFAULT_THEME, NEUTRALS, THEMES } from './themes';
 import type { ColorMode, SectionType, SiteBrandColors, SiteConfig, SiteSection, ThemeId } from './types';
 
-export const DEFAULT_THEME: ThemeId = 'claro';
-
-/** Colores de marca de la empresa; si faltan, los del tema por defecto. */
-export function resolveBrand(
-  primary: string | null | undefined,
-  secondary: string | null | undefined,
-): SiteBrandColors {
-  const fallback = THEMES[DEFAULT_THEME].brand;
-  const p = normalizeHex(primary) ?? fallback.primary;
-  return { primary: p, secondary: normalizeHex(secondary) ?? fallback.secondary };
-}
+export { DEFAULT_THEME, resolveBrand } from './themes';
 
 export function emptySection(type: SectionType, enabled = false): SiteSection {
   return { type, enabled, menu: '', title: '', subtitle: '', button: '', body: '', image: null, images: [] };

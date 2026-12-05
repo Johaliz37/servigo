@@ -22,7 +22,7 @@ import {
   type PublicItem,
   type PublicSocial,
 } from '@shared/public-site';
-import { SPLIT_FRAME_CLASS, type ResolvedHero } from '@shared/site-theme';
+import { placeholderBackground } from '@shared/site-builder/page';
 import { SocialIcon } from '@client/components/common/SocialIcon';
 import { Badge } from '@client/components/ui/badge';
 import { Button } from '@client/components/ui/button';
@@ -83,9 +83,9 @@ const PLACEHOLDER_ICON: Record<'service' | 'product' | 'branch', LucideIcon> = {
 };
 
 /**
- * Fondo de marca cuando no hay foto (fase 14): trama sobre el primario con el logo de la
- * empresa (o su ícono de pestaña) en una placa clara; sin logo, un ícono según el tipo.
- * `label` solo se usa para patrocinadores (inicial del nombre).
+ * Fondo de marca cuando no hay foto (fase 14): los degradados del constructor (`ph()`) con el
+ * logo de la empresa (o su ícono de pestaña) en una placa clara; sin logo, un ícono según el
+ * tipo. `label` solo se usa para patrocinadores (inicial del nombre).
  */
 export function BrandPlaceholder({
   label,
@@ -102,10 +102,8 @@ export function BrandPlaceholder({
   return (
     <div
       aria-hidden
-      className={cn(
-        'brand-pattern flex items-center justify-center text-4xl font-semibold text-primary-foreground/90',
-        className,
-      )}
+      className={cn('flex items-center justify-center text-4xl font-semibold text-white/90', className)}
+      style={{ backgroundImage: placeholderBackground(kind === 'product' ? 4 : kind === 'branch' ? 2 : 1) }}
     >
       {kind && logo ? (
         <img
@@ -122,103 +120,6 @@ export function BrandPlaceholder({
         (label ?? '').charAt(0).toUpperCase()
       )}
     </div>
-  );
-}
-
-// ---------------------------------------------------------------------------
-// Encabezado (hero) según la plantilla
-// ---------------------------------------------------------------------------
-
-/** Logo de la empresa en la portada: el horizontal si hay, si no el cuadrado. */
-export function HeroLogo({ className }: { className?: string }) {
-  const company = useCompany();
-  const wide = company.logoWideUrl;
-  const logo = wide ?? company.logoUrl;
-  if (!logo) return null;
-  return (
-    <img
-      src={logo}
-      alt=""
-      width={wide ? 240 : 80}
-      height={80}
-      className={cn(
-        'mb-2 inline-block rounded-2xl bg-white/90 object-contain p-1.5 shadow-sm',
-        wide ? 'h-16 w-auto max-w-[min(18rem,100%)] px-3' : 'size-20',
-        className,
-      )}
-    />
-  );
-}
-
-/**
- * Portada de inicio y sede. `hero` llega resuelto (`resolveHero`): del Worker en el sitio
- * público (`PublicSite.hero`, `PublicBranch.hero`) y calculado en el panel para la vista previa.
- * Así el cálculo no viaja en el JS público. `actions` recibe las clases de los botones.
- */
-export function Hero({
-  hero: h,
-  image,
-  imageHeight = 900,
-  title,
-  titleId,
-  section,
-  children,
-  actions,
-}: {
-  hero: ResolvedHero;
-  image: string | null | undefined;
-  imageHeight?: number;
-  title: string;
-  titleId?: string;
-  section?: string;
-  children?: (h: { sub: string }) => ReactNode;
-  actions?: (h: { primary: string; secondary: string }) => ReactNode;
-}) {
-  const primary = h.invertCta ? 'bg-primary-foreground text-primary hover:bg-primary-foreground/90' : '';
-  const secondary = h.overlay
-    ? 'border-current/50 bg-transparent text-inherit hover:bg-current/10 hover:text-inherit'
-    : '';
-  return (
-    <section data-section={section} aria-labelledby={titleId} className={h.section}>
-      {image && !h.split && (
-        <>
-          <PublicImg
-            path={image}
-            alt=""
-            width={1600}
-            height={imageHeight}
-            sizes="100vw"
-            priority
-            className={cn('absolute inset-0 -z-10 size-full object-cover', h.image)}
-          />
-          {h.veil && <div aria-hidden className="absolute inset-0 -z-10" style={{ background: h.veil }} />}
-        </>
-      )}
-      <div className={h.inner}>
-        <div className={h.text}>
-          {h.showLogo && <HeroLogo />}
-          {h.eyebrow && <span aria-hidden className={h.eyebrow} />}
-          <h1 id={titleId} className={h.h1}>
-            {title}
-          </h1>
-          {children?.({ sub: h.sub })}
-          {actions && <div className={h.actions}>{actions({ primary, secondary })}</div>}
-        </div>
-        {image && h.split && (
-          <div className={SPLIT_FRAME_CLASS}>
-            <PublicImg
-              path={image}
-              alt=""
-              width={1200}
-              height={1500}
-              sizes="(min-width: 1024px) 45vw, 100vw"
-              priority
-              className={cn('size-full object-cover', h.image)}
-            />
-          </div>
-        )}
-      </div>
-    </section>
   );
 }
 
