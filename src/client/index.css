@@ -79,6 +79,8 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
+  /* Tipografía de títulos de la plantilla del sitio público (fase 14). */
+  --font-display: var(--site-font-display);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -119,4 +121,367 @@
   body {
     @apply bg-background text-foreground;
   }
+}
+
+/* ---------------------------------------------------------------------------
+   Plantillas del sitio público (fase 14, D32)
+   El contenedor `.public-site[data-template]` (PublicLayout y el esqueleto del Worker) redefine
+   las variables de shadcn solo dentro del sitio: el panel no cambia. Los colores de marca
+   (--primary, --secondary, --brand-accent) llegan en el `style` de <html> (applyBrand).
+   Solo fuentes del sistema: sin descargas, sin coste y sin tocar la CSP ni el LCP.
+   --------------------------------------------------------------------------- */
+
+.public-site {
+  --site-font-display: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --brand-accent-or-primary: var(--brand-accent, var(--primary));
+}
+
+/* Encabezado sin foto: degradado del primario con un brillo del color de acento. */
+.public-site .hero-brand {
+  background:
+    radial-gradient(
+      90% 120% at 100% 0%,
+      color-mix(in oklch, var(--brand-accent-or-primary) 45%, transparent),
+      transparent 60%
+    ),
+    linear-gradient(135deg, var(--primary), color-mix(in oklch, var(--primary) 82%, black));
+}
+
+/* Fondo de marca para fotos que faltan (servicios, productos, sedes). */
+.public-site .brand-pattern {
+  background:
+    radial-gradient(
+        circle at 1px 1px,
+        color-mix(in oklch, var(--primary-foreground) 22%, transparent) 1px,
+        transparent 0
+      )
+      0 0 / 14px 14px,
+    radial-gradient(
+      60% 60% at 100% 100%,
+      color-mix(in oklch, var(--brand-accent-or-primary) 40%, transparent),
+      transparent 70%
+    ),
+    linear-gradient(135deg, var(--primary), color-mix(in oklch, var(--primary) 78%, black));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .public-site .item-card {
+    transition:
+      transform 200ms ease,
+      box-shadow 200ms ease;
+  }
+  .public-site .item-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 28px -12px color-mix(in oklch, var(--foreground) 30%, transparent);
+  }
+}
+
+/* Efectos de la imagen de portada (fase 14 §6). */
+.public-site .hero-blur {
+  filter: blur(6px);
+  transform: scale(1.08);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .public-site .hero-zoom {
+    animation: hero-zoom 24s ease-in-out infinite alternate;
+  }
+}
+@keyframes hero-zoom {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.15);
+  }
+}
+
+/* --- Clásica: limpia y luminosa (servicios generales) ---------------------- */
+.public-site[data-template='classic'] .section-head h2::before {
+  content: '';
+  display: block;
+  width: 2.5rem;
+  height: 4px;
+  margin-bottom: 0.75rem;
+  border-radius: 9999px;
+  background: var(--brand-accent-or-primary);
+}
+.public-site[data-template='classic'] .text-center .section-head h2::before {
+  margin-inline: auto;
+}
+.public-site[data-template='classic'] .item-card {
+  border-color: color-mix(in oklch, var(--foreground) 8%, transparent);
+}
+
+/* --- Impacto (bold): página oscura, portada enmarcada, servicios numerados -- */
+.public-site[data-template='bold'] {
+  color-scheme: dark;
+  --radius: 0.25rem;
+  --site-font-display: 'Arial Black', 'Helvetica Neue', Arial, system-ui, sans-serif;
+  --background: oklch(0.15 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.2 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.2 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.24 0 0);
+  --muted-foreground: oklch(0.78 0 0);
+  --accent: oklch(0.28 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --border: oklch(1 0 0 / 12%);
+  --input: oklch(1 0 0 / 18%);
+  /* El primario de la marca puede ser oscuro: como texto sobre el fondo negro se aclara. */
+  --on-dark-brand: color-mix(in oklch, var(--brand-accent-or-primary) 40%, white);
+}
+.public-site[data-template='bold'] .text-primary {
+  color: var(--on-dark-brand);
+}
+.public-site[data-template='bold'] .site-header {
+  border-bottom: 3px solid var(--brand-accent-or-primary);
+}
+.public-site[data-template='bold'] .site-footer {
+  background: oklch(0.11 0 0);
+}
+/* La cabecera es oscura: el logo horizontal va sobre una placa clara para que se vea siempre. */
+.public-site[data-template='bold'] .site-header .brand-wide {
+  background: white;
+  border-radius: var(--radius);
+  padding: 0.2rem 0.5rem;
+}
+/* Portada enmarcada, con margen sobre el fondo negro. */
+.public-site[data-template='bold'] .hero {
+  margin: 0.5rem 0.5rem 0;
+  border-radius: 0.75rem;
+}
+@media (min-width: 640px) {
+  .public-site[data-template='bold'] .hero {
+    margin: 1rem 1rem 0;
+    border-radius: 1rem;
+  }
+}
+.public-site[data-template='bold'] .hero-brand {
+  background:
+    radial-gradient(70% 90% at 85% 10%, color-mix(in oklch, var(--primary) 70%, transparent), transparent 65%),
+    radial-gradient(
+      50% 70% at 0% 100%,
+      color-mix(in oklch, var(--brand-accent-or-primary) 40%, transparent),
+      transparent 70%
+    ),
+    oklch(0.1 0 0);
+}
+.public-site[data-template='bold'] .section-head h2 {
+  font-family: var(--site-font-display);
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+  font-size: clamp(1.75rem, 1.1rem + 2.6vw, 3rem);
+}
+.public-site[data-template='bold'] .section-head h2::after {
+  content: '';
+  display: block;
+  width: 3.5rem;
+  height: 5px;
+  margin-top: 0.6rem;
+  background: var(--brand-accent-or-primary);
+}
+.public-site[data-template='bold'] .text-center .section-head h2::after {
+  margin-inline: auto;
+}
+.public-site[data-template='bold'] [data-slot='button'] {
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-weight: 700;
+}
+/* Un primario negro no se vería sobre el fondo negro: filo claro alrededor del botón. */
+.public-site[data-template='bold'] [data-slot='button'].bg-primary {
+  box-shadow: 0 0 0 1px oklch(1 0 0 / 22%);
+}
+.public-site[data-template='bold'] .item-card {
+  border-color: transparent;
+  box-shadow: 0 0 0 1px oklch(1 0 0 / 8%);
+}
+.public-site[data-template='bold'] .item-card h3 {
+  font-family: var(--site-font-display);
+  text-transform: uppercase;
+  font-weight: 900;
+}
+/* Servicios numerados 01, 02… como un menú de barbería. */
+.public-site[data-template='bold'] [data-section='services'] {
+  counter-reset: svc;
+}
+.public-site[data-template='bold'] [data-section='services'] .item-card h3::before {
+  counter-increment: svc;
+  content: counter(svc, decimal-leading-zero);
+  display: block;
+  margin-bottom: 0.2rem;
+  font-size: 0.8rem;
+  letter-spacing: 0.12em;
+  color: var(--on-dark-brand);
+}
+
+/* --- Elegante: serifa, fondo cálido, composición editorial ----------------- */
+.public-site[data-template='elegant'] {
+  --radius: 0.375rem;
+  --site-font-display: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, Cambria, serif;
+  --background: oklch(0.975 0.012 75);
+  --card: oklch(0.995 0.004 75);
+  --muted: oklch(0.945 0.016 75);
+  --muted-foreground: oklch(0.47 0.02 60);
+  --border: oklch(0.88 0.02 75);
+  --accent: oklch(0.935 0.02 75);
+}
+.public-site[data-template='elegant'] :is(h1, h2, h3) {
+  font-family: var(--site-font-display);
+}
+.public-site[data-template='elegant'] .site-header .truncate {
+  font-family: var(--site-font-display);
+  font-weight: 400;
+  font-size: 1.2rem;
+}
+.public-site[data-template='elegant'] .site-header nav a {
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 0.75rem;
+}
+.public-site[data-template='elegant'] .section-head {
+  text-align: center;
+}
+.public-site[data-template='elegant'] .section-head h2 {
+  font-weight: 400;
+  font-size: clamp(1.9rem, 1.2rem + 2.4vw, 2.9rem);
+  line-height: 1.1;
+}
+.public-site[data-template='elegant'] .section-head::before {
+  content: '';
+  display: block;
+  width: 3.5rem;
+  height: 1px;
+  margin: 0 auto 1rem;
+  background: var(--primary);
+}
+/* En escritorio, el título de Servicios queda fijo a la izquierda y las tarjetas a la derecha. */
+@media (min-width: 1024px) {
+  .public-site[data-template='elegant'] [data-section='services'] > div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr);
+    gap: 3.5rem;
+    align-items: start;
+  }
+  .public-site[data-template='elegant'] [data-section='services'] .section-head {
+    position: sticky;
+    top: 6rem;
+    text-align: left;
+  }
+  .public-site[data-template='elegant'] [data-section='services'] .section-head::before {
+    margin-left: 0;
+  }
+}
+.public-site[data-template='elegant'] [data-slot='button'] {
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 0.78rem;
+}
+.public-site[data-template='elegant'] .item-card {
+  border-color: transparent;
+  box-shadow: none;
+  background: transparent;
+}
+.public-site[data-template='elegant'] .item-card .item-media {
+  border-radius: calc(var(--radius) + 6px);
+}
+.public-site[data-template='elegant'] .item-card h3 {
+  font-size: 1.25rem;
+  font-weight: 400;
+}
+/* Footer del color de la marca. */
+.public-site[data-template='elegant'] .site-footer {
+  --foreground: var(--primary-foreground);
+  --muted-foreground: var(--primary-foreground);
+  --border: color-mix(in oklch, var(--primary-foreground) 22%, transparent);
+  --accent: color-mix(in oklch, var(--primary-foreground) 14%, var(--primary));
+  --accent-foreground: var(--primary-foreground);
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+/* --- Fresca: píldoras, bandas de color y fotos redondeadas ----------------- */
+.public-site[data-template='fresh'] {
+  --radius: 1.25rem;
+  --site-font-display:
+    ui-rounded, 'SF Pro Rounded', 'Arial Rounded MT Bold', 'Nunito', 'Segoe UI', system-ui, sans-serif;
+  --muted: color-mix(in oklch, var(--primary) 7%, white);
+  /* Más oscuro que el neutro: sobre los fondos teñidos debe seguir pasando AA (4.5:1). */
+  --muted-foreground: oklch(0.46 0 0);
+  --accent: color-mix(in oklch, var(--primary) 12%, white);
+  --border: color-mix(in oklch, var(--primary) 14%, white);
+}
+.public-site[data-template='fresh'] :is(h1, h2, h3) {
+  font-family: var(--site-font-display);
+}
+/* Cabecera en píldora flotante. */
+.public-site[data-template='fresh'] .site-header {
+  padding: 0.75rem 0.75rem 0;
+  border-color: transparent;
+  background: transparent;
+  backdrop-filter: none;
+}
+.public-site[data-template='fresh'] .site-header > div {
+  height: 3.5rem;
+  border-radius: 9999px;
+  background: color-mix(in oklch, var(--card) 88%, transparent);
+  box-shadow: 0 8px 28px -14px color-mix(in oklch, var(--primary) 45%, transparent);
+  backdrop-filter: blur(10px);
+}
+.public-site[data-template='fresh'] .section-head h2 {
+  font-weight: 800;
+}
+/* Con descripción: el título se vuelve una etiqueta en píldora y la frase pasa a ser el titular. */
+.public-site[data-template='fresh'] .section-head:has(p) h2 {
+  display: inline-block;
+  padding: 0.3rem 0.9rem;
+  border-radius: 9999px;
+  background: var(--accent);
+  color: var(--foreground);
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.public-site[data-template='fresh'] .section-head:has(h2) p {
+  padding-top: 0.5rem;
+  font-family: var(--site-font-display);
+  font-size: clamp(1.6rem, 1.1rem + 2vw, 2.5rem);
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--foreground);
+}
+.public-site[data-template='fresh'] :is([data-slot='button'], [data-slot='badge']) {
+  border-radius: 9999px;
+}
+.public-site[data-template='fresh'] .item-card {
+  border-color: transparent;
+  box-shadow: 0 6px 24px -10px color-mix(in oklch, var(--primary) 35%, transparent);
+}
+/* La foto con margen y esquinas propias dentro de la tarjeta. */
+.public-site[data-template='fresh'] .item-card .item-media {
+  margin: 0.5rem 0.5rem 0;
+  border-radius: calc(var(--radius) - 0.4rem);
+}
+.public-site[data-template='fresh'] .hero-brand {
+  background:
+    radial-gradient(
+      40% 60% at 12% 20%,
+      color-mix(in oklch, var(--brand-accent-or-primary) 18%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(45% 65% at 90% 85%, color-mix(in oklch, var(--primary) 26%, transparent), transparent 70%),
+    color-mix(in oklch, var(--primary) 8%, white);
+}
+/* «Visítanos» en una banda del color de la marca. */
+.public-site[data-template='fresh'] #visitanos {
+  background: var(--primary);
+}
+.public-site[data-template='fresh'] #visitanos .section-head h2 {
+  color: var(--primary-foreground);
+}
+.public-site[data-template='fresh'] .site-footer {
+  background: var(--muted);
 }

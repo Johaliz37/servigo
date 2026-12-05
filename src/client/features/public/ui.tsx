@@ -3,7 +3,15 @@
  * ítem, redes y estados (carga, vacío, error, 404). Sin supabase-js ni zod.
  */
 import type { ReactNode } from 'react';
-import { ClockIcon, RefreshCwIcon, SearchXIcon, type LucideIcon } from 'lucide-react';
+import {
+  ClockIcon,
+  RefreshCwIcon,
+  SearchXIcon,
+  ShoppingBagIcon,
+  SparklesIcon,
+  StoreIcon,
+  type LucideIcon,
+} from 'lucide-react';
 import { Link } from 'react-router';
 import {
   bookingPath,
@@ -14,6 +22,7 @@ import {
   type PublicItem,
   type PublicSocial,
 } from '@shared/public-site';
+import { SPLIT_FRAME_CLASS, type ResolvedHero } from '@shared/site-theme';
 import { SocialIcon } from '@client/components/common/SocialIcon';
 import { Badge } from '@client/components/ui/badge';
 import { Button } from '@client/components/ui/button';
@@ -67,18 +76,149 @@ export function PublicImg({
   );
 }
 
-/** Fondo de marca cuando no hay foto (degradado del color primario). */
-export function BrandPlaceholder({ label, className }: { label: string; className?: string }) {
+const PLACEHOLDER_ICON: Record<'service' | 'product' | 'branch', LucideIcon> = {
+  service: SparklesIcon,
+  product: ShoppingBagIcon,
+  branch: StoreIcon,
+};
+
+/**
+ * Fondo de marca cuando no hay foto (fase 14): trama sobre el primario con el logo de la
+ * empresa (o su ícono de pestaña) en una placa clara; sin logo, un ícono según el tipo.
+ * `label` solo se usa para patrocinadores (inicial del nombre).
+ */
+export function BrandPlaceholder({
+  label,
+  kind,
+  className,
+}: {
+  label?: string;
+  kind?: 'service' | 'product' | 'branch';
+  className?: string;
+}) {
+  const company = useCompany();
+  const logo = company.logoUrl ?? company.faviconUrl;
+  const Icon = kind ? PLACEHOLDER_ICON[kind] : null;
   return (
     <div
       aria-hidden
       className={cn(
-        'flex items-center justify-center bg-gradient-to-br from-primary/85 to-primary/50 text-4xl font-semibold text-primary-foreground/90',
+        'brand-pattern flex items-center justify-center text-4xl font-semibold text-primary-foreground/90',
         className,
       )}
     >
-      {label.charAt(0).toUpperCase()}
+      {kind && logo ? (
+        <img
+          src={logo}
+          alt=""
+          width={96}
+          height={96}
+          loading="lazy"
+          className="size-[28%] max-h-24 max-w-24 min-w-12 rounded-2xl bg-white/90 object-contain p-2 shadow-sm"
+        />
+      ) : Icon ? (
+        <Icon className="size-[22%] max-h-16 min-h-8 max-w-16 min-w-8 opacity-90" strokeWidth={1.5} />
+      ) : (
+        (label ?? '').charAt(0).toUpperCase()
+      )}
     </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Encabezado (hero) según la plantilla
+// ---------------------------------------------------------------------------
+
+/** Logo de la empresa en la portada: el horizontal si hay, si no el cuadrado. */
+export function HeroLogo({ className }: { className?: string }) {
+  const company = useCompany();
+  const wide = company.logoWideUrl;
+  const logo = wide ?? company.logoUrl;
+  if (!logo) return null;
+  return (
+    <img
+      src={logo}
+      alt=""
+      width={wide ? 240 : 80}
+      height={80}
+      className={cn(
+        'mb-2 inline-block rounded-2xl bg-white/90 object-contain p-1.5 shadow-sm',
+        wide ? 'h-16 w-auto max-w-[min(18rem,100%)] px-3' : 'size-20',
+        className,
+      )}
+    />
+  );
+}
+
+/**
+ * Portada de inicio y sede. `hero` llega resuelto (`resolveHero`): del Worker en el sitio
+ * público (`PublicSite.hero`, `PublicBranch.hero`) y calculado en el panel para la vista previa.
+ * Así el cálculo no viaja en el JS público. `actions` recibe las clases de los botones.
+ */
+export function Hero({
+  hero: h,
+  image,
+  imageHeight = 900,
+  title,
+  titleId,
+  section,
+  children,
+  actions,
+}: {
+  hero: ResolvedHero;
+  image: string | null | undefined;
+  imageHeight?: number;
+  title: string;
+  titleId?: string;
+  section?: string;
+  children?: (h: { sub: string }) => ReactNode;
+  actions?: (h: { primary: string; secondary: string }) => ReactNode;
+}) {
+  const primary = h.invertCta ? 'bg-primary-foreground text-primary hover:bg-primary-foreground/90' : '';
+  const secondary = h.overlay
+    ? 'border-current/50 bg-transparent text-inherit hover:bg-current/10 hover:text-inherit'
+    : '';
+  return (
+    <section data-section={section} aria-labelledby={titleId} className={h.section}>
+      {image && !h.split && (
+        <>
+          <PublicImg
+            path={image}
+            alt=""
+            width={1600}
+            height={imageHeight}
+            sizes="100vw"
+            priority
+            className={cn('absolute inset-0 -z-10 size-full object-cover', h.image)}
+          />
+          {h.veil && <div aria-hidden className="absolute inset-0 -z-10" style={{ background: h.veil }} />}
+        </>
+      )}
+      <div className={h.inner}>
+        <div className={h.text}>
+          {h.showLogo && <HeroLogo />}
+          {h.eyebrow && <span aria-hidden className={h.eyebrow} />}
+          <h1 id={titleId} className={h.h1}>
+            {title}
+          </h1>
+          {children?.({ sub: h.sub })}
+          {actions && <div className={h.actions}>{actions({ primary, secondary })}</div>}
+        </div>
+        {image && h.split && (
+          <div className={SPLIT_FRAME_CLASS}>
+            <PublicImg
+              path={image}
+              alt=""
+              width={1200}
+              height={1500}
+              sizes="(min-width: 1024px) 45vw, 100vw"
+              priority
+              className={cn('size-full object-cover', h.image)}
+            />
+          </div>
+        )}
+      </div>
+    </section>
   );
 }
 
@@ -148,12 +288,12 @@ export function ItemCard({
   return (
     <article
       className={cn(
-        'group flex h-full flex-col overflow-hidden rounded-xl border bg-card text-card-foreground shadow-xs',
+        'item-card group flex h-full flex-col overflow-hidden rounded-xl border bg-card text-card-foreground shadow-xs',
         className,
       )}
     >
       <Link to={href} className="flex flex-1 flex-col focus-visible:outline-none">
-        <div className="relative aspect-[4/3] overflow-hidden bg-muted">
+        <div className="item-media relative aspect-[4/3] overflow-hidden bg-muted">
           {item.cover ? (
             <PublicImg
               path={item.cover.path}
@@ -164,7 +304,7 @@ export function ItemCard({
               className="size-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
             />
           ) : (
-            <BrandPlaceholder label={item.name} className="size-full" />
+            <BrandPlaceholder kind={item.kind} className="size-full" />
           )}
         </div>
         <div className="flex flex-1 flex-col gap-1.5 p-4">
@@ -201,6 +341,34 @@ export function ItemCardSkeleton() {
         <Skeleton className="h-5 w-1/3" />
       </div>
     </div>
+  );
+}
+
+/**
+ * Lista de precios compacta (fase 14): para productos o complementos sin foto, donde una
+ * tarjeta grande con un fondo vacío solo estorba.
+ */
+export function PriceList({ items, branchSlug }: { items: PublicItem[]; branchSlug: string }) {
+  return (
+    <ul className="divide-y overflow-hidden rounded-xl border bg-card text-card-foreground">
+      {items.map((item) => (
+        <li key={item.id}>
+          <Link
+            to={itemPath(branchSlug, item)}
+            className="group flex items-start justify-between gap-4 px-4 py-4 hover:bg-accent focus-visible:bg-accent focus-visible:outline-none sm:px-5"
+          >
+            <span className="min-w-0 space-y-0.5">
+              <span className="block font-medium group-hover:underline">{item.name}</span>
+              {item.short_description && (
+                <span className="block text-sm text-muted-foreground">{item.short_description}</span>
+              )}
+              <Duration minutes={item.duration_minutes} />
+            </span>
+            <ItemPrice item={item} className="shrink-0 justify-end text-right" />
+          </Link>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -267,7 +435,7 @@ export function Section({
   return (
     <section aria-labelledby={`${id}-title`} id={id} data-section={section} className={cn('py-10 sm:py-14', className)}>
       <div className="mx-auto max-w-6xl px-4">
-        <div className="mb-6 space-y-1">
+        <div className="section-head mb-6 space-y-1">
           <h2 id={`${id}-title`} className="text-2xl font-semibold tracking-tight sm:text-3xl">
             {title}
           </h2>

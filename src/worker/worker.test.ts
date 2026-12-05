@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { DEFAULT_HERO_STYLE } from '@shared/site-theme';
 import type { ClientTenant, CompanyBySlugRow } from '@shared/tenant';
 import { buildHead, escapeHtml, inlineJson } from './html';
 import app from './index';
@@ -68,6 +69,9 @@ describe('html', () => {
         faviconUrl: null,
         primaryColor: '#1F4E79',
         secondaryColor: null,
+        siteTemplate: 'classic',
+        siteHero: DEFAULT_HERO_STYLE,
+        logoWideUrl: null,
         seo: { description: 'Cortes' },
       },
     };

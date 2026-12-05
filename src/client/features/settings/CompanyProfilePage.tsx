@@ -1,10 +1,11 @@
 import { useEffect } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { AlertTriangleIcon } from 'lucide-react';
+import { AlertTriangleIcon, ExternalLinkIcon } from 'lucide-react';
 import { useForm, useWatch, type Control } from 'react-hook-form';
 import { toast } from 'sonner';
 import { brandContrast, companyProfileSchema, type CompanyProfile, type CompanyProfileInput } from '@shared/content';
 import { readableForeground } from '@shared/color';
+import { parseHeroStyle, parseSiteTheme } from '@shared/site-theme';
 import { Alert, AlertDescription, AlertTitle } from '@client/components/ui/alert';
 import { Button } from '@client/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@client/components/ui/card';
@@ -28,6 +29,8 @@ import { messageOf } from '@client/lib/errors';
 import { cleanupReplaced, mediaUrl } from '@client/lib/media';
 import { RequireAction } from '@client/features/admin/RequireAction';
 import { useCompanyRecord, useUpdateCompany, type CompanyRow } from '@client/features/content/api';
+import { HeroDesignEditor } from '@client/features/content/HeroDesignEditor';
+import { SiteTemplatePicker } from './SiteTemplatePicker';
 
 const CURRENCIES = ['COP', 'MXN', 'PEN', 'USD', 'CLP', 'ARS', 'EUR'];
 const LOCALES: [string, string][] = [
@@ -41,7 +44,7 @@ const LOCALES: [string, string][] = [
   ['en-US', 'English (US)'],
 ];
 
-const IMAGE_FIELDS = ['logo_path', 'favicon_path', 'hero_image_path'] as const;
+const IMAGE_FIELDS = ['logo_path', 'logo_wide_path', 'favicon_path', 'hero_image_path'] as const;
 
 function toForm(row: CompanyRow): CompanyProfileInput {
   const seo = (row.seo ?? {}) as Record<string, unknown>;
@@ -58,6 +61,7 @@ function toForm(row: CompanyRow): CompanyProfileInput {
     primary_color: row.primary_color,
     secondary_color: row.secondary_color,
     logo_path: row.logo_path,
+    logo_wide_path: row.logo_wide_path,
     favicon_path: row.favicon_path,
     hero_image_path: row.hero_image_path,
     seo: {
@@ -65,6 +69,7 @@ function toForm(row: CompanyRow): CompanyProfileInput {
       description: typeof seo.description === 'string' ? seo.description : '',
       image_path: typeof seo.image_path === 'string' ? seo.image_path : null,
     },
+    site_theme: parseSiteTheme(row.site_theme),
   };
 }
 
@@ -198,7 +203,7 @@ function ProfileForm({ row }: { row: CompanyRow }) {
           <Card>
             <CardHeader>
               <CardTitle>Marca</CardTitle>
-              <CardDescription>Logo, colores e imagen principal del sitio.</CardDescription>
+              <CardDescription>Logos, ícono y colores del sitio.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
               <div className="grid gap-4 sm:grid-cols-2">
@@ -213,16 +218,58 @@ function ProfileForm({ row }: { row: CompanyRow }) {
               </div>
               <ImageField
                 control={form.control}
-                name="hero_image_path"
-                label="Imagen principal"
-                aspect={16 / 9}
-                hint="Portada del inicio del sitio (16:9)."
+                name="logo_wide_path"
+                label="Logo horizontal (opcional)"
+                hint="Logo alargado con el nombre incluido. Si lo subes, la cabecera muestra solo este logo, sin el nombre escrito. PNG con fondo transparente."
               />
               <div className="grid gap-4 sm:grid-cols-2">
                 <ColorField control={form.control} name="primary_color" label="Color primario" />
                 <ColorField control={form.control} name="secondary_color" label="Color secundario" />
               </div>
               <BrandPreview control={form.control} />
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>Plantilla del sitio</CardTitle>
+              <CardDescription>
+                Cómo se ve tu sitio público. Todas usan tus colores, tu logo y las fotos de tus sedes y servicios;
+                cambia de plantilla cuando quieras.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              <TemplateField control={form.control} />
+              <a
+                href="/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 text-sm font-medium text-primary underline-offset-4 hover:underline"
+              >
+                <ExternalLinkIcon aria-hidden className="size-4" /> Ver mi sitio
+                <span className="sr-only"> (abre una pestaña nueva)</span>
+              </a>
+              <p className="text-xs text-muted-foreground">Guarda los cambios para verlos en el sitio.</p>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>Portada</CardTitle>
+              <CardDescription>
+                Imagen de fondo y cómo se muestran encima el nombre y los datos de tu empresa. Se ve en el inicio y, si
+                una sede no tiene imagen propia, también en la portada de esa sede.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              <ImageField
+                control={form.control}
+                name="hero_image_path"
+                label="Imagen de la portada"
+                aspect={16 / 9}
+                hint="Horizontal (16:9). Cada sede puede tener la suya en Sedes."
+              />
+              <HeroField control={form.control} />
             </CardContent>
           </Card>
 
@@ -320,7 +367,7 @@ function ImageField({
   hint,
 }: {
   control: Ctl;
-  name: 'logo_path' | 'favicon_path' | 'hero_image_path' | 'seo.image_path';
+  name: 'logo_path' | 'logo_wide_path' | 'favicon_path' | 'hero_image_path' | 'seo.image_path';
   label: string;
   aspect?: number;
   hint?: string;
@@ -379,6 +426,63 @@ function ColorField({
               />
             </FormControl>
           </div>
+          <FormMessage />
+        </FormItem>
+      )}
+    />
+  );
+}
+
+/** Diseño de la portada del inicio (`site_theme.hero`), con vista previa en la plantilla elegida. */
+function HeroField({ control }: { control: Ctl }) {
+  const [image, name, description, template] = useWatch({
+    control,
+    name: ['hero_image_path', 'name', 'seo.description', 'site_theme.template'],
+  });
+  return (
+    <FormField
+      control={control}
+      name="site_theme"
+      render={({ field }) => (
+        <HeroDesignEditor
+          name="home-hero"
+          value={parseHeroStyle(field.value?.hero)}
+          onChange={(hero) => field.onChange({ template: field.value?.template ?? 'classic', hero })}
+          image={image ?? null}
+          title={name || 'Tu empresa'}
+          subtitle={description || undefined}
+          template={template}
+          defaultShowLogo
+        />
+      )}
+    />
+  );
+}
+
+function TemplateField({ control }: { control: Ctl }) {
+  const [primary, secondary, name, logo, favicon] = useWatch({
+    control,
+    name: ['primary_color', 'secondary_color', 'name', 'logo_path', 'favicon_path'],
+  });
+  const valid = (c: string | null | undefined) => (c && /^#[0-9a-fA-F]{6}$/.test(c) ? c : null);
+  const p = valid(primary) ?? '#171717';
+  return (
+    <FormField
+      control={control}
+      name="site_theme.template"
+      render={({ field }) => (
+        <FormItem>
+          <FormLabel className="sr-only">Plantilla</FormLabel>
+          <SiteTemplatePicker
+            value={field.value ?? 'classic'}
+            onChange={field.onChange}
+            brand={{
+              primary: p,
+              accent: valid(secondary) ?? p,
+              name: name || 'Tu empresa',
+              logoUrl: mediaUrl(logo) ?? mediaUrl(favicon),
+            }}
+          />
           <FormMessage />
         </FormItem>
       )}

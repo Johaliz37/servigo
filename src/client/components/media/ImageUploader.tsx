@@ -121,7 +121,11 @@ export function ImageUploader({
           {busy ? (
             <Loader2Icon className="size-6 animate-spin text-muted-foreground" aria-label="Subiendo" />
           ) : shown ? (
-            <img src={shown} alt={label} className="size-full object-cover" />
+            <img
+              src={shown}
+              alt={label}
+              className={cn('size-full', aspect === undefined ? 'object-contain p-1' : 'object-cover')}
+            />
           ) : (
             <ImageIcon className="size-7 text-muted-foreground" aria-hidden />
           )}
@@ -148,6 +152,7 @@ export function ImageUploader({
                 onClick={() => onChange(null)}
               >
                 <Trash2Icon aria-hidden /> Quitar
+                <span className="sr-only"> {label.toLowerCase()}</span>
               </Button>
             )}
           </div>

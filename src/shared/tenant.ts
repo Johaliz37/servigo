@@ -2,6 +2,7 @@
  * Resolución de tenant a partir del `Host` (ver docs/plan/00 §4).
  * TS puro: se usa en el Worker, en el cliente y en tests.
  */
+import { parseSiteTheme, type HeroStyle, type SiteTemplate } from './site-theme';
 
 /** 3–32 caracteres, sin guion al inicio/fin y sin `--` (00 §4, D13). */
 export const SLUG_REGEX = /^(?!.*--)[a-z0-9](?:[a-z0-9-]{1,30}[a-z0-9])$/;
@@ -19,9 +20,15 @@ export interface TenantCompany {
   currency: string;
   locale: string;
   logoUrl: string | null;
+  /** Logo horizontal (fase 14): si existe, el header lo muestra en lugar del logo y el nombre. */
+  logoWideUrl: string | null;
   faviconUrl: string | null;
   primaryColor: string | null;
   secondaryColor: string | null;
+  /** Plantilla del sitio público (fase 14, D32). */
+  siteTemplate: SiteTemplate;
+  /** Diseño de la portada del inicio. */
+  siteHero: HeroStyle;
   seo: { title?: string; description?: string };
 }
 
@@ -39,9 +46,13 @@ export interface CompanyBySlugRow {
   locale: string;
   branding: {
     logo_path: string | null;
+    /** Ausente en filas anteriores a la fase 14. */
+    logo_wide_path?: string | null;
     favicon_path: string | null;
     primary_color: string | null;
     secondary_color: string | null;
+    /** Ausente en filas anteriores a la fase 14. */
+    site_theme?: unknown;
   };
   seo: { title?: string; description?: string } | null;
 }
@@ -55,6 +66,7 @@ export function mediaUrl(supabaseUrl: string, path: string | null | undefined): 
 }
 
 export function toTenantCompany(row: CompanyBySlugRow, supabaseUrl: string): TenantCompany {
+  const theme = parseSiteTheme(row.branding.site_theme);
   return {
     id: row.id,
     slug: row.slug,
@@ -64,9 +76,12 @@ export function toTenantCompany(row: CompanyBySlugRow, supabaseUrl: string): Ten
     currency: row.currency,
     locale: row.locale,
     logoUrl: mediaUrl(supabaseUrl, row.branding.logo_path),
+    logoWideUrl: mediaUrl(supabaseUrl, row.branding.logo_wide_path),
     faviconUrl: mediaUrl(supabaseUrl, row.branding.favicon_path),
     primaryColor: row.branding.primary_color,
     secondaryColor: row.branding.secondary_color,
+    siteTemplate: theme.template,
+    siteHero: theme.hero,
     seo: row.seo ?? {},
   };
 }

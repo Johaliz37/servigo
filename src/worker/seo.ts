@@ -95,7 +95,7 @@ export async function lookupPage(env: Env, company: TenantCompany, path: string)
         ...(site.data ? { [publicDataKey.site()]: site.data } : {}),
         [publicDataKey.branch(route.branchSlug)]: branch.data,
       },
-      shell: { type: 'branch', data: branch.data },
+      shell: { type: 'branch', data: branch.data, companyHero: site.data?.company.hero_image_path ?? null },
     };
   } catch (err) {
     // Si la BD falla, la página sale con los meta de la empresa: la SPA reintenta sola.

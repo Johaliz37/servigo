@@ -3,6 +3,7 @@ import type { CompanyBySlugRow, TenantCompany } from '@shared/tenant';
 import { buildHead } from './html';
 import app from './index';
 import { lookupPage } from './seo';
+import { DEFAULT_HERO_STYLE } from '@shared/site-theme';
 import { brandStyle, publicShell } from './shell';
 
 // Fase 09: endpoints del sitio público, robots/sitemap y meta por ruta.
@@ -40,6 +41,9 @@ const company: TenantCompany = {
   faviconUrl: null,
   primaryColor: '#1F4E79',
   secondaryColor: null,
+  siteTemplate: 'classic',
+  siteHero: DEFAULT_HERO_STYLE,
+  logoWideUrl: null,
   seo: {},
 };
 
@@ -92,7 +96,12 @@ describe('API pública del sitio', () => {
     const res = await req('/api/public/site');
     expect(res.status).toBe(200);
     expect(res.headers.get('cache-control')).toBe('public, max-age=60, stale-while-revalidate=300');
-    expect(await res.json()).toEqual({ company: { name: 'Barbería Demo' }, branches: [] });
+    // El Worker añade la portada resuelta (fase 14).
+    expect(await res.json()).toEqual({
+      company: { name: 'Barbería Demo' },
+      branches: [],
+      hero: expect.objectContaining({ section: expect.any(String) }),
+    });
     expect(calls).toEqual([{ fn: 'get_public_site', args: { p_slug: 'demo' } }]);
   });
 
@@ -166,7 +175,10 @@ describe('SEO por tenant', () => {
         description: 'A tijera',
         image: 'http://sb.test/storage/v1/object/public/media/c1/catalog/a.webp',
       },
-      data: { site, [`item:centro:${ITEM_ID}`]: item },
+      data: {
+        site: { ...site, hero: expect.objectContaining({ section: expect.any(String) }) },
+        [`item:centro:${ITEM_ID}`]: item,
+      },
       shell: { type: 'item', item },
     });
     const head = buildHead({ type: 'company', slug: 'demo', company }, '/s/centro', page.meta, page.data);
@@ -181,12 +193,18 @@ describe('SEO por tenant', () => {
   it('ruta de producto con id de servicio, sede o ítem inexistente → 404; otras rutas llevan el sitio', async () => {
     mockSupabase({ get_public_item: item });
     expect((await lookupPage(env, company, `/s/centro/productos/${ITEM_ID}`)).status).toBe(404);
-    mockSupabase({ get_public_site: { branches: [] } });
+    mockSupabase({ get_public_site: { company: { hero_image_path: null }, branches: [] } });
     expect((await lookupPage(env, company, '/s/nada')).status).toBe(404);
     expect(await lookupPage(env, company, '/acerca')).toEqual({
       meta: null,
       status: 200,
-      data: { site: { branches: [] } },
+      data: {
+        site: {
+          company: { hero_image_path: null },
+          branches: [],
+          hero: expect.objectContaining({ section: expect.any(String) }),
+        },
+      },
       shell: null,
     });
   });
@@ -208,8 +226,9 @@ describe('SEO por tenant', () => {
     expect(page.meta?.title).toBe('Sede Centro · Barbería Demo');
     expect(page.meta?.description).toBe('Lunes a sábado');
     expect(page.meta?.image).toContain('/c1/branches/c.webp');
-    expect(page.data).toEqual({ 'branch:centro': branch });
-    expect(page.shell).toEqual({ type: 'branch', data: branch });
+    const withHero = { ...branch, hero: expect.objectContaining({ image_path: 'c1/branches/c.webp' }) };
+    expect(page.data).toEqual({ 'branch:centro': withHero });
+    expect(page.shell).toEqual({ type: 'branch', data: withHero, companyHero: null });
     mockSupabase({}, 500);
     expect(await lookupPage(env, company, '/s/centro')).toEqual({ meta: null, status: 200, data: {}, shell: null });
   });
@@ -238,7 +257,7 @@ describe('esqueleto estático', () => {
     )!;
     expect(html).toContain('A&amp;B &lt;Barbería&gt;');
     expect(html).toContain(
-      '<h1 class="text-4xl font-semibold tracking-tight text-balance sm:text-5xl">&lt;script&gt;x&lt;/script&gt;</h1>',
+      '<h1 class="font-display text-4xl font-semibold tracking-tight text-balance sm:text-5xl">&lt;script&gt;x&lt;/script&gt;</h1>',
     );
     expect(html).not.toContain('<script>');
     expect(html).toContain('fetchpriority="high"');
@@ -260,6 +279,42 @@ describe('esqueleto estático', () => {
     expect(publicShell('http://sb.test', company, { type: 'home', site: site(2) })).toContain('Barbería Demo</h1>');
     expect(publicShell('http://sb.test', company, { type: 'home', site: site(1) })).toBeNull();
     expect(publicShell('http://sb.test', company, null)).toBeNull();
+  });
+
+  it('el esqueleto lleva la plantilla de la empresa (fase 14)', () => {
+    const site = { company: { hero_image_path: null }, branches: Array.from({ length: 2 }) } as never;
+    expect(publicShell('http://sb.test', company, { type: 'home', site })).toContain(
+      'data-template="classic" class="public-site',
+    );
+    const bold = publicShell('http://sb.test', { ...company, siteTemplate: 'bold' }, { type: 'home', site })!;
+    expect(bold).toContain('data-template="bold"');
+    expect(bold).toContain('uppercase');
+  });
+
+  it('logo horizontal: el header lo muestra solo y el nombre queda para lectores de pantalla', () => {
+    const site = { company: { hero_image_path: null }, branches: Array.from({ length: 2 }) } as never;
+    const html = publicShell(
+      'http://sb.test',
+      { ...company, logoWideUrl: 'http://sb.test/w.webp' },
+      { type: 'home', site },
+    )!;
+    expect(html).toContain('class="brand-wide');
+    expect(html).toContain('<span class="sr-only">Barbería Demo</span>');
+    expect(html).not.toContain('<span class="truncate font-semibold">');
+  });
+
+  it('portada de sede: sin imagen propia usa la de la empresa, con el velo legible', () => {
+    const bare = {
+      ...branch,
+      branch: { ...branch.branch, header: { title: 'Sede' }, cover_image_path: null },
+    } as never;
+    const html = publicShell('http://sb.test', company, {
+      type: 'branch',
+      data: bare,
+      companyHero: 'c1/company/h.webp',
+    })!;
+    expect(html).toContain('media/c1/company/h.webp');
+    expect(html).toMatch(/style="background:rgb\(0 0 0 \/ 0\.\d+\)"/);
   });
 
   it('la marca va en el style de <html> (sin destello del color por defecto)', () => {
