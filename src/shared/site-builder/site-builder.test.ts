@@ -14,7 +14,7 @@ import {
   visibleSections,
   type SectionContext,
 } from './sections';
-import { daysOf, initials, paragraphs, parseEvents, parseHours, parseTeam, weekdayIn } from './text';
+import { daysOf, initials, markdownToPlain, paragraphs, parseEvents, parseHours, parseTeam, weekdayIn } from './text';
 import { NEUTRALS, THEMES } from './themes';
 import { FONT_IDS, galleryLimit, SECTION_INFO, SECTION_TYPES, THEME_IDS, type SiteConfig } from './types';
 
@@ -429,6 +429,24 @@ describe('fase 14: textos de las secciones', () => {
       { label: 'Domingo', hours: '', closed: false, today: false },
     ]);
     expect(parseHours('Lunes | 8–5', null)[0]!.today).toBe(false);
+  });
+
+  it('el Markdown de «Acerca de» pasa a texto plano conservando los párrafos', () => {
+    const md = [
+      '## Desde 2010',
+      '',
+      'Somos **expertos** en [spa](https://x.test) y _calma_.',
+      '',
+      '- Masajes',
+      '- `Faciales`',
+      '',
+      '![foto](a.png)',
+      '',
+      '',
+      '> Cita',
+    ].join(String.fromCharCode(13, 10));
+    const expected = ['Desde 2010', '', 'Somos expertos en spa y calma.', '', '• Masajes', '• Faciales', '', 'Cita'];
+    expect(markdownToPlain(md).split(String.fromCharCode(10))).toEqual(expected);
   });
 
   it('weekdayIn usa la zona horaria de la empresa', () => {

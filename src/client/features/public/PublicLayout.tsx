@@ -94,6 +94,8 @@ export function Component() {
     branchSlug,
     branch: branch.data,
     branchPending: branchSlug !== null && branch.isPending,
+    branchError: branchSlug !== null && branch.isError ? branch.error : null,
+    retryBranch: () => void branch.refetch(),
   };
 
   return (

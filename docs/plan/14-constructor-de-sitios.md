@@ -142,6 +142,17 @@ Fases 09 (portal público), 10 (reserva) y 13 (CSP, axe, presupuesto de JS). Dec
 - **Pie con Markdown.** El texto del pie se muestra como texto plano (sin cargar el Markdown en el sitio). Un pie antiguo con `**negrita**` mostrará los asteriscos hasta que se edite.
 - **Contraste del texto sobre la marca.** La regla de la espec. §6 (luminancia > 0,42 → texto oscuro) dejaba texto blanco a ~2,6:1 sobre el naranja de Nocturno y el turquesa de Marea (axe). `onColor` elige el de mayor contraste, y una prueba exige ≥ 4,5:1 en los colores de los 4 temas.
 - **Playwright con WebKit** falla (`_WKPage._onTargetCreated`) si una misma pestaña pasa de `demo.localhost` a `spa.localhost`: la prueba de axe abre spa en otra pestaña.
+- **Revisión del PR #19** (`/code-review`). Correcciones:
+  - «Acerca de» solo pasa a «Sobre nosotros» si estaba visible, y como texto plano (`markdownToPlain`).
+  - La galería solo deja subir las fotos del plan; las de más, tras bajar de Pro, se conservan con un aviso.
+  - La imagen de portada anterior (`companies.hero_image_path`) se ve en la portada y se puede quitar desde el editor.
+  - Con una sola sede, si falla su lectura, el inicio muestra el error con reintento.
+  - Al descartar un respaldo se borran sus imágenes.
+  - «Sobre nosotros» respeta el fondo alterno.
+  - D32 describe el cambio de plan real.
+- **Se mantienen tal cual tras la revisión:**
+  - Las variables `--w-*` conservan los nombres en español, porque la espec. §6 los fija.
+  - En la vista previa, el respaldo sin foto de las tarjetas usa el logo guardado, no el del borrador, hasta que se guarda.
 - **Llamado a la acción.** El texto usa el color calculado sobre el secundario (`--w-sobre-c2`): con un secundario claro, como el de spa, el blanco no se leía.
 
 - **Chunk `core`** (`vite.config.ts`): lo que el sitio público carga siempre va en un solo archivo. Rolldown lo repartía en 18 y Lighthouse, que suma ~0,5 KiB de cabeceras por archivo, medía 157,8 KiB. Con `core` son 3 archivos y 144,9 KiB de código.

@@ -11,6 +11,7 @@ import { useBlocker } from 'react-router';
 import { toast } from 'sonner';
 import { branchPath, type PublicSite } from '@shared/public-site';
 import { buildSitePage } from '@shared/site-builder/page';
+import { markdownToPlain } from '@shared/site-builder/text';
 import { Alert, AlertDescription, AlertTitle } from '@client/components/ui/alert';
 import { Badge } from '@client/components/ui/badge';
 import { Button } from '@client/components/ui/button';
@@ -61,12 +62,15 @@ function useGeneralAbout() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('about_sections')
-        .select('title, body')
+        .select('title, body, is_visible')
         .eq('company_id', company.id)
         .is('branch_id', null)
         .maybeSingle();
       if (error) throw error;
-      return data ?? null;
+      // Solo la sección visible pasa a «Sobre nosotros» (un borrador oculto no se publica), y como
+      // texto plano: la sección del constructor no pinta Markdown.
+      if (!data?.is_visible) return null;
+      return { title: data.title, body: data.body ? markdownToPlain(data.body) : data.body };
     },
   });
 }
@@ -154,6 +158,7 @@ function SiteEditor({ source, site }: { source: DraftSource; site: PublicSite })
         ...site.company,
         name: draft.name,
         logo_path: draft.logoPath,
+        hero_image_path: draft.legacyHeroPath,
         primary_color: draft.primary,
         secondary_color: draft.secondary,
         footer: draft.footer,
@@ -280,6 +285,8 @@ function SiteEditor({ source, site }: { source: DraftSource; site: PublicSite })
               size="sm"
               variant="outline"
               onClick={() => {
+                // Las imágenes que subió esa sesión y no están publicadas se borran del Storage (D22).
+                void cleanupReplaced(draftImages(backup), recordImages(row)).catch(() => undefined);
                 writeBackup(company.id, null);
                 setBackup(null);
               }}
