@@ -11,7 +11,7 @@ import { useBlocker } from 'react-router';
 import { toast } from 'sonner';
 import { branchPath, type PublicSite } from '@shared/public-site';
 import { buildSitePage } from '@shared/site-builder/page';
-import { markdownToPlain } from '@shared/site-builder/text';
+import { markdownToPlain } from '@shared/site-builder/markdown';
 import { Alert, AlertDescription, AlertTitle } from '@client/components/ui/alert';
 import { Badge } from '@client/components/ui/badge';
 import { Button } from '@client/components/ui/button';

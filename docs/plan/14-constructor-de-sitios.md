@@ -143,7 +143,7 @@ Fases 09 (portal público), 10 (reserva) y 13 (CSP, axe, presupuesto de JS). Dec
 - **Contraste del texto sobre la marca.** La regla de la espec. §6 (luminancia > 0,42 → texto oscuro) dejaba texto blanco a ~2,6:1 sobre el naranja de Nocturno y el turquesa de Marea (axe). `onColor` elige el de mayor contraste, y una prueba exige ≥ 4,5:1 en los colores de los 4 temas.
 - **Playwright con WebKit** falla (`_WKPage._onTargetCreated`) si una misma pestaña pasa de `demo.localhost` a `spa.localhost`: la prueba de axe abre spa en otra pestaña.
 - **Revisión del PR #19** (`/code-review`). Correcciones:
-  - «Acerca de» solo pasa a «Sobre nosotros» si estaba visible, y como texto plano (`markdownToPlain`).
+  - «Acerca de» solo pasa a «Sobre nosotros» si estaba visible, y como texto plano (`markdownToPlain`, en su propio módulo `site-builder/markdown.ts`: en `text.ts` viajaba en el JS público y Lighthouse midió 64 bytes por encima de 150 KiB).
   - La galería solo deja subir las fotos del plan; las de más, tras bajar de Pro, se conservan con un aviso.
   - La imagen de portada anterior (`companies.hero_image_path`) se ve en la portada y se puede quitar desde el editor.
   - Con una sola sede, si falla su lectura, el inicio muestra el error con reintento.

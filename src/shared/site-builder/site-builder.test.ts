@@ -14,7 +14,8 @@ import {
   visibleSections,
   type SectionContext,
 } from './sections';
-import { daysOf, initials, markdownToPlain, paragraphs, parseEvents, parseHours, parseTeam, weekdayIn } from './text';
+import { markdownToPlain } from './markdown';
+import { daysOf, initials, paragraphs, parseEvents, parseHours, parseTeam, weekdayIn } from './text';
 import { NEUTRALS, THEMES } from './themes';
 import { FONT_IDS, galleryLimit, SECTION_INFO, SECTION_TYPES, THEME_IDS, type SiteConfig } from './types';
 
