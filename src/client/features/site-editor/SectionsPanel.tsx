@@ -20,6 +20,7 @@ import { Button } from '@client/components/ui/button';
 import { Switch } from '@client/components/ui/switch';
 import { SortableList } from '@client/components/common/SortableList';
 import { ImageUploader } from '@client/components/media/ImageUploader';
+import { mediaUrl } from '@client/lib/media';
 import { cn } from '@client/lib/utils';
 import { AreaField, Hint, TextField } from './fields';
 import type { PanelProps } from './panels';
@@ -140,7 +141,13 @@ export function SectionsPanel({ draft, update, plan }: PanelProps & { plan: Site
               {expanded && (
                 <div className="border-t p-3">
                   {locked && <Hint className="mb-3">Disponible en el plan Pro. Su contenido se guarda igual.</Hint>}
-                  <SectionFields s={s} plan={plan} onChange={(value) => patch(s.type, value)} />
+                  <SectionFields
+                    s={s}
+                    plan={plan}
+                    onChange={(value) => patch(s.type, value)}
+                    legacyHero={s.type === 'hero' ? draft.legacyHeroPath : null}
+                    onClearLegacyHero={() => update((d) => ({ ...d, legacyHeroPath: null }))}
+                  />
                 </div>
               )}
             </div>
@@ -155,10 +162,15 @@ function SectionFields({
   s,
   plan,
   onChange,
+  legacyHero,
+  onClearLegacyHero,
 }: {
   s: SiteSection;
   plan: SitePlan;
   onChange: (value: Partial<SiteSection>) => void;
+  /** Imagen de portada anterior a la fase 14: se usa mientras la portada no tenga foto propia. */
+  legacyHero: string | null;
+  onClearLegacyHero: () => void;
 }) {
   const info = SECTION_INFO[s.type];
   const hero = s.type === 'hero';
@@ -212,8 +224,21 @@ function SectionFields({
             entity="site"
             label={info.imageLabel}
             aspect={IMAGE_ASPECT[s.type]}
-            hint="Sin imagen se usa un fondo con los colores de tu marca."
+            hint={
+              hero && legacyHero
+                ? 'Sin imagen se usa tu imagen de portada anterior.'
+                : 'Sin imagen se usa un fondo con los colores de tu marca.'
+            }
           />
+          {hero && legacyHero && !s.image && (
+            <div className="mt-2 flex items-center gap-3 rounded-lg border p-2">
+              <img src={mediaUrl(legacyHero, 'thumb') ?? undefined} alt="" className="h-12 w-20 rounded object-cover" />
+              <Hint className="flex-1">Imagen de portada anterior: se ve mientras no subas una aquí.</Hint>
+              <Button type="button" variant="outline" size="sm" onClick={onClearLegacyHero}>
+                Quitar
+              </Button>
+            </div>
+          )}
         </div>
       )}
       {s.type === 'gallery' && (
@@ -246,6 +271,8 @@ function GalleryFields({
       <Hint>
         Hasta {limit} fotos{limit < 9 ? ' (9 en el plan Pro)' : ''}. Las que falten se ven como fondos con los colores
         de tu marca.
+        {images.length > limit &&
+          ` Las ${images.length - limit} de más se conservan para el plan Pro, pero no se publican.`}
       </Hint>
       {images.map((path, i) => (
         <div key={path} className="flex items-start gap-2">
@@ -270,7 +297,7 @@ function GalleryFields({
           </Button>
         </div>
       ))}
-      {images.length < 9 && (
+      {images.length < limit && (
         <ImageUploader
           key={images.length}
           value={null}

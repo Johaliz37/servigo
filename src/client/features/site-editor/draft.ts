@@ -18,6 +18,11 @@ export interface SiteDraft {
   primary: string;
   secondary: string;
   logoPath: string | null;
+  /**
+   * Imagen de portada anterior (`companies.hero_image_path`, fases 05–09): el sitio la usa si la
+   * portada del constructor no tiene foto. El editor la muestra y permite quitarla.
+   */
+  legacyHeroPath: string | null;
   email: string;
   phone: string;
   whatsapp: string;
@@ -55,6 +60,7 @@ export function draftFromRecord(source: DraftSource): SiteDraft {
     primary: brand.primary,
     secondary: brand.secondary,
     logoPath: row.logo_path,
+    legacyHeroPath: row.hero_image_path,
     email: row.contact_email ?? '',
     phone: row.contact_phone ?? '',
     whatsapp: row.whatsapp ?? '',
@@ -98,6 +104,7 @@ export function draftToPatch(draft: SiteDraft): DraftCheck {
     patch: {
       ...brand.data,
       logo_path: draft.logoPath,
+      hero_image_path: draft.legacyHeroPath,
       footer: footer.data,
       site_config: config.data,
     },
@@ -105,14 +112,16 @@ export function draftToPatch(draft: SiteDraft): DraftCheck {
 }
 
 /** Imágenes del borrador (para borrar del Storage las que se quitaron al guardar). */
-export function draftImages(draft: Pick<SiteDraft, 'config' | 'logoPath'>): string[] {
+export function draftImages(draft: Pick<SiteDraft, 'config' | 'logoPath' | 'legacyHeroPath'>): string[] {
   const paths = draft.config.sections.flatMap((s) => [s.image, ...s.images]);
-  return [draft.logoPath, ...paths].filter((p): p is string => Boolean(p));
+  return [draft.logoPath, draft.legacyHeroPath, ...paths].filter((p): p is string => Boolean(p));
 }
 
 export function recordImages(row: CompanyRow): string[] {
   const sections = row.site_config ? parseSiteConfig(row.site_config, { companyId: row.id }).sections : [];
-  return [row.logo_path, ...sections.flatMap((s) => [s.image, ...s.images])].filter((p): p is string => Boolean(p));
+  return [row.logo_path, row.hero_image_path, ...sections.flatMap((s) => [s.image, ...s.images])].filter(
+    (p): p is string => Boolean(p),
+  );
 }
 
 // ---------------------------------------------------------------------------
@@ -175,6 +184,8 @@ export function readBackup(companyId: string): SiteDraft | null {
     const value = JSON.parse(raw) as SiteDraft;
     return {
       ...value,
+      // Un respaldo anterior a este campo no lo trae.
+      legacyHeroPath: value.legacyHeroPath ?? null,
       config: parseSiteConfig(value.config, { companyId, name: value.name }),
       footer: parseFooter(value.footer),
     };
