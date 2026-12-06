@@ -12,6 +12,9 @@ export interface SiteOutlet {
   branchSlug: string | null;
   branch: PublicBranch | undefined;
   branchPending: boolean;
+  /** Error al leer la sede de contexto (con su reintento): sin ella faltarían servicios y reservas. */
+  branchError: unknown;
+  retryBranch: () => void;
 }
 
 export const useSiteOutlet = () => useOutletContext<SiteOutlet>();

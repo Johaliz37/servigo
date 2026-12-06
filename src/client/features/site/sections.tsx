@@ -69,10 +69,10 @@ function Photo({ path, i, className }: { path: string | null | undefined; i: num
   );
 }
 
-function About({ s }: SectionProps) {
+function About({ s, alt }: SectionProps & { alt: boolean }) {
   const id = sectionAnchor(s.type);
   return (
-    <section className="w-section" id={id} data-section={s.type} aria-labelledby={`${id}-title`}>
+    <section className={cn('w-section', alt && 'w-alt')} id={id} data-section={s.type} aria-labelledby={`${id}-title`}>
       <div className="w-in w-two">
         <Photo path={s.image} i={2} />
         <div>
@@ -467,7 +467,7 @@ function SectionView({
   const { section: s, alt } = item;
   const props = { s, page, media };
   if (s.type === 'hero') return <SiteHero page={page} media={media} />;
-  if (s.type === 'about') return <About {...props} />;
+  if (s.type === 'about') return <About {...props} alt={alt} />;
   if (s.type === 'cta') return <Cta {...props} />;
   if (s.type === 'branches')
     return (
