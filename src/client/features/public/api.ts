@@ -3,7 +3,7 @@
  * supabase-js. El tenant lo resuelve el Worker por el Host.
  */
 import { useQuery, type QueryClient } from '@tanstack/react-query';
-import type { PublicAboutSection, PublicBranch, PublicItemDetail, PublicSite } from '@shared/public-site';
+import type { PublicBranch, PublicItemDetail, PublicSite } from '@shared/public-site';
 import { ApiRequestError } from '@client/lib/api-error';
 import { useCompany } from '@client/app/tenant-context';
 
@@ -42,11 +42,13 @@ export function usePublicSite() {
   });
 }
 
-export function usePublicBranch(branchSlug: string) {
+/** `branchSlug` nulo: no hay sede de contexto (inicio con varias sedes) y no se consulta. */
+export function usePublicBranch(branchSlug: string | null) {
   const company = useCompany();
   return useQuery({
-    queryKey: ['public', company.id, 'branch', branchSlug],
-    queryFn: () => publicFetch<PublicBranch>(`/api/public/branch/${encodeURIComponent(branchSlug)}`),
+    queryKey: ['public', company.id, 'branch', branchSlug ?? ''],
+    queryFn: () => publicFetch<PublicBranch>(`/api/public/branch/${encodeURIComponent(branchSlug ?? '')}`),
+    enabled: branchSlug !== null,
     staleTime: STALE,
     retry,
   });
@@ -58,16 +60,6 @@ export function usePublicItem(branchSlug: string, id: string) {
     queryKey: ['public', company.id, 'item', branchSlug, id],
     queryFn: () =>
       publicFetch<PublicItemDetail>(`/api/public/item/${encodeURIComponent(branchSlug)}/${encodeURIComponent(id)}`),
-    staleTime: STALE,
-    retry,
-  });
-}
-
-export function usePublicAbout() {
-  const company = useCompany();
-  return useQuery({
-    queryKey: ['public', company.id, 'about'],
-    queryFn: () => publicFetch<PublicAboutSection[]>('/api/public/about'),
     staleTime: STALE,
     retry,
   });

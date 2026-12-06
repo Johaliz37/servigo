@@ -3,7 +3,15 @@
  * ítem, redes y estados (carga, vacío, error, 404). Sin supabase-js ni zod.
  */
 import type { ReactNode } from 'react';
-import { ClockIcon, RefreshCwIcon, SearchXIcon, type LucideIcon } from 'lucide-react';
+import {
+  ClockIcon,
+  RefreshCwIcon,
+  SearchXIcon,
+  ShoppingBagIcon,
+  SparklesIcon,
+  StoreIcon,
+  type LucideIcon,
+} from 'lucide-react';
 import { Link } from 'react-router';
 import {
   bookingPath,
@@ -14,6 +22,7 @@ import {
   type PublicItem,
   type PublicSocial,
 } from '@shared/public-site';
+import { placeholderBackground } from '@shared/site-builder/page';
 import { SocialIcon } from '@client/components/common/SocialIcon';
 import { Badge } from '@client/components/ui/badge';
 import { Button } from '@client/components/ui/button';
@@ -67,17 +76,49 @@ export function PublicImg({
   );
 }
 
-/** Fondo de marca cuando no hay foto (degradado del color primario). */
-export function BrandPlaceholder({ label, className }: { label: string; className?: string }) {
+const PLACEHOLDER_ICON: Record<'service' | 'product' | 'branch', LucideIcon> = {
+  service: SparklesIcon,
+  product: ShoppingBagIcon,
+  branch: StoreIcon,
+};
+
+/**
+ * Fondo de marca cuando no hay foto (fase 14): los degradados del constructor (`ph()`) con el
+ * logo de la empresa (o su ícono de pestaña) en una placa clara; sin logo, un ícono según el
+ * tipo. `label` solo se usa para patrocinadores (inicial del nombre).
+ */
+export function BrandPlaceholder({
+  label,
+  kind,
+  className,
+}: {
+  label?: string;
+  kind?: 'service' | 'product' | 'branch';
+  className?: string;
+}) {
+  const company = useCompany();
+  const logo = company.logoUrl ?? company.faviconUrl;
+  const Icon = kind ? PLACEHOLDER_ICON[kind] : null;
   return (
     <div
       aria-hidden
-      className={cn(
-        'flex items-center justify-center bg-gradient-to-br from-primary/85 to-primary/50 text-4xl font-semibold text-primary-foreground/90',
-        className,
-      )}
+      className={cn('flex items-center justify-center text-4xl font-semibold text-white/90', className)}
+      style={{ backgroundImage: placeholderBackground(kind === 'product' ? 4 : kind === 'branch' ? 2 : 1) }}
     >
-      {label.charAt(0).toUpperCase()}
+      {kind && logo ? (
+        <img
+          src={logo}
+          alt=""
+          width={96}
+          height={96}
+          loading="lazy"
+          className="size-[28%] max-h-24 max-w-24 min-w-12 rounded-2xl bg-white/90 object-contain p-2 shadow-sm"
+        />
+      ) : Icon ? (
+        <Icon className="size-[22%] max-h-16 min-h-8 max-w-16 min-w-8 opacity-90" strokeWidth={1.5} />
+      ) : (
+        (label ?? '').charAt(0).toUpperCase()
+      )}
     </div>
   );
 }
@@ -148,12 +189,12 @@ export function ItemCard({
   return (
     <article
       className={cn(
-        'group flex h-full flex-col overflow-hidden rounded-xl border bg-card text-card-foreground shadow-xs',
+        'item-card group flex h-full flex-col overflow-hidden rounded-xl border bg-card text-card-foreground shadow-xs',
         className,
       )}
     >
       <Link to={href} className="flex flex-1 flex-col focus-visible:outline-none">
-        <div className="relative aspect-[4/3] overflow-hidden bg-muted">
+        <div className="item-media relative aspect-[4/3] overflow-hidden bg-muted">
           {item.cover ? (
             <PublicImg
               path={item.cover.path}
@@ -164,7 +205,7 @@ export function ItemCard({
               className="size-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
             />
           ) : (
-            <BrandPlaceholder label={item.name} className="size-full" />
+            <BrandPlaceholder kind={item.kind} className="size-full" />
           )}
         </div>
         <div className="flex flex-1 flex-col gap-1.5 p-4">
@@ -201,6 +242,34 @@ export function ItemCardSkeleton() {
         <Skeleton className="h-5 w-1/3" />
       </div>
     </div>
+  );
+}
+
+/**
+ * Lista de precios compacta (fase 14): para productos o complementos sin foto, donde una
+ * tarjeta grande con un fondo vacío solo estorba.
+ */
+export function PriceList({ items, branchSlug }: { items: PublicItem[]; branchSlug: string }) {
+  return (
+    <ul className="divide-y overflow-hidden rounded-xl border bg-card text-card-foreground">
+      {items.map((item) => (
+        <li key={item.id}>
+          <Link
+            to={itemPath(branchSlug, item)}
+            className="group flex items-start justify-between gap-4 px-4 py-4 hover:bg-accent focus-visible:bg-accent focus-visible:outline-none sm:px-5"
+          >
+            <span className="min-w-0 space-y-0.5">
+              <span className="block font-medium group-hover:underline">{item.name}</span>
+              {item.short_description && (
+                <span className="block text-sm text-muted-foreground">{item.short_description}</span>
+              )}
+              <Duration minutes={item.duration_minutes} />
+            </span>
+            <ItemPrice item={item} className="shrink-0 justify-end text-right" />
+          </Link>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -267,7 +336,7 @@ export function Section({
   return (
     <section aria-labelledby={`${id}-title`} id={id} data-section={section} className={cn('py-10 sm:py-14', className)}>
       <div className="mx-auto max-w-6xl px-4">
-        <div className="mb-6 space-y-1">
+        <div className="section-head mb-6 space-y-1">
           <h2 id={`${id}-title`} className="text-2xl font-semibold tracking-tight sm:text-3xl">
             {title}
           </h2>

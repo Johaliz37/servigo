@@ -42,7 +42,7 @@ function Gallery({ item }: { item: PublicItemDetail }) {
   }, []);
 
   if (!photos.length) {
-    return <BrandPlaceholder label={item.name} className="aspect-[4/3] w-full rounded-2xl text-7xl" />;
+    return <BrandPlaceholder kind={item.kind} className="aspect-[4/3] w-full rounded-2xl" />;
   }
 
   const show = (i: number) => {

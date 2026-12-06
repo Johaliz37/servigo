@@ -56,17 +56,56 @@ values
 update public.companies set booking_settings = booking_settings || '{"auto_confirm": true, "require_email": true}'
 where slug = 'spa';
 
+-- Fase 14 (constructor de sitios): demo queda en Básica y sin configuración (usa la de por
+-- defecto); spa es Pro, con el tema Huerta y secciones Pro, para cubrir ambos casos en E2E.
+update public.companies set site_plan = 'pro', site_config = $json$
+{
+  "version": 1,
+  "theme": "huerta",
+  "colors": {"mode": "light", "accent": "#e9b949", "background": "#fbfaf5", "background2": "#f1efe4",
+             "card": "#ffffff", "text": "#1f2a1c", "muted": "#5f6b5a", "line": "#e2e0d2"},
+  "typography": {"heading": "transitional", "body": "rounded", "headingWeight": 400, "headingTracking": 0,
+                 "uppercaseH2": false, "radiusCard": 16, "radiusButton": 12, "radiusPhoto": 16},
+  "header": {"style": "centered", "showCta": true, "ctaLabel": "Reservar", "heroAlign": "center",
+             "tagline": "Spa", "showNameWithLogo": true},
+  "footer": {"style": "simple", "showLegal": true},
+  "sections": [
+    {"type": "hero", "enabled": true, "menu": "", "title": "Un respiro en medio de la ciudad",
+     "subtitle": "Masajes y faciales con calma, a tu ritmo.", "button": "Reservar cita", "body": "", "image": null, "images": []},
+    {"type": "about", "enabled": true, "menu": "Nosotros", "title": "Sobre Spa Luna", "subtitle": "",
+     "button": "", "body": "Abrimos en 2015 con una idea sencilla: que una hora aquí se sienta como un día libre.\n\nUsamos aceites naturales y cada terapeuta tiene al menos cinco años de experiencia.",
+     "image": null, "images": []},
+    {"type": "services", "enabled": true, "menu": "Servicios", "title": "Nuestros servicios", "subtitle": "",
+     "button": "", "body": "", "image": null, "images": []},
+    {"type": "cta", "enabled": true, "menu": "", "title": "Regala una tarde de calma",
+     "subtitle": "Reserva para dos y compártela con quien quieras.", "button": "Reservar ahora", "body": "", "image": null, "images": []},
+    {"type": "team", "enabled": true, "menu": "Equipo", "title": "Nuestro equipo", "subtitle": "",
+     "button": "", "body": "Luna Ríos | Fundadora y terapeuta\nCamila Ortiz | Faciales\nDiego Pardo | Masajes deportivos",
+     "image": null, "images": []},
+    {"type": "hours", "enabled": true, "menu": "Horario", "title": "Horario", "subtitle": "",
+     "button": "", "body": "Lunes a viernes | 9:00 – 19:00\nSábado | 9:00 – 15:00\nDomingo | Cerrado", "image": null, "images": []},
+    {"type": "booking", "enabled": true, "menu": "Reservar", "title": "Reserva tu cita",
+     "subtitle": "Elige el servicio y te mostramos los horarios disponibles.", "button": "", "body": "", "image": null, "images": []},
+    {"type": "map", "enabled": true, "menu": "Cómo llegar", "title": "Dónde estamos", "subtitle": "",
+     "button": "", "body": "", "image": null, "images": []},
+    {"type": "contact", "enabled": true, "menu": "Contacto", "title": "Contacto", "subtitle": "",
+     "button": "", "body": "", "image": null, "images": []}
+  ]
+}
+$json$::jsonb
+where slug = 'spa';
+
 insert into public.branches (id, company_id, slug, name, address, city, phone, own_availability, sort_order, header)
 values
   ('20000000-0000-4000-a000-000000000001', '10000000-0000-4000-a000-000000000001', 'centro', 'Sede Centro',
    'Calle 10 # 20-30', 'Bogotá', '+573001112233', false, 1,
-   '{"title": "Sede Centro", "subtitle": "Lunes a sábado", "overlay_opacity": 0.4}'),
+   '{"title": "Sede Centro", "subtitle": "Lunes a sábado"}'),
   ('20000000-0000-4000-a000-000000000002', '10000000-0000-4000-a000-000000000001', 'norte', 'Sede Norte',
    'Calle 127 # 15-40', 'Bogotá', '+573001112244', true, 2,
-   '{"title": "Sede Norte", "subtitle": "Martes a sábado", "overlay_opacity": 0.4}'),
+   '{"title": "Sede Norte", "subtitle": "Martes a sábado"}'),
   ('20000000-0000-4000-a000-000000000003', '10000000-0000-4000-a000-000000000002', 'principal', 'Spa Luna Chapinero',
    'Carrera 7 # 80-12', 'Bogotá', '+573004445566', false, 1,
-   '{"title": "Spa Luna", "subtitle": "Todos los días", "overlay_opacity": 0.3}');
+   '{"title": "Spa Luna", "subtitle": "Todos los días"}');
 
 insert into public.company_members (company_id, user_id, role, branch_ids)
 values

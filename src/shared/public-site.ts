@@ -4,6 +4,7 @@
  * Sin date-fns: el bundle público usa `Intl` para fechas.
  */
 import type { Footer, SocialNetwork } from './content';
+import type { SiteConfig, SitePlan } from './site-builder/types';
 
 export interface PublicDiscount {
   label: string | null;
@@ -71,14 +72,15 @@ export interface PublicSite {
   };
   branches: PublicBranchCard[];
   socials_company: PublicSocial[];
-  about_visible: boolean;
+  /** Diseño del constructor de sitios (fase 14), ya normalizado por el Worker. */
+  config: SiteConfig;
+  plan: SitePlan;
 }
 
 export interface PublicBranchHeader {
   title?: string;
   subtitle?: string;
   image_path?: string | null;
-  overlay_opacity?: number;
 }
 
 export interface PublicSponsor {
@@ -106,19 +108,9 @@ export interface PublicBranch {
   products: PublicItem[];
   sponsors: PublicSponsor[];
   socials: PublicSocial[];
-  about_branch_visible: boolean;
-}
-
-export interface PublicAboutSection {
-  branch_slug: string | null;
-  branch_name: string | null;
-  title: string;
-  body: string;
-  image_path: string | null;
 }
 
 export interface PublicSitemap {
-  about_visible: boolean;
   branches: { slug: string; items: { id: string; kind: 'service' | 'product' }[] }[];
 }
 
@@ -134,8 +126,6 @@ export const itemPath = (branchSlug: string, item: Pick<PublicItem, 'id' | 'kind
 /** Asistente de reserva (fase 10). */
 export const bookingPath = (branchSlug: string, serviceId?: string) =>
   `${branchPath(branchSlug)}/reservar${serviceId ? `/${serviceId}` : ''}`;
-
-export const aboutPath = (branchSlug?: string | null) => (branchSlug ? `/acerca#sede-${branchSlug}` : '/acerca');
 
 const UUID = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
 const ROUTE_ITEM = new RegExp(`^/s/([^/]+)/(servicios|productos)/(${UUID})/?$`, 'i');
@@ -261,10 +251,9 @@ export function robotsTxt(origin: string, isCompany: boolean): string {
 const xmlEscape = (value: string) =>
   value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-/** sitemap.xml de una empresa: inicio, «Acerca de», sedes y fichas. */
+/** sitemap.xml de una empresa: inicio, sedes y fichas. */
 export function sitemapXml(origin: string, data: PublicSitemap): string {
   const paths = ['/'];
-  if (data.about_visible) paths.push('/acerca');
   for (const branch of data.branches) {
     paths.push(branchPath(branch.slug));
     for (const item of branch.items) paths.push(itemPath(branch.slug, item));

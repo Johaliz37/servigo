@@ -11,6 +11,20 @@ const alias = {
   '@shared': fileURLToPath(new URL('./src/shared', import.meta.url)),
 };
 
+// Módulos que el JS inicial del sitio público ya necesita (ver `pnpm analyze`). Solo deben
+// entrar aquí cosas que la portada carga sí o sí: lo demás se bajaría sin usarse.
+const PUBLIC_CORE = [
+  /\/node_modules\/(react|react-dom|scheduler|react-router|@tanstack\/(react-query|query-core)|tailwind-merge|clsx|class-variance-authority|simple-icons)\//,
+  /\/node_modules\/@radix-ui\/react-(slot|compose-refs)\//,
+  /\/node_modules\/lucide-react\/dist\/esm\/(?!icons\/)/,
+  /\/node_modules\/lucide-react\/dist\/esm\/icons\/(mail|phone|globe|loader-circle|briefcase-business|link)\.mjs$/,
+  /\/src\/shared\/(errors|money|tenant|color)\.ts$/,
+  /\/src\/client\/lib\/(api-error|messages|utils|brand)\.ts$/,
+  /\/src\/client\/app\/tenant-context\.tsx$/,
+  /\/src\/client\/components\/(ui\/button|common\/SocialIcon)\.tsx$/,
+];
+const isPublicCore = (id: string) => PUBLIC_CORE.some((re) => re.test(id.replaceAll('\\', '/')));
+
 export default defineConfig(({ mode }) => ({
   plugins: [
     react(),
@@ -56,4 +70,16 @@ export default defineConfig(({ mode }) => ({
   },
   // `pnpm preview` (build de producción con el Worker en workerd): Lighthouse CI (fase 13).
   preview: { port: 4273, strictPort: true, allowedHosts: ['.localhost'] },
+  environments: {
+    client: {
+      build: {
+        rolldownOptions: {
+          // Rolldown separa en chunks propios los módulos que comparten la entrada y las rutas
+          // lazy: el sitio público bajaba 18 archivos, ~8 KiB solo en cabeceras HTTP (fase 14).
+          // Lo que el sitio público carga siempre va junto en `core`; el panel también lo usa.
+          output: { codeSplitting: { groups: [{ name: 'core', test: isPublicCore }] } },
+        },
+      },
+    },
+  },
 }));

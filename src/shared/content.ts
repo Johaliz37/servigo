@@ -22,7 +22,7 @@ export const MEDIA_INPUT_TYPES = ['image/jpeg', 'image/png', 'image/webp'] as co
 /** Antes de comprimir (una foto de móvil normal pesa 3–8 MB). */
 export const MEDIA_INPUT_MAX_BYTES = 15 * 1024 * 1024;
 
-export type MediaEntity = 'company' | 'branches' | 'about' | 'sponsors' | 'catalog';
+export type MediaEntity = 'company' | 'branches' | 'about' | 'sponsors' | 'catalog' | 'site';
 
 /** `{company}/{entidad}/{uuid}-{hash}.webp`: único por subida e inmutable (caché de 1 año). */
 export function mediaObjectPath(companyId: string, entity: MediaEntity, id: string, hash: string): string {
@@ -227,8 +227,6 @@ export const branchHeaderSchema = z.object({
   title: z.string().trim().max(80).default(''),
   subtitle: z.string().trim().max(160).default(''),
   image_path: z.string().nullable().default(null),
-  /** Opacidad del velo oscuro sobre la imagen (0 = sin velo). */
-  overlay_opacity: z.coerce.number().min(0).max(0.9).default(0.4),
 });
 export type BranchHeader = z.output<typeof branchHeaderSchema>;
 

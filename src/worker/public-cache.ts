@@ -3,6 +3,8 @@
  * y una **versión** por empresa. Purgar = cambiar la versión: las claves viejas dejan de
  * usarse sin tener que enumerarlas (la Cache API no borra por prefijo).
  */
+import { defaultSiteConfig } from '@shared/site-builder/defaults';
+import { parseSiteConfig, parseSitePlan } from '@shared/site-builder/parse';
 import type { TenantCompany } from '@shared/tenant';
 import { rpcJson } from './supabase';
 import { edgeCache } from './tenant';
@@ -16,6 +18,31 @@ const VERSION_TTL_SECONDS = 86_400;
 export const PUBLIC_CACHE_CONTROL = `public, max-age=${PUBLIC_TTL_SECONDS}, stale-while-revalidate=300`;
 
 const ORIGIN = 'https://public-cache.servigo.internal';
+/**
+ * Forma de lo guardado. Subirla cuando cambie lo que el Worker añade o normaliza en las RPC
+ * (fase 14: `config` y `plan` del constructor), para que tras un despliegue no se sirvan
+ * entradas viejas.
+ */
+const SCHEMA = 's3';
+
+/**
+ * El sitio sale con la configuración del constructor ya normalizada (D32): el navegador del
+ * visitante no carga el parser, y una fila vieja o rota nunca llega al renderizador.
+ */
+function withSiteConfig<
+  T extends { config?: unknown; plan?: unknown; company?: { name?: string; seo?: { description?: string } } },
+>(company: TenantCompany, data: T): T {
+  const name = data.company?.name ?? company.name;
+  return {
+    ...data,
+    // Sin diseño guardado, la configuración inicial (con la descripción de la empresa en la portada).
+    config:
+      data.config == null
+        ? defaultSiteConfig({ name, description: data.company?.seo?.description ?? null })
+        : parseSiteConfig(data.config, { companyId: company.id, name }),
+    plan: parseSitePlan(data.plan),
+  };
+}
 const versionKey = (companyId: string) => new Request(`${ORIGIN}/${companyId}/version`);
 
 async function publicVersion(cache: Cache, companyId: string): Promise<string> {
@@ -39,7 +66,7 @@ export interface PublicRead<T> {
 
 /**
  * Lee una RPC pública con caché. `key` identifica la consulta dentro de la empresa
- * (p. ej. `branch/centro`).
+ * (p. ej. `branch/centro`). `transform` completa los datos de la RPC antes de guardarlos.
  */
 export async function readPublic<T>(
   env: Env,
@@ -47,17 +74,19 @@ export async function readPublic<T>(
   key: string,
   fn: string,
   args: Record<string, unknown>,
+  transform?: (data: T) => T | Promise<T>,
 ): Promise<PublicRead<T>> {
   const cache = edgeCache();
   const version = cache ? await publicVersion(cache, company.id) : '0';
-  const request = new Request(`${ORIGIN}/${company.id}/v${version}/${key}`);
+  const request = new Request(`${ORIGIN}/${company.id}/v${version}/${SCHEMA}/${key}`);
   const hit = await cache?.match(request);
   if (hit) {
     const body = await hit.text();
     return { data: JSON.parse(body) as T | null, body };
   }
 
-  const data = await rpcJson<T>(env, fn, args);
+  const raw = await rpcJson<T>(env, fn, args);
+  const data = raw !== null && transform ? await transform(raw) : raw;
   const body = JSON.stringify(data);
   const ttl = data === null ? MISSING_TTL_SECONDS : PUBLIC_TTL_SECONDS;
   await cache?.put(
@@ -70,7 +99,14 @@ export async function readPublic<T>(
 /** Lecturas públicas con nombre (la misma clave sirve al endpoint y a los meta del HTML). */
 export const publicReads = {
   site: <T>(env: Env, company: TenantCompany) =>
-    readPublic<T>(env, company, 'site', 'get_public_site', { p_slug: company.slug }),
+    readPublic<T>(
+      env,
+      company,
+      'site',
+      'get_public_site',
+      { p_slug: company.slug },
+      (d) => withSiteConfig(company, d as never) as T,
+    ),
   branch: <T>(env: Env, company: TenantCompany, branchSlug: string) =>
     readPublic<T>(env, company, `branch/${encodeURIComponent(branchSlug)}`, 'get_public_branch', {
       p_slug: company.slug,
@@ -81,11 +117,6 @@ export const publicReads = {
       p_slug: company.slug,
       p_branch_slug: branchSlug,
       p_item_id: id,
-    }),
-  about: <T>(env: Env, company: TenantCompany, branchSlug: string | null) =>
-    readPublic<T>(env, company, `about/${branchSlug ? encodeURIComponent(branchSlug) : ''}`, 'get_public_about', {
-      p_slug: company.slug,
-      p_branch_slug: branchSlug,
     }),
   bookingForm: <T>(env: Env, company: TenantCompany, branchSlug: string, serviceId: string) =>
     readPublic<T>(env, company, `booking-form/${encodeURIComponent(branchSlug)}/${serviceId}`, 'get_booking_form', {

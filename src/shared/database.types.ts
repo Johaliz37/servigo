@@ -873,6 +873,8 @@ export type Database = {
           privacy_updated_at: string | null;
           secondary_color: string | null;
           seo: NonNullable<Json>;
+          site_config: Json | null;
+          site_plan: string;
           slug: string;
           status: Database['public']['Enums']['company_status'];
           tax_id: string | null;
@@ -900,6 +902,8 @@ export type Database = {
           privacy_updated_at?: string | null;
           secondary_color?: string | null;
           seo?: NonNullable<Json>;
+          site_config?: Json | null;
+          site_plan?: string;
           slug: string;
           status?: Database['public']['Enums']['company_status'];
           tax_id?: string | null;
@@ -926,6 +930,8 @@ export type Database = {
           privacy_updated_at?: string | null;
           secondary_color?: string | null;
           seo?: NonNullable<Json>;
+          site_config?: Json | null;
+          site_plan?: string;
           slug?: string;
           status?: Database['public']['Enums']['company_status'];
           tax_id?: string | null;
@@ -1412,6 +1418,7 @@ export type Database = {
           created_at: string;
           id: string;
           name: string;
+          site_plan: string;
           slug: string;
           status: Database['public']['Enums']['company_status'];
         }[];
@@ -1554,7 +1561,6 @@ export type Database = {
       get_booking_public: { Args: { p_code: string; p_company: string }; Returns: Json };
       get_company_by_slug: { Args: { p_slug: string }; Returns: Json };
       get_invitation: { Args: { p_token: string }; Returns: Json };
-      get_public_about: { Args: { p_branch_slug?: string; p_slug: string }; Returns: Json };
       get_public_branch: { Args: { p_branch_slug: string; p_slug: string }; Returns: Json };
       get_public_item: { Args: { p_branch_slug: string; p_item_id: string; p_slug: string }; Returns: Json };
       get_public_privacy: { Args: { p_slug: string }; Returns: Json };
@@ -1639,7 +1645,6 @@ export type Database = {
         }[];
       };
       ping: { Args: Record<PropertyKey, never>; Returns: string };
-      public_about_visible: { Args: { p_branch?: string; p_company: string }; Returns: boolean };
       public_branch: {
         Args: { p_branch_slug: string; p_company: string };
         Returns: {
@@ -1705,6 +1710,8 @@ export type Database = {
           privacy_updated_at: string | null;
           secondary_color: string | null;
           seo: NonNullable<Json>;
+          site_config: Json | null;
+          site_plan: string;
           slug: string;
           status: Database['public']['Enums']['company_status'];
           tax_id: string | null;

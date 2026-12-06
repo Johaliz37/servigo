@@ -1,10 +1,12 @@
 import { Hono } from 'hono';
 import { z } from 'zod';
 import { createCompanySchema, type CreateCompanyResult, type InviteResult } from '@shared/schemas';
+import { SITE_PLANS } from '@shared/site-builder/types';
 import { companyOrigin } from '@shared/tenant';
 import type { AppEnv } from '../env';
 import { apiError, bearerToken, dbError, parseBody } from '../http';
 import { sendInvitationEmail, userClient } from '../supabase';
+import { purgePublic } from '../public-cache';
 import { purgeCompany } from '../tenant';
 
 /** `/api/superadmin/*`: consola de la plataforma. Solo en el host de la plataforma. */
@@ -83,6 +85,29 @@ superadminRoutes.patch('/companies/:id/status', async (c) => {
   if (error) return dbError(c, error);
   if (!data) return apiError(c, 404, 'not_found', 'La empresa no existe');
   await purgeCompany(data.slug);
+  return c.json(data);
+});
+
+const planSchema = z.object({ plan: z.enum(SITE_PLANS) });
+
+/**
+ * Plan del sitio público (fase 14, D32): solo el superadmin (también lo exige el trigger
+ * `companies_guard_platform_fields`). Purga la caché pública: el plan viaja con `get_public_site`.
+ */
+superadminRoutes.patch('/companies/:id/plan', async (c) => {
+  const jwt = bearerToken(c) as string;
+  const body = await parseBody(c, planSchema);
+  if ('response' in body) return body.response;
+
+  const { data, error } = await userClient(c.env, jwt)
+    .from('companies')
+    .update({ site_plan: body.data.plan })
+    .eq('id', c.req.param('id'))
+    .select('id, slug, site_plan')
+    .maybeSingle();
+  if (error) return dbError(c, error);
+  if (!data) return apiError(c, 404, 'not_found', 'La empresa no existe');
+  await Promise.all([purgeCompany(data.slug), purgePublic(data.id)]);
   return c.json(data);
 });
 

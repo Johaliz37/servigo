@@ -36,7 +36,8 @@ test('cada subdominio muestra su empresa y su color', async ({ page }) => {
   expect(demoPrimary).toMatch(/^oklch\(/);
 
   await page.goto('http://spa.localhost:5273/');
-  await expect(page.getByRole('heading', { level: 1, name: 'Spa Luna' })).toBeVisible();
+  // El titular de spa lo eligió en el constructor (seed); el nombre va en el encabezado.
+  await expect(page.getByRole('banner').getByText('Spa Luna')).toBeVisible();
   const spaPrimary = await page.evaluate(() => document.documentElement.style.getPropertyValue('--primary'));
   expect(spaPrimary).not.toBe(demoPrimary);
 });

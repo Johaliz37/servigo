@@ -79,6 +79,8 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
+  /* Tipografía de títulos: la del constructor dentro del sitio (site.css), la del sistema fuera. */
+  --font-display: var(--site-font-display, ui-sans-serif, system-ui, sans-serif);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);

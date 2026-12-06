@@ -13,7 +13,7 @@ Guía para configurar tu sitio de reservas y gestionar el día a día. Tu sitio 
 5. [Servicios y productos](#5-servicios-y-productos)
 6. [Información adicional](#6-información-adicional)
 7. [Horario de atención (calendario)](#7-horario-de-atención-calendario)
-8. [Contenido del sitio](#8-contenido-del-sitio)
+8. [Tu sitio web](#8-tu-sitio-web)
 9. [Reglas de reserva](#9-reglas-de-reserva)
 10. [Tu equipo](#10-tu-equipo)
 11. [Gestionar reservas](#11-gestionar-reservas)
@@ -35,17 +35,17 @@ Tu sesión es solo de tu empresa: si trabajas con dos empresas en Servigo, entra
 
 Para recibir la primera reserva, en este orden:
 
-1. **Configuración → Empresa**: logo, colores y contacto ([§3](#3-tu-empresa)).
+1. **Sitio público → Mi sitio web**: logo, colores, contacto y el diseño de tu sitio ([§8](#8-tu-sitio-web)).
 2. **Sitio público → Sedes**: al menos una sede con dirección ([§4](#4-sedes)).
 3. **Catálogo → Servicios**: tus servicios con precio y duración ([§5](#5-servicios-y-productos)).
 4. **Operación → Calendario**: tu horario de atención ([§7](#7-horario-de-atención-calendario)). Sin horario no hay cupos.
 5. **Configuración → Reservas**: si confirmas tú o se confirman solas ([§9](#9-reglas-de-reserva)).
-6. **Sitio público → Privacidad**: revisa la política de datos ([§8](#8-contenido-del-sitio)).
+6. **Sitio público → Privacidad**: revisa la política de datos ([§8](#8-tu-sitio-web)).
 7. Abre **Ver sitio público** (arriba a la derecha) y haz una reserva de prueba.
 
 ## 3. Tu empresa
 
-**Configuración → Empresa**: nombre, logo, colores de marca, correo, teléfono, WhatsApp, zona horaria, moneda, y título y descripción para Google y redes (SEO).
+**Configuración → Empresa**: nombre, razón social, correo, teléfono, WhatsApp, zona horaria, moneda, ícono de pestaña, y título y descripción para Google y redes (SEO). El logo, los colores y el diseño del sitio están en **Mi sitio web** ([§8](#8-tu-sitio-web)).
 
 ![Datos de la empresa](manual/img/03-empresa.jpg)
 
@@ -54,7 +54,7 @@ Para recibir la primera reserva, en este orden:
 
 ## 4. Sedes
 
-**Sitio público → Sedes**: cada sede tiene nombre, dirección, ciudad, teléfono, enlace de Google Maps, portada y una dirección propia (`/s/nombre-de-la-sede`).
+**Sitio público → Sedes**: cada sede tiene nombre, dirección, ciudad, teléfono, enlace de Google Maps, foto de su tarjeta y una dirección propia (`/s/nombre-de-la-sede`). Si tienes varias sedes, cada una puede tener además su propia portada (foto, título y subtítulo).
 
 ![Sedes](manual/img/04-sedes.jpg)
 
@@ -107,17 +107,29 @@ Los **productos** usan la misma ficha, sin duración. Marca «Añadir a la reser
 - **Atajos de teclado**: `D` día, `W` semana, `M` mes, `A` agenda, `T` hoy, `J`/`K` adelante y atrás, `C` crear, `Esc` cerrar. Con `Tab` llegas a cada evento y con `Enter` lo abres.
 - Elige la sede arriba a la izquierda. Si la sede no tiene horario propio, editas el horario de la empresa.
 
-## 8. Contenido del sitio
+## 8. Tu sitio web
 
-En **Sitio público**:
+**Sitio público → Mi sitio web** es el constructor de tu sitio: a la izquierda editas y a la derecha ves el resultado al instante, tal como lo verán tus clientes. Cambia a **Móvil** para verlo en un celular.
 
-- **Acerca de**: la historia de tu empresa y, si quieres, una sección por sede. Admite títulos, negrita, listas y enlaces.
+![Mi sitio web](manual/img/09-mi-sitio.jpg)
 
-  ![Acerca de](manual/img/09-acerca.jpg)
+- **Marca**: nombre, texto bajo el nombre (por ejemplo «Barbería»), logo y datos de contacto.
+- **Tema y colores**: elige un tema (Nocturno, Marea, Clásico claro o Huerta) y después ajusta cada color. Los tonos claros y oscuros, y el color del texto sobre tus botones, se calculan solos para que se lean bien.
+- **Tipografía**: fuentes para titulares y texto, grosor, espaciado y esquinas de tarjetas, fotos y botones.
+- **Encabezado**: compacto, transparente sobre la portada o con el logo centrado; el botón de acción lleva a reservar.
+- **Secciones**: enciende, apaga y ordena cada sección (con las flechas o arrastrando). El menú de tu sitio se arma solo con las secciones visibles que tienen etiqueta.
+  - Unas muestran tus datos: **Servicios**, **Productos**, **Destacados** (los marcados como destacados en el catálogo), **Reservas**, **Patrocinadores**, **Sedes**, **Cómo llegar** y **Contacto**. Se editan donde siempre; si no hay nada que mostrar, la sección no aparece.
+  - Otras las escribes aquí: **Portada**, **Sobre nosotros**, **Llamado a la acción**, **Galería**, **Horario**, **Eventos** y **Equipo**. La ayuda bajo cada campo explica el formato (por ejemplo, una línea por día: `Lunes | 9:00 – 18:00`).
+  - Sin foto, cada bloque muestra un fondo con los colores de tu marca.
+- **Pie de página**: estilo, frase corta, dirección general, redes, tus enlaces y «Hecho con Servigo». La política de privacidad aparece siempre.
+- **Guardar** publica los cambios: tus clientes los ven al instante. **Descartar** vuelve a lo publicado y **Restablecer** al diseño por defecto. Si cierras sin guardar, al volver te ofrece recuperar el borrador.
+- **Configuración JSON**: copia el diseño como respaldo o pega uno y aplícalo.
+- **Plan**: el plan **Pro** suma el llamado a la acción, destacados, eventos, equipo, 9 fotos en la galería (6 en Básica) y un botón flotante de WhatsApp. Lo activa Roquintech; al cambiar de plan no se pierde nada de lo que escribiste.
+
+En **Sitio público** también están:
 
 - **Patrocinadores**: logos y enlaces de aliados, por sede.
 - **Redes sociales**: Instagram, Facebook, TikTok, WhatsApp, etc. Una sede puede tener las suyas o heredar las de la empresa.
-- **Pie de página**: texto, dirección y enlaces del final de cada página.
 - **Privacidad**: tu **política de tratamiento de datos** (Ley 1581 de 2012), en `/privacidad` y enlazada en el pie de página y en el paso de datos de la reserva.
   - Al empezar ves una **plantilla** con tu nombre y datos de contacto. Es una guía: revísala con tu asesor y ajústala a lo que haces con los datos.
   - Al guardar, el texto queda fijo. **Volver a la plantilla** lo descarta.

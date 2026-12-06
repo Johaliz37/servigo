@@ -33,7 +33,7 @@ const pages = [
   ['05-servicios', '/admin/catalogo/servicios'],
   ['07-formularios', '/admin/formularios'],
   ['08-calendario', '/admin/calendario'],
-  ['09-acerca', '/admin/contenido/acerca'],
+  ['09-mi-sitio', '/admin/sitio'],
   ['10-config-reservas', '/admin/configuracion/reservas'],
   ['11-reservas', '/admin/reservas'],
   ['13-clientes', '/admin/clientes'],

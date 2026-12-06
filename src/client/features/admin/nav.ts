@@ -6,11 +6,10 @@ import {
   CogIcon,
   ContactIcon,
   HandshakeIcon,
-  InfoIcon,
   LayoutDashboardIcon,
   type LucideIcon,
   PackageIcon,
-  PanelBottomIcon,
+  PaletteIcon,
   ShieldCheckIcon,
   ScissorsIcon,
   Share2Icon,
@@ -55,8 +54,8 @@ export const ADMIN_NAV: NavGroup[] = [
   {
     label: 'Sitio público',
     items: [
+      { path: 'sitio', label: 'Mi sitio web', icon: PaletteIcon, action: 'company.edit', phase: 14 },
       { path: 'sedes', label: 'Sedes', icon: BuildingIcon, action: 'company.edit', phase: 5 },
-      { path: 'contenido/acerca', label: 'Acerca de', icon: InfoIcon, action: 'company.edit', phase: 5 },
       {
         path: 'contenido/patrocinadores',
         label: 'Patrocinadores',
@@ -65,7 +64,6 @@ export const ADMIN_NAV: NavGroup[] = [
         phase: 5,
       },
       { path: 'contenido/redes', label: 'Redes sociales', icon: Share2Icon, action: 'company.edit', phase: 5 },
-      { path: 'contenido/footer', label: 'Pie de página', icon: PanelBottomIcon, action: 'company.edit', phase: 5 },
       {
         path: 'contenido/privacidad',
         label: 'Privacidad',
