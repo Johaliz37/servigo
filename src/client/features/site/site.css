@@ -405,10 +405,11 @@
   .w-row:last-child {
     border: 0;
   }
-  .w-row span:last-child {
+  .w-row > span:last-child {
     white-space: nowrap;
   }
-  .w-row.closed span:last-child {
+  /* Hijos directos: la etiqueta «Hoy» también es un último span (dentro del día). */
+  .w-row.closed > span:last-child {
     color: var(--w-tenue);
   }
   .w-row.today {
