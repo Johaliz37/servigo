@@ -50,6 +50,8 @@ export default function LeadDialog({
   intent: LeadIntent;
 }) {
   const [token, setToken] = useState<string | null>(null);
+  // Cada token de Turnstile vale una sola vez: tras un error se pide otro (remontando el widget).
+  const [widget, setWidget] = useState(0);
   const [slugTouched, setSlugTouched] = useState(false);
   const [sent, setSent] = useState(false);
   const form = useForm<Values, unknown, z.output<typeof schema>>({
@@ -85,6 +87,8 @@ export default function LeadDialog({
       setSent(true);
     } catch (error) {
       form.setError('root', { message: messageOf(error) });
+      setToken(null);
+      setWidget((w) => w + 1);
     }
   }
 
@@ -385,7 +389,7 @@ export default function LeadDialog({
                   )}
                 />
                 <ConsentField control={form.control} />
-                <Turnstile action="lead" onToken={setToken} />
+                <Turnstile key={widget} action="lead" onToken={setToken} />
                 {form.formState.errors.root && (
                   <p role="alert" className="text-sm text-destructive">
                     {form.formState.errors.root.message}

@@ -33,9 +33,12 @@ export const createLead = (body: LeadRequest) =>
 export const checkPlatformSlug = (slug: string) =>
   request<PlatformSlugCheck>(`/api/platform/slug?slug=${encodeURIComponent(slug)}`);
 
-/** Disponibilidad del slug con espera de 350 ms. `null` mientras no hay slug válido. */
+/**
+ * Disponibilidad del slug con espera de 350 ms. `null` sin slug válido o si la consulta falla
+ * (p. ej. 429): el formulario se envía igual y la BD vuelve a validar el slug.
+ */
 export function usePlatformSlug(slug: string): PlatformSlugCheck | 'checking' | null {
-  const [result, setResult] = useState<{ slug: string; check: PlatformSlugCheck } | null>(null);
+  const [result, setResult] = useState<{ slug: string; check: PlatformSlugCheck | null } | null>(null);
   const valid = isValidSlug(slug);
 
   useEffect(() => {
@@ -44,7 +47,7 @@ export function usePlatformSlug(slug: string): PlatformSlugCheck | 'checking' | 
     const timer = setTimeout(() => {
       checkPlatformSlug(slug)
         .then((check) => !cancelled && setResult({ slug, check }))
-        .catch(() => !cancelled && setResult(null));
+        .catch(() => !cancelled && setResult({ slug, check: null }));
     }, 350);
     return () => {
       cancelled = true;

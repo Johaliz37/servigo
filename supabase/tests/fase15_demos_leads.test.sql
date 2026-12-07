@@ -1,6 +1,6 @@
 -- Fase 15 (D33): demos, límites de reserva del demo, catálogo comercial y solicitudes.
 begin;
-select plan(47);
+select plan(48);
 
 create temp table fx on commit drop as select tests.create_tenant('real-co') as a;
 alter table fx add column superadmin uuid, add column demo jsonb, add column demo_branch uuid,
@@ -126,6 +126,11 @@ select is(
   public.demo_limits((select demo_branch from fx), (select day from fx), (select day + 3 from fx)) -> 'full_days',
   jsonb_build_array(to_char((select day from fx), 'YYYY-MM-DD')), 'demo_limits: el día lleno');
 select is(
+  public.demo_limits((select demo_branch from fx), (select day from fx), (select day + 3 from fx),
+    (select k.id from public.bookings k where k.branch_id = (select demo_branch from fx)
+       and k.starts_at = (select starts from bk where n = 1))) -> 'full_days',
+  '[]'::jsonb, 'demo_limits: la reserva que se reprograma no cuenta');
+select is(
   public.demo_limits((select (a ->> 'b1')::uuid from fx), current_date, current_date + 3), null,
   'demo_limits: null en una empresa real');
 
@@ -135,7 +140,7 @@ select is(public.get_public_site('prueba-demo'), null, 'demo vencido: el sitio p
 
 -- Consola: ampliar, formalizar, eliminar -----------------------------------------------------------
 select tests.authenticate_as((select superadmin from fx));
-select is((select count(*)::int from public.console_demos()), 1, 'console_demos lista el demo');
+select is((select count(*)::int from public.console_demos() d where d.slug = 'prueba-demo'), 1, 'console_demos lista el demo');
 select ok(
   (public.extend_demo((select (demo ->> 'company_id')::uuid from fx), 7) ->> 'demo_expires_at')::timestamptz
     > now() + interval '6 days', 'extend_demo: suma días desde hoy si ya venció');

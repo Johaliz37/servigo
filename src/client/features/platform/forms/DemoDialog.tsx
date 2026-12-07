@@ -31,6 +31,8 @@ type Values = z.input<typeof schema>;
 /** «Prueba un demo gratis»: 7 días, plan Pro, `{slug}-demo` (D33). */
 export default function DemoDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
   const [token, setToken] = useState<string | null>(null);
+  // Cada token de Turnstile vale una sola vez: tras un error se pide otro (remontando el widget).
+  const [widget, setWidget] = useState(0);
   const [slugTouched, setSlugTouched] = useState(false);
   const [done, setDone] = useState<DemoCreated | null>(null);
   const form = useForm<Values, unknown, z.output<typeof schema>>({
@@ -61,6 +63,8 @@ export default function DemoDialog({ open, onOpenChange }: { open: boolean; onOp
       setDone(await createDemo({ ...values, turnstile: token }));
     } catch (error) {
       form.setError('root', { message: messageOf(error) });
+      setToken(null);
+      setWidget((w) => w + 1);
     }
   }
 
@@ -208,7 +212,7 @@ export default function DemoDialog({ open, onOpenChange }: { open: boolean; onOp
                   )}
                 />
                 <ConsentField control={form.control} />
-                <Turnstile action="demo" onToken={setToken} />
+                <Turnstile key={widget} action="demo" onToken={setToken} />
                 {form.formState.errors.root && (
                   <p role="alert" className="text-sm text-destructive">
                     {form.formState.errors.root.message}

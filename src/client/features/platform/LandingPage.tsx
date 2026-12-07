@@ -66,6 +66,9 @@ export function Component() {
   const [dialog, setDialog] = useState<Dialog>(initialDialog);
   // Montados después del primer uso: así se descargan solo si hacen falta.
   const [loaded, setLoaded] = useState({ demo: dialog?.kind === 'demo', lead: dialog?.kind === 'lead' });
+  // Última intención elegida: el formulario conserva lo escrito al cerrarlo y solo se reinicia
+  // si se abre con otro plan o servicio.
+  const [leadIntent, setLeadIntent] = useState<LeadIntent>(dialog?.kind === 'lead' ? dialog.intent : {});
 
   const openDemo = () => {
     setLoaded((l) => ({ ...l, demo: true }));
@@ -73,6 +76,8 @@ export function Component() {
   };
   const openLead = (intent: LeadIntent = {}) => {
     setLoaded((l) => ({ ...l, lead: true }));
+    setLeadIntent((prev) => (JSON.stringify(prev) === JSON.stringify(intent) ? prev : intent));
+    setLeadIntent((prev) => (JSON.stringify(prev) === JSON.stringify(intent) ? prev : intent));
     setDialog({ kind: 'lead', intent });
   };
   const close = (open: boolean) => !open && setDialog(null);
@@ -170,13 +175,13 @@ export function Component() {
         {loaded.demo && <DemoDialog open={dialog?.kind === 'demo'} onOpenChange={close} />}
         {loaded.lead && (
           <LeadDialog
-            // Se monta de nuevo con cada plan elegido: los valores iniciales salen de la intención.
-            key={dialog?.kind === 'lead' ? JSON.stringify(dialog.intent) : 'lead'}
+            // Se monta de nuevo solo si cambia la intención: los valores iniciales salen de ella.
+            key={JSON.stringify(leadIntent)}
             open={dialog?.kind === 'lead'}
             onOpenChange={close}
             plans={plans}
             currency={currency}
-            intent={dialog?.kind === 'lead' ? dialog.intent : {}}
+            intent={leadIntent}
           />
         )}
       </Suspense>

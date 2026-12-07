@@ -45,9 +45,12 @@ const demoRow = (expires: string | null): CompanyBySlugRow => ({
   demo_expires_at: expires,
 });
 
-type Handler = (body: Record<string, unknown>) => Response | Promise<Response>;
+type Handler = (body: Record<string, unknown>, method?: string) => Response | Promise<Response>;
 
-/** PostgREST y Turnstile simulados: `rpc[fn]` responde a `/rest/v1/rpc/{fn}`. */
+/**
+ * PostgREST y Turnstile simulados: `rpc[fn]` responde a `/rest/v1/rpc/{fn}`; una clave que empieza
+ * por `/` responde a cualquier URL que la contenga (tablas, Storage, Auth admin).
+ */
 function mockFetch(rpc: Record<string, Handler>, turnstile = true) {
   const calls: { fn: string; body: Record<string, unknown> }[] = [];
   vi.stubGlobal(
@@ -61,6 +64,12 @@ function mockFetch(rpc: Record<string, Handler>, turnstile = true) {
       if (fn && rpc[fn]) {
         calls.push({ fn, body });
         return rpc[fn](body);
+      }
+      const route = Object.keys(rpc).find((k) => k.startsWith('/') && url.includes(k));
+      if (route) {
+        const method = (input instanceof Request ? input.method : init?.method) ?? 'GET';
+        calls.push({ fn: `${method} ${route}`, body });
+        return rpc[route]!(body, method);
       }
       if (url.includes('/auth/v1/invite')) return Response.json({ id: 'u1' });
       return Response.json({ message: `unexpected ${url}` }, { status: 500 });
@@ -232,8 +241,38 @@ describe('superadmin: demos y catálogo', () => {
     expect((await call('PATCH', '/companies/c1/demo', { days: 0 })).status).toBe(400);
     expect((await call('PATCH', '/companies/c1/demo', { days: 7 })).status).toBe(200);
     const formal = await call('POST', '/companies/c1/formalize', { plan: 'pro' });
-    expect(await formal.json()).toMatchObject({ slug: 'prueba', url: 'http://prueba.localhost:5273' });
+    expect(await formal.json()).toMatchObject({ slug: 'prueba', url: 'http://prueba.localhost:5273', invite: null });
     expect(calls.find((c) => c.fn === 'formalize_demo')?.body).toEqual({ p_company: 'c1', p_plan_code: 'pro' });
+  });
+
+  it('al formalizar reenvía la invitación pendiente con el subdominio nuevo', async () => {
+    const calls = asAdmin({
+      formalize_demo: () => Response.json({ id: 'c1', old_slug: 'prueba-demo', slug: 'prueba' }),
+      // GET (maybeSingle) busca la pendiente; PATCH (single) la renueva.
+      '/rest/v1/company_invitations': (_b, method) =>
+        method === 'GET'
+          ? Response.json([{ id: 'i1' }])
+          : Response.json({ id: 'i1', token: 't1', email: 'ana@x.co', companies: { slug: 'prueba' } }),
+    });
+    const res = await call('POST', '/companies/c1/formalize', { plan: 'pro' });
+    expect(await res.json()).toMatchObject({ invite: { invitationId: 'i1', email: 'ana@x.co', emailSent: 'invite' } });
+    expect(calls.map((c) => c.fn)).toContain('PATCH /rest/v1/company_invitations');
+  });
+
+  it('si falla la limpieza de Auth al eliminar, lo registra', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    asAdmin({
+      delete_demo: () =>
+        Response.json({ id: 'c1', slug: 'prueba-demo', orphan_user_ids: ['00000000-0000-4000-8000-000000000009'] }),
+      '/storage/v1/object/list/media': () => Response.json([]),
+      '/auth/v1/admin/users/00000000-0000-4000-8000-000000000009': () =>
+        Response.json({ msg: 'boom' }, { status: 500 }),
+    });
+    expect((await call('DELETE', '/companies/c1')).status).toBe(200);
+    expect(log).toHaveBeenCalledWith(
+      expect.stringMatching(/demo_cleanup_failed.*auth 00000000-0000-4000-8000-000000000009/),
+    );
+    log.mockRestore();
   });
 
   it('elimina un demo y limpia Storage y la cuenta huérfana', async () => {

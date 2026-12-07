@@ -113,21 +113,28 @@ superadminRoutes.patch('/companies/:id/plan', async (c) => {
   return c.json(data);
 });
 
-/** Reenvía la invitación pendiente del owner (si el primer correo no llegó). */
-superadminRoutes.post('/companies/:id/resend-owner-invite', async (c) => {
-  const jwt = bearerToken(c) as string;
-  const db = userClient(c.env, jwt);
+/**
+ * Renueva (7 días) y reenvía la invitación pendiente del owner, con la URL del slug actual.
+ * `invite: null` si no hay ninguna pendiente.
+ */
+async function resendOwnerInvite(
+  env: Env,
+  jwt: string,
+  requestUrl: string,
+  companyId: string,
+): Promise<{ error: Parameters<typeof dbError>[1] } | { invite: InviteResult | null }> {
+  const db = userClient(env, jwt);
   const pending = await db
     .from('company_invitations')
     .select('id')
-    .eq('company_id', c.req.param('id'))
+    .eq('company_id', companyId)
     .eq('role', 'owner')
     .is('accepted_at', null)
     .order('created_at', { ascending: false })
     .limit(1)
     .maybeSingle();
-  if (pending.error) return dbError(c, pending.error);
-  if (!pending.data) return apiError(c, 404, 'not_found', 'No hay invitación de owner pendiente');
+  if (pending.error) return { error: pending.error };
+  if (!pending.data) return { invite: null };
 
   const { data: invitation, error } = await db
     .from('company_invitations')
@@ -135,15 +142,23 @@ superadminRoutes.post('/companies/:id/resend-owner-invite', async (c) => {
     .eq('id', pending.data.id)
     .select('id, token, email, companies(slug)')
     .single();
-  if (error) return dbError(c, error);
-  if (!invitation.companies) return apiError(c, 404, 'not_found', 'La empresa no existe');
+  if (error) return { error };
+  if (!invitation.companies) return { invite: null };
 
   const emailSent = await sendInvitationEmail(
-    c.env,
+    env,
     invitation.email,
-    acceptUrl(c.req.url, c.env.ROOT_DOMAIN, invitation.companies.slug, invitation.token),
+    acceptUrl(requestUrl, env.ROOT_DOMAIN, invitation.companies.slug, invitation.token),
   );
-  return c.json({ invitationId: invitation.id, email: invitation.email, emailSent } satisfies InviteResult);
+  return { invite: { invitationId: invitation.id, email: invitation.email, emailSent } };
+}
+
+/** Reenvía la invitación pendiente del owner (si el primer correo no llegó). */
+superadminRoutes.post('/companies/:id/resend-owner-invite', async (c) => {
+  const result = await resendOwnerInvite(c.env, bearerToken(c) as string, c.req.url, c.req.param('id'));
+  if ('error' in result) return dbError(c, result.error);
+  if (!result.invite) return apiError(c, 404, 'not_found', 'No hay invitación de owner pendiente');
+  return c.json(result.invite);
 });
 
 // ---------------------------------------------------------------------------
@@ -178,27 +193,51 @@ superadminRoutes.post('/companies/:id/formalize', async (c) => {
   if (error) return dbError(c, error);
   const row = data as { id: string; old_slug: string; slug: string };
   await Promise.all([purgeCompany(row.old_slug), purgeCompany(row.slug), purgePublic(row.id)]);
-  return c.json({ ...row, url: companyOrigin(c.req.url, c.env.ROOT_DOMAIN, row.slug) });
+  // El correo de invitación apuntaba a `{slug}-demo`, que ya no existe: si el owner aún no la
+  // aceptó, se reenvía con el subdominio nuevo. Un fallo aquí no deshace la formalización.
+  let invite: InviteResult | null = null;
+  if (row.old_slug !== row.slug) {
+    const result = await resendOwnerInvite(c.env, jwt, c.req.url, row.id);
+    if ('error' in result)
+      console.error(JSON.stringify({ msg: 'formalize_invite_failed', error: result.error.message }));
+    else invite = result.invite;
+  }
+  return c.json({ ...row, url: companyOrigin(c.req.url, c.env.ROOT_DOMAIN, row.slug), invite });
 });
 
-/** Borra los archivos de la empresa en Storage (`media/{company}/{entidad}/…`). */
-async function removeCompanyMedia(env: Env, companyId: string): Promise<void> {
+/**
+ * Borra los archivos de la empresa en Storage (`media/{company}/{entidad}/…`).
+ * Devuelve los errores (supabase-js no lanza) para registrarlos.
+ */
+async function removeCompanyMedia(env: Env, companyId: string): Promise<string[]> {
   const storage = adminClient(env).storage.from('media');
-  const { data: folders } = await storage.list(companyId, { limit: 1000 });
+  const errors: string[] = [];
+  const { data: folders, error } = await storage.list(companyId, { limit: 1000 });
+  if (error) return [`storage list ${companyId}: ${error.message}`];
   for (const folder of folders ?? []) {
     const prefix = `${companyId}/${folder.name}`;
     // Carpetas: `id` nulo. Archivos sueltos en la raíz de la empresa: se borran directo.
     if (folder.id) {
-      await storage.remove([prefix]);
+      const removed = await storage.remove([prefix]);
+      if (removed.error) errors.push(`storage remove ${prefix}: ${removed.error.message}`);
       continue;
     }
     for (;;) {
-      const { data: files } = await storage.list(prefix, { limit: 1000 });
+      const { data: files, error: listError } = await storage.list(prefix, { limit: 1000 });
+      if (listError) {
+        errors.push(`storage list ${prefix}: ${listError.message}`);
+        break;
+      }
       if (!files?.length) break;
-      await storage.remove(files.map((f) => `${prefix}/${f.name}`));
+      const removed = await storage.remove(files.map((f) => `${prefix}/${f.name}`));
+      if (removed.error) {
+        errors.push(`storage remove ${prefix}: ${removed.error.message}`);
+        break;
+      }
       if (files.length < 1000) break;
     }
   }
+  return errors;
 }
 
 /** Elimina un demo (nunca una empresa real): datos, archivos y la cuenta del owner si queda sola. */
@@ -208,14 +247,20 @@ superadminRoutes.delete('/companies/:id', async (c) => {
   if (error) return dbError(c, error);
   const row = data as { id: string; slug: string; orphan_user_ids: string[] };
   await purgeCompany(row.slug);
+  // La empresa ya no existe: lo que quede en Storage o Auth no es accesible desde ningún sitio,
+  // pero se registra para limpiarlo a mano. supabase-js devuelve `{ error }` en vez de lanzar.
+  const failures: string[] = [];
   try {
-    await removeCompanyMedia(c.env, row.id);
+    failures.push(...(await removeCompanyMedia(c.env, row.id)));
     const auth = adminClient(c.env).auth.admin;
-    await Promise.all(row.orphan_user_ids.map((id) => auth.deleteUser(id)));
+    const results = await Promise.all(row.orphan_user_ids.map((id) => auth.deleteUser(id)));
+    results.forEach((r, i) => {
+      if (r.error) failures.push(`auth ${row.orphan_user_ids[i]}: ${r.error.message}`);
+    });
   } catch (err) {
-    // La empresa ya no existe: lo que quede en Storage o Auth no es accesible desde ningún sitio.
-    console.error(JSON.stringify({ msg: 'demo_cleanup_failed', error: String(err) }));
+    failures.push(String(err));
   }
+  if (failures.length) console.error(JSON.stringify({ msg: 'demo_cleanup_failed', company: row.id, errors: failures }));
   return c.json({ id: row.id, slug: row.slug });
 });
 

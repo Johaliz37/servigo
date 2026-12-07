@@ -184,7 +184,8 @@ revoke execute on function public.bookings_demo_limits() from public, anon, auth
 
 -- Límites del demo para el motor de cupos (Worker y panel): null si la empresa no es demo.
 -- `full_days`: días locales (zona de la sede) que ya tienen 3 reservas no canceladas.
-create function public.demo_limits(p_branch uuid, p_from date, p_to date)
+-- `p_exclude`: reserva que se está reprogramando (no cuenta, igual que en el trigger).
+create function public.demo_limits(p_branch uuid, p_from date, p_to date, p_exclude uuid default null)
 returns jsonb
 language plpgsql
 stable
@@ -213,6 +214,7 @@ begin
         from public.bookings k
         where k.company_id = v_company.id
           and k.status <> 'cancelled'
+          and k.id is distinct from p_exclude
           and k.starts_at >= (p_from::timestamp at time zone v_tz)
           and k.starts_at < ((p_to + 1)::timestamp at time zone v_tz)
         group by 1
@@ -224,7 +226,7 @@ end;
 $$;
 
 -- Para el panel: lo mismo, solo si el usuario tiene acceso a la sede.
-create function public.admin_demo_limits(p_branch uuid, p_from date, p_to date)
+create function public.admin_demo_limits(p_branch uuid, p_from date, p_to date, p_exclude uuid default null)
 returns jsonb
 language plpgsql
 stable
@@ -238,7 +240,7 @@ begin
   if v_company is null or not public.can_access_branch(v_company, p_branch) then
     raise exception 'No tienes acceso a esta sede' using errcode = '42501';
   end if;
-  return public.demo_limits(p_branch, p_from, p_to);
+  return public.demo_limits(p_branch, p_from, p_to, p_exclude);
 end;
 $$;
 
@@ -913,7 +915,7 @@ revoke execute on function
   public.platform_slug_check(text),
   public.create_demo(jsonb),
   public.create_lead(jsonb),
-  public.demo_limits(uuid, date, date),
+  public.demo_limits(uuid, date, date, uuid),
   public.console_demos(),
   public.extend_demo(uuid, int),
   public.formalize_demo(uuid, text, text),
@@ -935,10 +937,10 @@ revoke execute on function
 from authenticated;
 
 -- Motor de cupos: Worker (secret key) y panel.
-revoke execute on function public.demo_limits(uuid, date, date) from authenticated;
-grant execute on function public.demo_limits(uuid, date, date) to service_role;
-revoke execute on function public.admin_demo_limits(uuid, date, date) from public, anon;
-grant execute on function public.admin_demo_limits(uuid, date, date) to authenticated, service_role;
+revoke execute on function public.demo_limits(uuid, date, date, uuid) from authenticated;
+grant execute on function public.demo_limits(uuid, date, date, uuid) to service_role;
+revoke execute on function public.admin_demo_limits(uuid, date, date, uuid) from public, anon;
+grant execute on function public.admin_demo_limits(uuid, date, date, uuid) to authenticated, service_role;
 
 -- Consola.
 grant execute on function

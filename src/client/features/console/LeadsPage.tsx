@@ -146,7 +146,12 @@ function LeadDetail({
         <DialogFooter className="gap-2 sm:justify-between">
           {lead.converted_company_id ? (
             <Button variant="outline" asChild>
-              <Link to="/console/demos">Ver en Demos</Link>
+              {/* Solo un demo sin formalizar sigue en Demos; el resto ya es empresa. */}
+              {lead.kind === 'demo' && lead.status !== 'converted' ? (
+                <Link to="/console/demos">Ver en Demos</Link>
+              ) : (
+                <Link to="/console/companies">Ver en Empresas</Link>
+              )}
             </Button>
           ) : (
             <Button variant="outline" onClick={onCreate}>

@@ -162,6 +162,11 @@ function FormalizeDialog({ demo, onClose }: { demo: ConsoleDemo; onClose: () => 
                 {
                   onSuccess: (r) => {
                     toast.success(`${demo.name} ya es empresa: ${r.url}`);
+                    // El owner aún no había aceptado: su enlace apuntaba al subdominio `-demo`.
+                    if (r.invite?.emailSent)
+                      toast.info(`Reenviamos la invitación a ${r.invite.email} con el subdominio nuevo`);
+                    else if (r.invite)
+                      toast.warning(`No se pudo reenviar la invitación a ${r.invite.email}: reenvíala desde Empresas`);
                     onClose();
                   },
                   onError: (e) => toast.error(messageOf(e)),

@@ -1629,7 +1629,10 @@ export type Database = {
     };
     Functions: {
       accept_invitation: { Args: { p_token: string }; Returns: Json };
-      admin_demo_limits: { Args: { p_branch: string; p_from: string; p_to: string }; Returns: Json };
+      admin_demo_limits: {
+        Args: { p_branch: string; p_exclude?: string; p_from: string; p_to: string };
+        Returns: Json;
+      };
       admin_slot_inputs: {
         Args: { p_branch: string; p_exclude?: string; p_from: string; p_service: string; p_to: string };
         Returns: Json;
@@ -1768,7 +1771,7 @@ export type Database = {
       };
       dashboard_tz: { Args: { p_branch: string; p_company: string }; Returns: string };
       delete_demo: { Args: { p_company: string }; Returns: Json };
-      demo_limits: { Args: { p_branch: string; p_from: string; p_to: string }; Returns: Json };
+      demo_limits: { Args: { p_branch: string; p_exclude?: string; p_from: string; p_to: string }; Returns: Json };
       discount_amount: {
         Args: {
           p_base: number;

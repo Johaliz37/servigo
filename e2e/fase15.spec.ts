@@ -87,3 +87,48 @@ test('una solicitud «Quiero mi empresa» llega a la consola', async ({ page }) 
   await consoleLogin(page, '/console/solicitudes');
   await expect(page.getByRole('row', { name: new RegExp(name) })).toContainText('Nueva');
 });
+
+test('los formularios se pueden reintentar tras un error y conservan lo escrito al cerrarse', async ({ page }) => {
+  const base = `e2r-${Date.now().toString(36)}`;
+  const email = `${base}@example.test`;
+  const createDemo = async (slug: string) => {
+    await page.getByRole('button', { name: 'Prueba un demo gratis' }).click();
+    const dialog = page.getByRole('dialog');
+    await dialog.getByLabel('Nombre de tu negocio').fill(`Negocio ${slug}`);
+    await dialog.getByLabel('Subdominio del demo').fill(slug);
+    await expect(dialog.getByText(`${slug}-demo.localhost está disponible`)).toBeVisible();
+    await dialog.getByLabel('Tu nombre').fill('Ana');
+    await dialog.getByLabel('Correo').fill(email);
+    const consent = dialog.getByRole('checkbox');
+    if (!(await consent.isChecked())) await consent.click();
+    return dialog;
+  };
+
+  await page.goto(`${PLATFORM}/`);
+  let dialog = await createDemo(base);
+  await dialog.getByRole('button', { name: `Crear ${base}-demo` }).click();
+  await expect(dialog.getByRole('heading', { name: 'Tu demo está listo' })).toBeVisible();
+  await page.keyboard.press('Escape');
+
+  // Mismo correo: la BD lo rechaza. El reintento lleva un token de Turnstile nuevo (no un 403).
+  dialog = await createDemo(`${base}x`);
+  const submit = dialog.getByRole('button', { name: `Crear ${base}x-demo` });
+  await submit.click();
+  await expect(dialog.getByText(/Ya tienes un demo activo/)).toBeVisible();
+  await expect(submit).toBeEnabled();
+  const [retry] = await Promise.all([
+    page.waitForResponse((r) => r.url().endsWith('/api/platform/demos')),
+    submit.click(),
+  ]);
+  expect(retry.status()).toBe(422);
+  await expect(dialog.getByText(/verificar que eres una persona/)).toHaveCount(0);
+  await page.keyboard.press('Escape');
+
+  // «Quiero mi empresa»: cerrar sin querer no borra lo escrito.
+  await page.getByRole('button', { name: 'Quiero mi empresa con Servigo' }).first().click();
+  await page.getByRole('dialog').getByLabel('Nombre del negocio').fill('Taller conservado');
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Quiero mi empresa con Servigo' }).first().click();
+  await expect(page.getByRole('dialog').getByLabel('Nombre del negocio')).toHaveValue('Taller conservado');
+});

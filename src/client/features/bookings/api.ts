@@ -432,7 +432,12 @@ export function useAdminMonthSlots(input: {
       const days = computeSlots(query);
       // Demo (fase 15, D33): la BD rechaza la cita tras el vencimiento o con el día lleno.
       if (!company.demoExpiresAt) return { days };
-      const limits = await supabase.rpc('admin_demo_limits', { p_branch: branchId!, p_from: from, p_to: to });
+      const limits = await supabase.rpc('admin_demo_limits', {
+        p_branch: branchId!,
+        p_from: from,
+        p_to: to,
+        ...(exclude ? { p_exclude: exclude } : {}),
+      });
       if (limits.error) throw limits.error;
       return { days: applyDemoLimits(days, limits.data as unknown as DemoLimits | null) };
     },

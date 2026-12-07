@@ -146,9 +146,10 @@ export const useExtendDemo = () =>
 
 export const useFormalizeDemo = () =>
   useDemoMutation(({ id, plan, slug }: { id: string; plan: string; slug?: string }) =>
-    apiFetch<{ slug: string; url: string }>(`/api/superadmin/companies/${encodeURIComponent(id)}/formalize`, {
-      body: { plan, ...(slug ? { slug } : {}) },
-    }),
+    apiFetch<{ slug: string; url: string; invite: InviteResult | null }>(
+      `/api/superadmin/companies/${encodeURIComponent(id)}/formalize`,
+      { body: { plan, ...(slug ? { slug } : {}) } },
+    ),
   );
 
 export const useDeleteDemo = () =>
