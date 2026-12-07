@@ -68,15 +68,15 @@ Fases 03 (consola, alta de empresas e invitaciones), 10 (reserva), 13 (CSP, Turn
 - [x] pgTAP `fase15_demos_leads.test.sql`; permisos en las pruebas de privilegios.
 
 ### Etapa 2 — Núcleo compartido
-- [ ] `src/shared/plans.ts`: tipos, parser tolerante, moneda por país y formato de precio.
-- [ ] `src/shared/demo.ts`: slug del demo y `applyDemoLimits`.
-- [ ] Esquemas Zod: solicitud de demo, solicitud de empresa y catálogo de la consola.
+- [x] `src/shared/plans.ts`: tipos, parser tolerante, moneda por país y formato de precio.
+- [x] `src/shared/demo.ts`: slug del demo y `applyDemoLimits`.
+- [x] Esquemas Zod: solicitud de demo, solicitud de empresa y catálogo de la consola.
 
 ### Etapa 3 — Worker
-- [ ] `window.__PLATFORM__` con país y catálogo, con caché y purga.
-- [ ] `/api/platform/*`: slug, demos y solicitudes (rate limit y Turnstile); guardas compartidas en `guards.ts`.
-- [ ] Demo vencido en `tenantMiddleware`; `SV007` en la reserva; límites del demo en `/api/public/slots`.
-- [ ] Superadmin: ampliar, formalizar y eliminar demos, estado de los leads y purga del catálogo.
+- [x] `window.__PLATFORM__` con país y catálogo, con caché y purga.
+- [x] `/api/platform/*`: slug, demos y solicitudes (rate limit y Turnstile); guardas compartidas en `guards.ts`.
+- [x] Demo vencido en `tenantMiddleware`; `SV007` en la reserva; límites del demo en `/api/public/slots`.
+- [x] Superadmin: ampliar, formalizar y eliminar demos, estado de los leads y purga del catálogo.
 
 ### Etapa 4 — Landing
 - [ ] Planes (mensual/anual), comparativa, extras y FAQ.

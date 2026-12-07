@@ -1,11 +1,13 @@
 import { Hono } from 'hono';
 import { z } from 'zod';
+import { extendDemoSchema, formalizeDemoSchema } from '@shared/platform';
 import { createCompanySchema, type CreateCompanyResult, type InviteResult } from '@shared/schemas';
 import { SITE_PLANS } from '@shared/site-builder/types';
 import { companyOrigin } from '@shared/tenant';
 import type { AppEnv } from '../env';
 import { apiError, bearerToken, dbError, parseBody } from '../http';
-import { sendInvitationEmail, userClient } from '../supabase';
+import { adminClient, sendInvitationEmail, userClient } from '../supabase';
+import { purgePlatformPlans } from './platform';
 import { purgePublic } from '../public-cache';
 import { purgeCompany } from '../tenant';
 
@@ -142,4 +144,86 @@ superadminRoutes.post('/companies/:id/resend-owner-invite', async (c) => {
     acceptUrl(c.req.url, c.env.ROOT_DOMAIN, invitation.companies.slug, invitation.token),
   );
   return c.json({ invitationId: invitation.id, email: invitation.email, emailSent } satisfies InviteResult);
+});
+
+// ---------------------------------------------------------------------------
+// Demos (fase 15, D33)
+// ---------------------------------------------------------------------------
+
+/** Amplía el demo N días (desde hoy si ya venció). */
+superadminRoutes.patch('/companies/:id/demo', async (c) => {
+  const jwt = bearerToken(c) as string;
+  const body = await parseBody(c, extendDemoSchema);
+  if ('response' in body) return body.response;
+  const { data, error } = await userClient(c.env, jwt).rpc('extend_demo', {
+    p_company: c.req.param('id'),
+    p_days: body.data.days,
+  });
+  if (error) return dbError(c, error);
+  const row = data as { slug: string; demo_expires_at: string };
+  await purgeCompany(row.slug);
+  return c.json(row);
+});
+
+/** Formaliza el demo: conserva los datos, quita el `-demo` y el vencimiento y fija el plan. */
+superadminRoutes.post('/companies/:id/formalize', async (c) => {
+  const jwt = bearerToken(c) as string;
+  const body = await parseBody(c, formalizeDemoSchema);
+  if ('response' in body) return body.response;
+  const { data, error } = await userClient(c.env, jwt).rpc('formalize_demo', {
+    p_company: c.req.param('id'),
+    p_plan_code: body.data.plan,
+    ...(body.data.slug ? { p_slug: body.data.slug } : {}),
+  });
+  if (error) return dbError(c, error);
+  const row = data as { id: string; old_slug: string; slug: string };
+  await Promise.all([purgeCompany(row.old_slug), purgeCompany(row.slug), purgePublic(row.id)]);
+  return c.json({ ...row, url: companyOrigin(c.req.url, c.env.ROOT_DOMAIN, row.slug) });
+});
+
+/** Borra los archivos de la empresa en Storage (`media/{company}/{entidad}/…`). */
+async function removeCompanyMedia(env: Env, companyId: string): Promise<void> {
+  const storage = adminClient(env).storage.from('media');
+  const { data: folders } = await storage.list(companyId, { limit: 1000 });
+  for (const folder of folders ?? []) {
+    const prefix = `${companyId}/${folder.name}`;
+    // Carpetas: `id` nulo. Archivos sueltos en la raíz de la empresa: se borran directo.
+    if (folder.id) {
+      await storage.remove([prefix]);
+      continue;
+    }
+    for (;;) {
+      const { data: files } = await storage.list(prefix, { limit: 1000 });
+      if (!files?.length) break;
+      await storage.remove(files.map((f) => `${prefix}/${f.name}`));
+      if (files.length < 1000) break;
+    }
+  }
+}
+
+/** Elimina un demo (nunca una empresa real): datos, archivos y la cuenta del owner si queda sola. */
+superadminRoutes.delete('/companies/:id', async (c) => {
+  const jwt = bearerToken(c) as string;
+  const { data, error } = await userClient(c.env, jwt).rpc('delete_demo', { p_company: c.req.param('id') });
+  if (error) return dbError(c, error);
+  const row = data as { id: string; slug: string; orphan_user_ids: string[] };
+  await purgeCompany(row.slug);
+  try {
+    await removeCompanyMedia(c.env, row.id);
+    const auth = adminClient(c.env).auth.admin;
+    await Promise.all(row.orphan_user_ids.map((id) => auth.deleteUser(id)));
+  } catch (err) {
+    // La empresa ya no existe: lo que quede en Storage o Auth no es accesible desde ningún sitio.
+    console.error(JSON.stringify({ msg: 'demo_cleanup_failed', error: String(err) }));
+  }
+  return c.json({ id: row.id, slug: row.slug });
+});
+
+// ---------------------------------------------------------------------------
+// Catálogo comercial (fase 15): la consola lo edita con RLS y luego purga la caché de la landing.
+// ---------------------------------------------------------------------------
+
+superadminRoutes.post('/plans/purge', async (c) => {
+  await purgePlatformPlans();
+  return c.json({ ok: true });
 });

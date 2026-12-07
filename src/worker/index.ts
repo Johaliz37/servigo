@@ -2,10 +2,11 @@ import { Hono } from 'hono';
 import { robotsTxt, sitemapXml } from '@shared/public-site';
 import type { ClientTenant } from '@shared/tenant';
 import type { AppEnv } from './env';
-import { buildHead } from './html';
+import { buildHead, inlineJson } from './html';
 import { apiError, type Ctx } from './http';
 import { adminRoutes } from './routes/admin';
 import { bookingRoutes } from './routes/bookings';
+import { platformBoot, platformRoutes } from './routes/platform';
 import { publicRoutes } from './routes/public';
 import { superadminRoutes } from './routes/superadmin';
 import { clientErrorRoutes, requestLog } from './observability';
@@ -59,6 +60,7 @@ app.route('/api/public', publicRoutes);
 app.route('/api/bookings', bookingRoutes);
 app.route('/api/admin', adminRoutes);
 app.route('/api/superadmin', superadminRoutes);
+app.route('/api/platform', platformRoutes);
 app.route('/api/client-errors', clientErrorRoutes);
 
 app.all('/api/*', (c) => apiError(c, 404, 'not_found', 'Ruta no encontrada'));
@@ -91,6 +93,10 @@ app.all('*', async (c) => {
     ? await lookupPage(c.env, company, path)
     : { meta: null, status: 200 as const, data: {}, shell: null };
   const head = buildHead(clientTenant(c), path, page.meta, page.data);
+  // Landing (fase 15, D33): país de la visita y catálogo comercial, sin otra petición.
+  if (!company && !path.startsWith('/console')) {
+    head.tags += `<script>window.__PLATFORM__=${inlineJson(await platformBoot(c))}</script>`;
+  }
   const nonce = c.get('nonce');
   const shell = company ? publicShell(c.env.SUPABASE_URL, company, page.shell) : null;
   const style = company ? brandStyle(company) : '';

@@ -108,7 +108,12 @@ export function buildHead(
 }
 
 /** Página completa (sin SPA) para 404 de tenant, empresa suspendida, etc. */
-export function statusPage(opts: { title: string; heading: string; message: string }): string {
+export function statusPage(opts: {
+  title: string;
+  heading: string;
+  message: string;
+  link?: { href: string; label: string };
+}): string {
   return `<!doctype html>
 <html lang="es">
 <head>
@@ -124,6 +129,8 @@ export function statusPage(opts: { title: string; heading: string; message: stri
   h1 { font-size: 1.5rem; margin: 0 0 .75rem; }
   p { margin: 0 0 1.5rem; line-height: 1.5; color: #525252; }
   small { color: #737373; }
+  a { display: inline-block; padding: .625rem 1rem; border-radius: .5rem; background: #171717; color: #fafafa; text-decoration: none; }
+  @media (prefers-color-scheme: dark) { a { background: #fafafa; color: #171717; } }
   @media (prefers-color-scheme: dark) { body { background: #0a0a0a; color: #fafafa; } p { color: #a3a3a3; } }
 </style>
 </head>
@@ -131,6 +138,7 @@ export function statusPage(opts: { title: string; heading: string; message: stri
 <main>
 <h1>${escapeHtml(opts.heading)}</h1>
 <p>${escapeHtml(opts.message)}</p>
+${opts.link ? `<p><a href="${escapeHtml(opts.link.href)}">${escapeHtml(opts.link.label)}</a></p>` : ''}
 <small>Servigo</small>
 </main>
 </body>
@@ -155,6 +163,14 @@ export const PAGES = {
       title: `${name} · No disponible`,
       heading: 'Sitio temporalmente no disponible',
       message: `El sitio de ${name} no está disponible en este momento. Vuelve a intentarlo más tarde.`,
+    }),
+  // Fase 15 (D33): el demo venció; el panel sigue abierto para pedir la formalización.
+  demoExpired: (name: string, platformUrl: string) =>
+    statusPage({
+      title: `${name} · Demo vencido`,
+      heading: 'Este demo ya venció',
+      message: `El demo de ${name} en Servigo terminó. Si es tuyo, entra a tu panel o pide tu empresa para seguir con tus datos.`,
+      link: { href: `${platformUrl}/?quiero=empresa`, label: 'Quiero mi empresa con Servigo' },
     }),
   unavailable: () =>
     statusPage({
