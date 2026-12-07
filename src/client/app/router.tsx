@@ -129,6 +129,12 @@ const platformRoutes: RouteObject[] = [
     ErrorBoundary: RouteError,
     HydrateFallback,
   },
+  {
+    path: 'privacidad',
+    lazy: () => import('@client/features/platform/PrivacyPage'),
+    ErrorBoundary: RouteError,
+    HydrateFallback,
+  },
   authRoutes('console'),
   {
     path: 'console',
@@ -138,6 +144,9 @@ const platformRoutes: RouteObject[] = [
     children: [
       { index: true, element: <Navigate to="companies" replace /> },
       { path: 'companies', lazy: () => import('@client/features/console/CompaniesPage'), ErrorBoundary: RouteError },
+      { path: 'demos', lazy: () => import('@client/features/console/DemosPage'), ErrorBoundary: RouteError },
+      { path: 'solicitudes', lazy: () => import('@client/features/console/LeadsPage'), ErrorBoundary: RouteError },
+      { path: 'planes', lazy: () => import('@client/features/console/plans/PlansPage'), ErrorBoundary: RouteError },
       { path: '*', Component: NotFoundPage },
     ],
   },

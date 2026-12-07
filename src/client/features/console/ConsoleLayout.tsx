@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { LogOutIcon } from 'lucide-react';
 import { Link, Navigate, NavLink, Outlet, useLocation } from 'react-router';
+import { Badge } from '@client/components/ui/badge';
 import { Button } from '@client/components/ui/button';
 import { Card, CardDescription, CardFooter, CardHeader, CardTitle } from '@client/components/ui/card';
 import { FullPageSpinner } from '@client/components/common/Spinner';
@@ -9,6 +10,30 @@ import { messageOf } from '@client/lib/errors';
 import { supabase } from '@client/lib/supabase';
 import { cn } from '@client/lib/utils';
 import { signOut, useSession } from '@client/features/auth/session';
+
+const NAV = [
+  { to: '/console/companies', label: 'Empresas' },
+  { to: '/console/demos', label: 'Demos' },
+  { to: '/console/solicitudes', label: 'Solicitudes' },
+  { to: '/console/planes', label: 'Planes' },
+];
+
+/** Solicitudes nuevas de la landing (contador de la pestaña). */
+function useNewLeads(enabled: boolean) {
+  return useQuery({
+    queryKey: ['console', 'leads', 'new-count'],
+    enabled,
+    refetchInterval: 60_000,
+    queryFn: async () => {
+      const { count, error } = await supabase
+        .from('platform_leads')
+        .select('id', { count: 'exact', head: true })
+        .eq('status', 'new');
+      if (error) throw error;
+      return count ?? 0;
+    },
+  });
+}
 
 /** Layout de `/console/*`: exige superadmin (tabla `platform_admins`). */
 export function Component() {
@@ -25,6 +50,8 @@ export function Component() {
       return data;
     },
   });
+
+  const newLeads = useNewLeads(isAdmin.data === true).data ?? 0;
 
   if (status === 'loading') return <FullPageSpinner />;
   if (!session) {
@@ -57,14 +84,25 @@ export function Component() {
             Servigo <span className="font-normal text-muted-foreground">· Consola</span>
           </Link>
           <nav aria-label="Consola" className="flex gap-4 text-sm">
-            <NavLink
-              to="/console/companies"
-              className={({ isActive }) =>
-                cn('text-muted-foreground hover:text-foreground', isActive && 'text-foreground')
-              }
-            >
-              Empresas
-            </NavLink>
+            {NAV.map((item) => (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                className={({ isActive }) =>
+                  cn(
+                    'flex items-center gap-1 text-muted-foreground hover:text-foreground',
+                    isActive && 'text-foreground',
+                  )
+                }
+              >
+                {item.label}
+                {item.to === '/console/solicitudes' && newLeads > 0 && (
+                  <Badge className="h-5 min-w-5 px-1 tabular-nums" aria-label={`${newLeads} nuevas`}>
+                    {newLeads}
+                  </Badge>
+                )}
+              </NavLink>
+            ))}
           </nav>
           <div className="ml-auto flex items-center gap-3">
             <span className="hidden text-sm text-muted-foreground sm:inline">{session.user.email}</span>

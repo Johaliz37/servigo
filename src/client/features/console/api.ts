@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { CreateCompanyInput, CreateCompanyResult, InviteResult } from '@shared/schemas';
 import { parseSitePlan } from '@shared/site-builder/parse';
 import type { SitePlan } from '@shared/site-builder/types';
+import type { Tables } from '@shared/database.types';
 import { apiFetch } from '@client/lib/api';
 import { supabase } from '@client/lib/supabase';
 
@@ -80,5 +81,112 @@ export function useResendOwnerInvite() {
       apiFetch<InviteResult>(`/api/superadmin/companies/${encodeURIComponent(id)}/resend-owner-invite`, {
         method: 'POST',
       }),
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Demos (fase 15, D33)
+// ---------------------------------------------------------------------------
+
+export interface ConsoleDemo {
+  id: string;
+  name: string;
+  slug: string;
+  expiresAt: string;
+  ownerEmail: string | null;
+  ownerJoined: boolean;
+  contactName: string | null;
+  phone: string | null;
+  bookingsCount: number;
+  createdAt: string;
+}
+
+const DEMOS_KEY = ['console', 'demos'];
+const LEADS_KEY = ['console', 'leads'];
+
+export function useConsoleDemos() {
+  return useQuery({
+    queryKey: DEMOS_KEY,
+    queryFn: async (): Promise<ConsoleDemo[]> => {
+      const { data, error } = await supabase.rpc('console_demos');
+      if (error) throw error;
+      return data.map((d) => ({
+        id: d.id,
+        name: d.name,
+        slug: d.slug,
+        expiresAt: d.demo_expires_at,
+        ownerEmail: d.owner_email,
+        ownerJoined: d.owner_joined,
+        contactName: d.contact_name,
+        phone: d.phone,
+        bookingsCount: d.bookings_count,
+        createdAt: d.created_at,
+      }));
+    },
+  });
+}
+
+function useDemoMutation<V, R>(fn: (v: V) => Promise<R>) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: fn,
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: DEMOS_KEY }),
+        queryClient.invalidateQueries({ queryKey: KEY }),
+        queryClient.invalidateQueries({ queryKey: LEADS_KEY }),
+      ]),
+  });
+}
+
+export const useExtendDemo = () =>
+  useDemoMutation(({ id, days }: { id: string; days: number }) =>
+    apiFetch(`/api/superadmin/companies/${encodeURIComponent(id)}/demo`, { method: 'PATCH', body: { days } }),
+  );
+
+export const useFormalizeDemo = () =>
+  useDemoMutation(({ id, plan, slug }: { id: string; plan: string; slug?: string }) =>
+    apiFetch<{ slug: string; url: string }>(`/api/superadmin/companies/${encodeURIComponent(id)}/formalize`, {
+      body: { plan, ...(slug ? { slug } : {}) },
+    }),
+  );
+
+export const useDeleteDemo = () =>
+  useDemoMutation((id: string) =>
+    apiFetch(`/api/superadmin/companies/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+  );
+
+// ---------------------------------------------------------------------------
+// Solicitudes de la landing (fase 15)
+// ---------------------------------------------------------------------------
+
+export type ConsoleLead = Tables<'platform_leads'>;
+
+export function useConsoleLeads() {
+  return useQuery({
+    queryKey: LEADS_KEY,
+    queryFn: async (): Promise<ConsoleLead[]> => {
+      const { data, error } = await supabase
+        .from('platform_leads')
+        .select('*')
+        .order('created_at', { ascending: false })
+        .limit(500);
+      if (error) throw error;
+      return data;
+    },
+  });
+}
+
+export function useUpdateLead() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({
+      id,
+      ...patch
+    }: { id: string } & Partial<Pick<ConsoleLead, 'status' | 'notes' | 'converted_company_id'>>) => {
+      const { error } = await supabase.from('platform_leads').update(patch).eq('id', id);
+      if (error) throw error;
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: LEADS_KEY }),
   });
 }

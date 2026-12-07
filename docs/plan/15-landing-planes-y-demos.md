@@ -79,15 +79,15 @@ Fases 03 (consola, alta de empresas e invitaciones), 10 (reserva), 13 (CSP, Turn
 - [x] Superadmin: ampliar, formalizar y eliminar demos, estado de los leads y purga del catálogo.
 
 ### Etapa 4 — Landing
-- [ ] Planes (mensual/anual), comparativa, extras y FAQ.
-- [ ] Diálogos de demo y de solicitud (chunk diferido) y privacidad de la plataforma.
+- [x] Planes (mensual/anual), comparativa, extras y FAQ.
+- [x] Diálogos de demo y de solicitud (chunk diferido) y privacidad de la plataforma.
 
 ### Etapa 5 — Consola y panel
-- [ ] Demos, Solicitudes y Planes (CRUD del catálogo).
-- [ ] Aviso del demo en `/admin` y límites del demo en la reserva manual.
+- [x] Demos, Solicitudes y Planes (CRUD del catálogo).
+- [x] Aviso del demo en `/admin` y límites del demo en la reserva manual.
 
 ### Etapa 6 — Pruebas y cierre
-- [ ] Vitest (shared y Worker) y E2E `fase15.spec.ts`.
+- [x] Vitest (shared y Worker) y E2E `fase15.spec.ts`.
 - [ ] Ejecutar `scripts/sql/platform-plans.sql` en producción tras el despliegue (runbook §6).
 
 ## Criterios de aceptación
