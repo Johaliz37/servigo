@@ -29,6 +29,7 @@ SaaS de reservas donde cada **empresa** (tenant) configura sus sedes, servicios,
 | 12 | [12-dashboard.md](12-dashboard.md) | KPIs y gráficas por empresa y sede | 11 |
 | 13 | [13-calidad-seguridad-y-lanzamiento.md](13-calidad-seguridad-y-lanzamiento.md) | Hardening, accesibilidad, rendimiento, E2E, checklist de lanzamiento | todas |
 | 14 | [14-constructor-de-sitios.md](14-constructor-de-sitios.md) | Constructor de sitios: el dueño diseña su portal público (marca, tema, tipografía, encabezado, secciones y pie) con vista previa en vivo | 09, 13 |
+| 15 | [15-landing-planes-y-demos.md](15-landing-planes-y-demos.md) | Landing comercial: planes y precios configurables desde la consola, demos de 7 días autoservicio y solicitudes «Quiero mi empresa» | 03, 10, 14 |
 
 ```
 00 → 01 → 02 → 03 ─┬─ 04 (se puede hacer en paralelo a 05+ y conviene hacerlo pronto)
