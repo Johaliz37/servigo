@@ -16,21 +16,25 @@ export const demoSlug = (base: string) => `${base}${DEMO_SUFFIX}`;
 export const baseSlugFromDemo = (slug: string) =>
   slug.endsWith(DEMO_SUFFIX) ? slug.slice(0, -DEMO_SUFFIX.length) : slug;
 
-/** Lo que devuelve `demo_limits` / `admin_demo_limits` (null si la empresa no es demo). */
+/**
+ * Lo que devuelve `demo_limits` / `admin_demo_limits`: null si la empresa no es demo ni sitio de
+ * muestra. Las muestras (fase 16, D34) solo tienen tope diario: `expires_at` es null.
+ */
 export interface DemoLimits {
-  expires_at: string;
+  expires_at: string | null;
   max_daily: number;
   /** Días locales de la sede (YYYY-MM-DD) que ya tienen el máximo de reservas. */
   full_days: string[];
 }
 
 /**
- * Quita los cupos que el demo no admite: los que empiezan en o después del vencimiento y los
- * de días llenos. Los días se conservan (vacíos) para que el calendario no cambie de forma.
+ * Quita los cupos que el demo o la muestra no admiten: los que empiezan en o después del
+ * vencimiento (si lo hay) y los de días llenos. Los días se conservan (vacíos) para que el
+ * calendario no cambie de forma.
  */
 export function applyDemoLimits(days: DaySlots[], limits: DemoLimits | null | undefined): DaySlots[] {
   if (!limits) return days;
-  const expires = Date.parse(limits.expires_at);
+  const expires = limits.expires_at ? Date.parse(limits.expires_at) : Infinity;
   const full = new Set(limits.full_days);
   return days.map((day) => ({
     ...day,

@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { CheckIcon, ChevronDownIcon, MapPinIcon } from 'lucide-react';
 import { Link, Outlet, useLocation, useParams } from 'react-router';
 import { branchPath, type PublicSite } from '@shared/public-site';
@@ -11,6 +12,9 @@ import type { SiteOutlet } from '@client/features/site/outlet';
 import { usePublicBranch, usePublicSite } from './api';
 import { Disclosure } from './Disclosure';
 import { QueryError } from './ui';
+
+// Solo los sitios de muestra (fase 16) lo usan: fuera del JS que carga toda empresa.
+const ShowcaseBar = lazy(() => import('./ShowcaseBar'));
 
 /** Selector de sede (solo con varias sedes). Muestra la sede actual si se está dentro de una. */
 function BranchSwitcher({ site, current }: { site: PublicSite; current: string | null }) {
@@ -99,15 +103,22 @@ export function Component() {
   };
 
   return (
-    <SiteFrame
-      page={page}
-      logoUrl={company.logoUrl}
-      landingPath={landingPath}
-      footer={site.data.company.footer}
-      mode="live"
-      headerExtra={<BranchSwitcher site={site.data} current={branchSlug} />}
-    >
-      <Outlet context={outlet} />
-    </SiteFrame>
+    <>
+      <SiteFrame
+        page={page}
+        logoUrl={company.logoUrl}
+        landingPath={landingPath}
+        footer={site.data.company.footer}
+        mode="live"
+        headerExtra={<BranchSwitcher site={site.data} current={branchSlug} />}
+      >
+        <Outlet context={outlet} />
+      </SiteFrame>
+      {company.isShowcase && (
+        <Suspense fallback={null}>
+          <ShowcaseBar />
+        </Suspense>
+      )}
+    </>
   );
 }

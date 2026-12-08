@@ -61,7 +61,14 @@ export function Component() {
       header: 'Empresa',
       cell: ({ row }) => (
         <div className="flex flex-col">
-          <span className="font-medium">{row.original.name}</span>
+          <span className="flex items-center gap-2 font-medium">
+            {row.original.name}
+            {row.original.isShowcase && (
+              <Badge variant="outline" title="Sale en la landing como sitio de ejemplo">
+                Muestra
+              </Badge>
+            )}
+          </span>
           <a
             href={urlOf(row.original.slug)}
             target="_blank"

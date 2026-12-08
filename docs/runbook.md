@@ -136,6 +136,19 @@ Casos concretos:
 
 **Demos y solicitudes (fase 15).** En `/console/demos` se amplía, formaliza (quita el `-demo` y conserva los datos) o elimina cada demo; en `/console/solicitudes` se revisan los pedidos de «Quiero mi empresa». Un demo vencido muestra «Demo vencido» en su sitio, pero su panel sigue abierto.
 
+**Sitios de muestra (fase 16).** Son el hotel, el lavadero y la pastelería que enseña la landing (`hotel-mirador`, `brillo-carwash`, `dulce-arte`). Para publicarlos tras desplegar la migración `showcase_sites`:
+
+1. Sube las imágenes desde tu máquina, con la URL del proyecto y su secret key (Dashboard → Project Settings → API Keys) solo en el entorno de ese comando:
+
+   ```sh
+   SUPABASE_URL=https://<proyecto>.supabase.co SUPABASE_SECRET_KEY=<secret key> node scripts/showcase/upload-images.mjs
+   ```
+
+2. En el SQL Editor, ejecuta completos, en orden y por cada nicho, `01-empresa.sql`, `02-diseno.sql`, `03-horarios.sql` y `04-reservas.sql` de [`scripts/showcase/sql/`](../scripts/showcase/sql/). Son idempotentes.
+3. La landing los muestra en menos de un minuto (caché del catálogo). Comprueba los tres sitios y su franja «Sitio de ejemplo».
+
+Para entrar al panel de una muestra, pon tu correo en el bloque «Owner opcional» de su `01-empresa.sql` antes de ejecutarlo. **Limpieza mensual:** vuelve a ejecutar los tres `04-reservas.sql`; borran las reservas de prueba de los visitantes y renuevan la simulación alrededor de la fecha de hoy. Para retirar una muestra de la landing: `update public.platform_showcases set is_active = false where company_id = '<id>';`. Detalles en [`scripts/showcase/README.md`](../scripts/showcase/README.md).
+
 ## 7. Keep-alive (Supabase Free)
 
 `keepalive` llama a `/api/health?db=1` lunes y jueves. Supabase pausa un proyecto Free tras 7 días sin actividad.

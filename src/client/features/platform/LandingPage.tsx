@@ -5,6 +5,7 @@ import { DEMO_DAYS, DEMO_MAX_DAILY } from '@shared/demo';
 import { currencyForCountry } from '@shared/plans';
 import { Button } from '@client/components/ui/button';
 import { Pricing, type LeadIntent } from './Pricing';
+import { Showcases } from './Showcases';
 
 // Los formularios (react-hook-form, zod, Turnstile) van en un chunk aparte: no frenan el primer pintado.
 const DemoDialog = lazy(() => import('./forms/DemoDialog'));
@@ -63,6 +64,8 @@ export function Component() {
   const boot = window.__PLATFORM__;
   const plans = boot?.plans ?? null;
   const currency = plans ? currencyForCountry(plans.currencies, boot?.country) : null;
+  // `?? []`: una caché del catálogo anterior a la fase 16 no trae la lista.
+  const showcases = plans?.showcases ?? [];
   const [dialog, setDialog] = useState<Dialog>(initialDialog);
   // Montados después del primer uso: así se descargan solo si hacen falta.
   const [loaded, setLoaded] = useState({ demo: dialog?.kind === 'demo', lead: dialog?.kind === 'lead' });
@@ -77,7 +80,6 @@ export function Component() {
   const openLead = (intent: LeadIntent = {}) => {
     setLoaded((l) => ({ ...l, lead: true }));
     setLeadIntent((prev) => (JSON.stringify(prev) === JSON.stringify(intent) ? prev : intent));
-    setLeadIntent((prev) => (JSON.stringify(prev) === JSON.stringify(intent) ? prev : intent));
     setDialog({ kind: 'lead', intent });
   };
   const close = (open: boolean) => !open && setDialog(null);
@@ -88,6 +90,11 @@ export function Component() {
         <div className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-4">
           <span className="text-lg font-semibold">Servigo</span>
           <nav aria-label="Principal" className="hidden gap-5 text-sm text-muted-foreground sm:flex">
+            {showcases.length > 0 && (
+              <a href="#ejemplos" className="hover:text-foreground">
+                Ejemplos
+              </a>
+            )}
             {plans && plans.plans.length > 0 && (
               <a href="#planes" className="hover:text-foreground">
                 Planes
@@ -135,6 +142,8 @@ export function Component() {
             </div>
           ))}
         </section>
+
+        <Showcases showcases={showcases} />
 
         {plans && currency && <Pricing plans={plans} currency={currency} onChoose={openLead} />}
 

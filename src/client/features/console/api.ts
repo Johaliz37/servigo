@@ -13,6 +13,8 @@ export interface ConsoleCompany {
   status: 'active' | 'suspended';
   /** Plan del sitio público (fase 14). */
   plan: SitePlan;
+  /** Sitio de muestra de la landing (fase 16, D34). */
+  isShowcase: boolean;
   branchesCount: number;
   bookingsThisMonth: number;
   createdAt: string;
@@ -32,6 +34,7 @@ export function useConsoleCompanies() {
         slug: c.slug,
         status: c.status,
         plan: parseSitePlan(c.site_plan),
+        isShowcase: c.is_showcase,
         branchesCount: c.branches_count,
         bookingsThisMonth: c.bookings_this_month,
         createdAt: c.created_at,

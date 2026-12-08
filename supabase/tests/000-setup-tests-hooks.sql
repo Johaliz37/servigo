@@ -153,6 +153,9 @@ as $$
   from information_schema.columns c
   join information_schema.tables t on t.table_schema = c.table_schema and t.table_name = c.table_name
   where c.table_schema = 'public' and c.column_name = 'company_id' and t.table_type = 'BASE TABLE'
+    -- Las tablas `platform_*` (p. ej. platform_showcases, fase 16) son de la plataforma: solo
+    -- las ve el superadmin, aunque apunten a una empresa.
+    and c.table_name not like 'platform\_%'
   order by 1;
 $$;
 

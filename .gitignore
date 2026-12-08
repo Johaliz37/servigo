@@ -30,3 +30,6 @@ coverage/
 Thumbs.db
 *.log
 .lighthouseci/
+
+# Descargas de prepare-images.mjs (fase 16)
+scripts/showcase/.cache/

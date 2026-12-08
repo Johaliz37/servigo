@@ -11,7 +11,7 @@ export default defineConfig({
     },
   },
   test: {
-    include: ['src/**/*.test.{ts,tsx}'],
+    include: ['src/**/*.test.{ts,tsx}', 'scripts/**/*.test.ts'],
     environment: 'node',
     // La instrumentación de cobertura encarece el motor de cupos: su presupuesto de tiempo
     // (fase08.test.ts) se mide sin cobertura en `pnpm test` y con holgura en `pnpm test:coverage`.
