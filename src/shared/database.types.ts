@@ -860,6 +860,7 @@ export type Database = {
           contact_phone: string | null;
           created_at: string;
           currency: string;
+          demo_expires_at: string | null;
           favicon_path: string | null;
           footer: NonNullable<Json>;
           hero_image_path: string | null;
@@ -889,6 +890,7 @@ export type Database = {
           contact_phone?: string | null;
           created_at?: string;
           currency?: string;
+          demo_expires_at?: string | null;
           favicon_path?: string | null;
           footer?: NonNullable<Json>;
           hero_image_path?: string | null;
@@ -917,6 +919,7 @@ export type Database = {
           contact_phone?: string | null;
           created_at?: string;
           currency?: string;
+          demo_expires_at?: string | null;
           favicon_path?: string | null;
           footer?: NonNullable<Json>;
           hero_image_path?: string | null;
@@ -1160,6 +1163,257 @@ export type Database = {
         };
         Relationships: [];
       };
+      platform_currencies: {
+        Row: {
+          code: string;
+          countries: string[];
+          created_at: string;
+          is_active: boolean;
+          is_default: boolean;
+          locale: string;
+          sort_order: number;
+          tax_note: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          code: string;
+          countries?: string[];
+          created_at?: string;
+          is_active?: boolean;
+          is_default?: boolean;
+          locale: string;
+          sort_order?: number;
+          tax_note?: string;
+          updated_at?: string;
+        };
+        Update: {
+          code?: string;
+          countries?: string[];
+          created_at?: string;
+          is_active?: boolean;
+          is_default?: boolean;
+          locale?: string;
+          sort_order?: number;
+          tax_note?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      platform_extras: {
+        Row: {
+          code: string;
+          created_at: string;
+          description: string;
+          id: string;
+          is_active: boolean;
+          name: string;
+          note: string;
+          price_mode: string;
+          prices: NonNullable<Json>;
+          sort_order: number;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          code: string;
+          created_at?: string;
+          description?: string;
+          id?: string;
+          is_active?: boolean;
+          name: string;
+          note?: string;
+          price_mode?: string;
+          prices?: NonNullable<Json>;
+          sort_order?: number;
+          updated_at?: string;
+        };
+        Update: {
+          code?: string;
+          created_at?: string;
+          description?: string;
+          id?: string;
+          is_active?: boolean;
+          name?: string;
+          note?: string;
+          price_mode?: string;
+          prices?: NonNullable<Json>;
+          sort_order?: number;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      platform_leads: {
+        Row: {
+          billing: string | null;
+          branches_count: number | null;
+          business_name: string;
+          city: string | null;
+          contact_name: string;
+          converted_company_id: string | null;
+          country: string | null;
+          created_at: string;
+          currency: string | null;
+          demo_slug: string | null;
+          desired_slug: string | null;
+          email: string;
+          extras: string[];
+          id: string;
+          kind: string;
+          message: string | null;
+          notes: string | null;
+          phone: string | null;
+          plan_code: string | null;
+          privacy_consent_at: string;
+          sector: string | null;
+          status: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          billing?: string | null;
+          branches_count?: number | null;
+          business_name: string;
+          city?: string | null;
+          contact_name: string;
+          converted_company_id?: string | null;
+          country?: string | null;
+          created_at?: string;
+          currency?: string | null;
+          demo_slug?: string | null;
+          desired_slug?: string | null;
+          email: string;
+          extras?: string[];
+          id?: string;
+          kind: string;
+          message?: string | null;
+          notes?: string | null;
+          phone?: string | null;
+          plan_code?: string | null;
+          privacy_consent_at: string;
+          sector?: string | null;
+          status?: string;
+          updated_at?: string;
+        };
+        Update: {
+          billing?: string | null;
+          branches_count?: number | null;
+          business_name?: string;
+          city?: string | null;
+          contact_name?: string;
+          converted_company_id?: string | null;
+          country?: string | null;
+          created_at?: string;
+          currency?: string | null;
+          demo_slug?: string | null;
+          desired_slug?: string | null;
+          email?: string;
+          extras?: string[];
+          id?: string;
+          kind?: string;
+          message?: string | null;
+          notes?: string | null;
+          phone?: string | null;
+          plan_code?: string | null;
+          privacy_consent_at?: string;
+          sector?: string | null;
+          status?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'platform_leads_converted_company_id_fkey';
+            columns: ['converted_company_id'];
+            isOneToOne: false;
+            referencedRelation: 'companies';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'platform_leads_plan_code_fkey';
+            columns: ['plan_code'];
+            isOneToOne: false;
+            referencedRelation: 'platform_plans';
+            referencedColumns: ['code'];
+          },
+        ];
+      };
+      platform_plan_features: {
+        Row: {
+          created_at: string;
+          id: string;
+          is_active: boolean;
+          label: string;
+          sort_order: number;
+          updated_at: string;
+          values: NonNullable<Json>;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          id?: string;
+          is_active?: boolean;
+          label: string;
+          sort_order?: number;
+          updated_at?: string;
+          values?: NonNullable<Json>;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          is_active?: boolean;
+          label?: string;
+          sort_order?: number;
+          updated_at?: string;
+          values?: NonNullable<Json>;
+        };
+        Relationships: [];
+      };
+      platform_plans: {
+        Row: {
+          code: string;
+          created_at: string;
+          cta_label: string;
+          id: string;
+          is_active: boolean;
+          is_featured: boolean;
+          name: string;
+          prices: NonNullable<Json>;
+          site_plan: string;
+          sort_order: number;
+          tagline: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          code: string;
+          created_at?: string;
+          cta_label?: string;
+          id?: string;
+          is_active?: boolean;
+          is_featured?: boolean;
+          name: string;
+          prices?: NonNullable<Json>;
+          site_plan?: string;
+          sort_order?: number;
+          tagline?: string;
+          updated_at?: string;
+        };
+        Update: {
+          code?: string;
+          created_at?: string;
+          cta_label?: string;
+          id?: string;
+          is_active?: boolean;
+          is_featured?: boolean;
+          name?: string;
+          prices?: NonNullable<Json>;
+          site_plan?: string;
+          sort_order?: number;
+          tagline?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
       reserved_slugs: {
         Row: {
           created_at: string;
@@ -1375,6 +1629,10 @@ export type Database = {
     };
     Functions: {
       accept_invitation: { Args: { p_token: string }; Returns: Json };
+      admin_demo_limits: {
+        Args: { p_branch: string; p_exclude?: string; p_from: string; p_to: string };
+        Returns: Json;
+      };
       admin_slot_inputs: {
         Args: { p_branch: string; p_exclude?: string; p_from: string; p_service: string; p_to: string };
         Returns: Json;
@@ -1423,6 +1681,22 @@ export type Database = {
           status: Database['public']['Enums']['company_status'];
         }[];
       };
+      console_demos: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          bookings_count: number;
+          contact_name: string;
+          created_at: string;
+          demo_expires_at: string;
+          id: string;
+          name: string;
+          owner_email: string;
+          owner_joined: boolean;
+          phone: string;
+          slug: string;
+          status: Database['public']['Enums']['company_status'];
+        }[];
+      };
       create_booking: { Args: { p_payload: Json }; Returns: Json };
       create_booking_admin: { Args: { p_payload: Json }; Returns: Json };
       create_booking_core: {
@@ -1433,6 +1707,8 @@ export type Database = {
         Args: { p_currency?: string; p_name: string; p_owner_email: string; p_slug: string; p_timezone?: string };
         Returns: Json;
       };
+      create_demo: { Args: { p_payload: Json }; Returns: Json };
+      create_lead: { Args: { p_payload: Json }; Returns: string };
       currency_digits: { Args: { p_currency: string }; Returns: number };
       dashboard_bookings: {
         Args: { p_branch: string; p_company: string; p_from: string; p_to: string };
@@ -1494,6 +1770,8 @@ export type Database = {
         Returns: Json;
       };
       dashboard_tz: { Args: { p_branch: string; p_company: string }; Returns: string };
+      delete_demo: { Args: { p_company: string }; Returns: Json };
+      demo_limits: { Args: { p_branch: string; p_exclude?: string; p_from: string; p_to: string }; Returns: Json };
       discount_amount: {
         Args: {
           p_base: number;
@@ -1555,7 +1833,9 @@ export type Database = {
           stock: number;
         }[];
       };
+      extend_demo: { Args: { p_company: string; p_days: number }; Returns: Json };
       find_bookings: { Args: { p_company: string; p_email?: string; p_phone?: string }; Returns: Json };
+      formalize_demo: { Args: { p_company: string; p_plan_code: string; p_slug?: string }; Returns: Json };
       generate_booking_code: { Args: Record<PropertyKey, never>; Returns: string };
       get_booking_form: { Args: { p_branch_slug: string; p_service_id: string; p_slug: string }; Returns: Json };
       get_booking_public: { Args: { p_code: string; p_company: string }; Returns: Json };
@@ -1563,6 +1843,7 @@ export type Database = {
       get_invitation: { Args: { p_token: string }; Returns: Json };
       get_public_branch: { Args: { p_branch_slug: string; p_slug: string }; Returns: Json };
       get_public_item: { Args: { p_branch_slug: string; p_item_id: string; p_slug: string }; Returns: Json };
+      get_public_plans: { Args: Record<PropertyKey, never>; Returns: Json };
       get_public_privacy: { Args: { p_slug: string }; Returns: Json };
       get_public_site: { Args: { p_slug: string }; Returns: Json };
       get_public_sitemap: { Args: { p_slug: string }; Returns: Json };
@@ -1645,6 +1926,27 @@ export type Database = {
         }[];
       };
       ping: { Args: Record<PropertyKey, never>; Returns: string };
+      platform_currency_for: {
+        Args: { p_country: string };
+        Returns: {
+          code: string;
+          countries: string[];
+          created_at: string;
+          is_active: boolean;
+          is_default: boolean;
+          locale: string;
+          sort_order: number;
+          tax_note: string;
+          updated_at: string;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'platform_currencies';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      platform_slug_check: { Args: { p_base: string }; Returns: Json };
       public_branch: {
         Args: { p_branch_slug: string; p_company: string };
         Returns: {
@@ -1697,6 +1999,7 @@ export type Database = {
           contact_phone: string | null;
           created_at: string;
           currency: string;
+          demo_expires_at: string | null;
           favicon_path: string | null;
           footer: NonNullable<Json>;
           hero_image_path: string | null;

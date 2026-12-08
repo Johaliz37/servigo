@@ -23,6 +23,8 @@ export interface TenantCompany {
   primaryColor: string | null;
   secondaryColor: string | null;
   seo: { title?: string; description?: string };
+  /** Demo (fase 15, D33): fecha de vencimiento; `null` o ausente = empresa real. */
+  demoExpiresAt?: string | null;
 }
 
 /** Lo que recibe la SPA: solo llega a la SPA una plataforma o una empresa activa. */
@@ -44,6 +46,7 @@ export interface CompanyBySlugRow {
     secondary_color: string | null;
   };
   seo: { title?: string; description?: string } | null;
+  demo_expires_at?: string | null;
 }
 
 /** URL pública de un archivo del bucket `media` (00 D14: directo a Supabase, sin proxy). */
@@ -68,6 +71,7 @@ export function toTenantCompany(row: CompanyBySlugRow, supabaseUrl: string): Ten
     primaryColor: row.branding.primary_color,
     secondaryColor: row.branding.secondary_color,
     seo: row.seo ?? {},
+    demoExpiresAt: row.demo_expires_at ?? null,
   };
 }
 

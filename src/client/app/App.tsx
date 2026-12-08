@@ -3,7 +3,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { RouterProvider } from 'react-router/dom';
 import type { ClientTenant } from '@shared/tenant';
 import { seedPublicData } from '@client/features/public/api';
-import { createRouter } from './router';
+import type { AppRouter } from './router';
 import { TenantProvider } from './tenant-context';
 
 // Diferido y solo fuera del sitio público: los clientes no ven toasts y así no descargan
@@ -31,13 +31,12 @@ function createQueryClient() {
   });
 }
 
-export function App({ tenant }: { tenant: ClientTenant }) {
+export function App({ tenant, router }: { tenant: ClientTenant; router: AppRouter }) {
   const [queryClient] = useState(() => {
     const client = createQueryClient();
     if (tenant.type === 'company') seedPublicData(client, tenant.company.id);
     return client;
   });
-  const [router] = useState(() => createRouter(tenant));
   const [toasts, setToasts] = useState(() => usesToasts(tenant, router.state.location.pathname));
 
   // Una vez montado se queda: entrar al panel desde el sitio lo activa.

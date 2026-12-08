@@ -5,7 +5,7 @@ import { useForm, useWatch } from 'react-hook-form';
 import { toast } from 'sonner';
 import type { z } from 'zod';
 import { slugify } from '@shared/format';
-import { createCompanySchema } from '@shared/schemas';
+import { createCompanySchema, type CreateCompanyResult } from '@shared/schemas';
 import { isValidSlug } from '@shared/tenant';
 import { Button } from '@client/components/ui/button';
 import {
@@ -79,12 +79,23 @@ function useSlugStatus(slug: string): SlugStatus | 'checking' | null {
   return result?.slug === slug ? result.status : 'checking';
 }
 
-export function CreateCompanyDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
+export function CreateCompanyDialog({
+  open,
+  onOpenChange,
+  initial,
+  onCreated,
+}: {
+  open: boolean;
+  onOpenChange: (o: boolean) => void;
+  /** Valores iniciales (fase 15: desde una solicitud de la landing). */
+  initial?: Partial<Values>;
+  onCreated?: (result: CreateCompanyResult) => void;
+}) {
   const create = useCreateCompany();
-  const [slugTouched, setSlugTouched] = useState(false);
+  const [slugTouched, setSlugTouched] = useState(!!initial?.slug);
   const form = useForm<Values, unknown, z.output<typeof createCompanySchema>>({
     resolver: zodResolver(createCompanySchema),
-    defaultValues: { name: '', slug: '', ownerEmail: '', timezone: 'America/Bogota', currency: 'COP' },
+    defaultValues: { name: '', slug: '', ownerEmail: '', timezone: 'America/Bogota', currency: 'COP', ...initial },
   });
   const slug = useWatch({ control: form.control, name: 'slug' });
   const slugStatus = useSlugStatus(slug.trim());
@@ -103,6 +114,7 @@ export function CreateCompanyDialog({ open, onOpenChange }: { open: boolean; onO
           ? 'No se pudo enviar el correo al owner: reenvíalo desde la lista.'
           : `Invitación enviada a ${result.email}.`;
       (result.emailSent === 'none' ? toast.warning : toast.success)(`Empresa creada: ${result.url}. ${mail}`);
+      onCreated?.(result);
       form.reset();
       setSlugTouched(false);
       onOpenChange(false);

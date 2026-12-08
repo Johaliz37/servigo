@@ -126,6 +126,16 @@ Casos concretos:
 
 **Suspender o reactivar.** Desde la lista de `/console`. El cambio es inmediato: se purga la caché del tenant.
 
+**Cambiar el correo del owner.** Copia [`scripts/sql/change-owner-email.sql`](../scripts/sql/change-owner-email.sql) en el SQL Editor y cambia el slug, el correo actual y el nuevo. No guardes los valores reales en el repo. El script:
+
+- si el owner ya tiene cuenta, cambia el correo de su usuario y conserva la contraseña y las membresías (si la cuenta está en otras empresas, el cambio también le afecta allí; lo avisa);
+- si la invitación sigue pendiente, la actualiza y amplía su plazo; después hay que usar _Reenviar invitación_;
+- actualiza el correo de contacto de la empresa si era el viejo.
+
+**Planes de la landing (fase 15).** Los planes, precios, comparativa, servicios opcionales y monedas se editan en `/console/planes`; la landing los muestra al guardar. Tras desplegar la fase 15 por primera vez, carga el catálogo inicial: copia [`scripts/sql/platform-plans.sql`](../scripts/sql/platform-plans.sql) en el SQL Editor y ejecútalo completo (revisa antes las cifras en COP). Es idempotente: repetirlo deja los planes del archivo, sin duplicar, y no toca lo creado aparte en la consola.
+
+**Demos y solicitudes (fase 15).** En `/console/demos` se amplía, formaliza (quita el `-demo` y conserva los datos) o elimina cada demo; en `/console/solicitudes` se revisan los pedidos de «Quiero mi empresa». Un demo vencido muestra «Demo vencido» en su sitio, pero su panel sigue abierto.
+
 ## 7. Keep-alive (Supabase Free)
 
 `keepalive` llama a `/api/health?db=1` lunes y jueves. Supabase pausa un proyecto Free tras 7 días sin actividad.

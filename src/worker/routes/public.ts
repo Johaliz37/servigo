@@ -2,11 +2,12 @@ import { Hono } from 'hono';
 import { z } from 'zod';
 import { computeSlots, dayStartInstant, DAY, MAX_RANGE_DAYS, toSlotQuery, type SlotInputs } from '@shared/availability';
 import { BRANCH_SLUG_REGEX } from '@shared/content';
+import { applyDemoLimits, type DemoLimits } from '@shared/demo';
 import { createMiddleware } from 'hono/factory';
 import type { AppEnv } from '../env';
 import { apiError, dbError, type Ctx } from '../http';
 import { PUBLIC_CACHE_CONTROL, publicReads, slotsVersion, type PublicRead } from '../public-cache';
-import { adminClient, UpstreamError } from '../supabase';
+import { adminClient, rpcJson, UpstreamError } from '../supabase';
 import { edgeCache } from '../tenant';
 
 /** `/api/public/*`: lecturas públicas del sitio de una empresa (00 §3, regla 1). */
@@ -66,7 +67,12 @@ publicRoutes.get('/slots', async (c) => {
     from: new Date(dayStartInstant(from, inputs.timezone)),
     to: new Date(dayStartInstant(addDays(to, 1), inputs.timezone)),
   };
-  const days = computeSlots(toSlotQuery(inputs, range, new Date()));
+  let days = computeSlots(toSlotQuery(inputs, range, new Date()));
+  // Demo (fase 15, D33): sin cupos tras el vencimiento ni en días con el máximo de reservas.
+  if (company.demoExpiresAt) {
+    const limits = await rpcJson<DemoLimits>(c.env, 'demo_limits', { p_branch: branch, p_from: from, p_to: to });
+    days = applyDemoLimits(days, limits);
+  }
   const res = c.json({ timezone: inputs.timezone, days }, 200, {
     'cache-control': `public, max-age=${SLOTS_TTL_SECONDS}`,
   });

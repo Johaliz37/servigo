@@ -155,10 +155,14 @@
 .sv-calendar .sv-ev-booking .fc-event-main {
   color: var(--primary-foreground);
 }
+/* Fondo claro con texto normal: el contraste no depende del color de la empresa (WCAG AA). */
 .sv-calendar .sv-booking-pending {
-  background-color: color-mix(in oklch, var(--primary) 70%, var(--background));
+  background-color: color-mix(in oklch, var(--primary) 14%, var(--background));
   outline: 1.5px dashed var(--primary);
   outline-offset: -1.5px;
+}
+.sv-calendar .sv-ev-booking.sv-booking-pending .fc-event-main {
+  color: var(--foreground);
 }
 
 /* Vista previa de cupos reservables (background events). */

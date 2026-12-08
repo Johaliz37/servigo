@@ -24,7 +24,8 @@ import { signBookingToken, verifyBookingToken } from '../booking-token';
 import type { AppEnv } from '../env';
 import { apiError, parseBody, type Ctx } from '../http';
 import { bumpSlotsVersion } from '../public-cache';
-import { rpcJson, UpstreamError } from '../supabase';
+import { rpcJson } from '../supabase';
+import { clientIp, limited, rpc, tooMany, turnstileFailed, turnstileOk, type RpcErrorBody } from '../guards';
 
 /**
  * `/api/bookings/*` (fase 10): crear, consultar y cancelar reservas sin cuenta. Toda escritura
@@ -36,63 +37,6 @@ bookingRoutes.use('*', async (c, next) => {
   if (!c.get('company')) return apiError(c, 404, 'not_found', 'Solo disponible en el sitio de una empresa');
   return next();
 });
-
-const clientIp = (c: Ctx) => c.req.header('cf-connecting-ip') ?? c.req.header('x-forwarded-for') ?? 'local';
-
-async function limited(binding: RateLimit | undefined, key: string): Promise<boolean> {
-  if (!binding) return false;
-  const { success } = await binding.limit({ key });
-  return !success;
-}
-
-const TURNSTILE_URL = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
-
-/** Verifica el token de Turnstile con Cloudflare (gratis). */
-async function turnstileOk(c: Ctx, token: string): Promise<boolean> {
-  const body = new FormData();
-  body.append('secret', c.env.TURNSTILE_SECRET_KEY);
-  body.append('response', token);
-  const ip = c.req.header('cf-connecting-ip');
-  if (ip) body.append('remoteip', ip);
-  try {
-    const res = await fetch(TURNSTILE_URL, { method: 'POST', body });
-    const data = (await res.json()) as { success?: boolean };
-    return data.success === true;
-  } catch {
-    return false;
-  }
-}
-
-const turnstileFailed = (c: Ctx) =>
-  apiError(
-    c,
-    403,
-    'turnstile_failed',
-    'No pudimos verificar que eres una persona. Recarga la página e intenta de nuevo.',
-  );
-const tooMany = (c: Ctx) =>
-  apiError(c, 429, 'rate_limited', 'Demasiados intentos. Espera un minuto y vuelve a intentarlo.');
-
-/** Errores de PostgREST con nuestros códigos de `create_booking` y compañía. */
-interface RpcErrorBody {
-  code?: string;
-  message?: string;
-}
-
-async function rpc<T>(
-  env: Env,
-  fn: string,
-  args: Record<string, unknown>,
-): Promise<{ data: T | null; error: RpcErrorBody | null }> {
-  const res = await fetch(`${env.SUPABASE_URL}/rest/v1/rpc/${fn}`, {
-    method: 'POST',
-    headers: { apikey: env.SUPABASE_SECRET_KEY, 'content-type': 'application/json' },
-    body: JSON.stringify(args),
-  });
-  if (res.ok) return { data: (await res.json()) as T | null, error: null };
-  if (res.status >= 500) throw new UpstreamError(`${fn} ${res.status}`);
-  return { data: null, error: (await res.json().catch(() => ({}))) as RpcErrorBody };
-}
 
 // ---------------------------------------------------------------------------
 // Crear
@@ -212,6 +156,9 @@ function bookingError(c: Ctx, error: RpcErrorBody | null) {
       return apiError(c, 404, 'unavailable', error.message ?? 'No disponible');
     case 'SV005':
       return apiError(c, 422, 'cannot_cancel', error.message ?? 'No se puede cancelar');
+    // Fase 15 (D33): tope diario o vencimiento del demo.
+    case 'SV007':
+      return apiError(c, 409, 'DEMO_LIMIT', error.message ?? 'Este demo no admite más reservas ese día');
     default:
       console.error(JSON.stringify({ msg: 'booking_rpc_failed', code: error?.code, message: error?.message }));
       return apiError(c, 500, 'db_error', 'No pudimos guardar la reserva. Intenta de nuevo.');

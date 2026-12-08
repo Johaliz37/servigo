@@ -30,6 +30,7 @@ import {
   useSidebar,
 } from '@client/components/ui/sidebar';
 import { useCompany } from '@client/app/tenant-context';
+import { DemoBanner } from './DemoBanner';
 import { useSystemDarkMode } from '@client/hooks/use-system-dark-mode';
 import { useMembership } from '@client/features/auth/membership';
 import { signOut, useSession } from '@client/features/auth/session';
@@ -217,6 +218,7 @@ function AdminShell() {
               </Button>
             </div>
           </header>
+          <DemoBanner />
           <div className="flex-1 p-4 md:p-6">
             <Outlet />
           </div>

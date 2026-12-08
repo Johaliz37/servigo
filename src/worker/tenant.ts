@@ -1,4 +1,5 @@
 import { createMiddleware } from 'hono/factory';
+import { isDemoExpired, platformOrigin } from '@shared/demo';
 import { resolveTenant, toTenantCompany, type CompanyBySlugRow, type TenantCompany } from '@shared/tenant';
 import type { AppEnv } from './env';
 import { PAGES } from './html';
@@ -42,6 +43,7 @@ export async function purgeCompany(slug: string): Promise<void> {
 }
 
 const isApi = (path: string) => path.startsWith('/api/');
+const isAdminPath = (path: string) => path === '/admin' || path.startsWith('/admin/') || path.startsWith('/api/admin/');
 
 /**
  * Resuelve el tenant por `Host` y carga la empresa. Corta la petición si el sitio no
@@ -87,6 +89,16 @@ export const tenantMiddleware = createMiddleware<AppEnv>(async (c, next) => {
     return isApi(url.pathname)
       ? c.json({ error: 'company_suspended', message: 'Sitio temporalmente no disponible' }, 503)
       : c.html(PAGES.suspended(company.name), 503);
+  }
+
+  // Demo vencido (fase 15, D33): fuera el sitio y la API públicos; el panel sigue abierto.
+  if (isDemoExpired(company.demoExpiresAt) && !isAdminPath(url.pathname)) {
+    return isApi(url.pathname)
+      ? c.json({ error: 'demo_expired', message: 'Este demo ya venció' }, 503)
+      : c.html(
+          PAGES.demoExpired(company.name, platformOrigin(c.req.url, c.env.ROOT_DOMAIN, c.env.PLATFORM_SUBDOMAIN)),
+          503,
+        );
   }
 
   c.set('company', company);

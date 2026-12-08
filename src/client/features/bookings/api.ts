@@ -2,6 +2,7 @@
  * Reservas en el panel (fase 11): lecturas directas con RLS (staff solo ve sus sedes) y
  * escrituras solo por RPC (D29: máquina de estados, cupo e historial en SQL).
  */
+import { applyDemoLimits, type DemoLimits } from '@shared/demo';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   computeSlots,
@@ -428,7 +429,17 @@ export function useAdminMonthSlots(input: {
         new Date(),
       );
       query.settings = { ...query.settings, minLeadMinutes: 0, maxDaysAhead: 366 };
-      return { days: computeSlots(query) };
+      const days = computeSlots(query);
+      // Demo (fase 15, D33): la BD rechaza la cita tras el vencimiento o con el día lleno.
+      if (!company.demoExpiresAt) return { days };
+      const limits = await supabase.rpc('admin_demo_limits', {
+        p_branch: branchId!,
+        p_from: from,
+        p_to: to,
+        ...(exclude ? { p_exclude: exclude } : {}),
+      });
+      if (limits.error) throw limits.error;
+      return { days: applyDemoLimits(days, limits.data as unknown as DemoLimits | null) };
     },
   });
 }
