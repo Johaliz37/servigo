@@ -46,3 +46,16 @@ export function demoDaysLeft(expiresAt: string, now: Date = new Date()): number 
 
 export const isDemoExpired = (expiresAt: string | null | undefined, now: Date = new Date()) =>
   !!expiresAt && Date.parse(expiresAt) <= now.getTime();
+
+/**
+ * Origen de la plataforma Servigo desde cualquier host (mismo protocolo y puerto), para los
+ * enlaces «Quiero formalizar» del demo. Local: `http://localhost:5273`; producción:
+ * `https://servigo.roquintech.com`. Vive aquí y no en `tenant.ts` porque este va en el JS
+ * inicial del sitio público (`core`) y esto solo lo usan el panel del demo y el Worker.
+ */
+export function platformOrigin(currentUrl: string, rootDomain: string, platformSubdomain = 'servigo'): string {
+  const url = new URL(currentUrl);
+  const port = url.port ? `:${url.port}` : '';
+  const host = rootDomain === 'localhost' ? rootDomain : `${platformSubdomain}.${rootDomain}`;
+  return `${url.protocol}//${host}${port}`;
+}

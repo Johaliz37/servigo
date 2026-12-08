@@ -1,12 +1,6 @@
 import { createMiddleware } from 'hono/factory';
-import { isDemoExpired } from '@shared/demo';
-import {
-  platformOrigin,
-  resolveTenant,
-  toTenantCompany,
-  type CompanyBySlugRow,
-  type TenantCompany,
-} from '@shared/tenant';
+import { isDemoExpired, platformOrigin } from '@shared/demo';
+import { resolveTenant, toTenantCompany, type CompanyBySlugRow, type TenantCompany } from '@shared/tenant';
 import type { AppEnv } from './env';
 import { PAGES } from './html';
 import { fetchCompanyBySlug, UpstreamError } from './supabase';

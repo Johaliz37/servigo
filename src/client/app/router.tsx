@@ -1,36 +1,19 @@
-import { createBrowserRouter, Navigate, type RouteObject } from 'react-router';
+import { createBrowserRouter, type RouteObject } from 'react-router';
 import type { ClientTenant } from '@shared/tenant';
 import { NotFoundPage, RouteError } from '@client/components/common/RouteError';
-import { FullPageSpinner } from '@client/components/common/Spinner';
 // Sitio público: carga directa, sin chunk aparte. Así la primera página no espera dos saltos
 // de red más (HTML → JS → chunk de la ruta) antes de pintar (fase 09 §4, Lighthouse).
 import { Component as BranchPage } from '@client/features/public/BranchPage';
 import { HomePage } from '@client/features/public/HomePage';
 import { ProductPage, ServicePage } from '@client/features/public/ItemPage';
 import { Component as PublicLayout } from '@client/features/public/PublicLayout';
-
-const HydrateFallback = () => <FullPageSpinner />;
+import { authRoutes, HydrateFallback } from './route-helpers';
 
 /**
  * Rutas por tenant (fase 03 §3). Todo es *lazy* salvo el sitio público (fase 09 §4): el
  * bundle inicial no carga el código de administración ni supabase-js (que solo importan
  * admin/consola/auth).
  */
-
-const authRoutes = (base: 'admin' | 'console'): RouteObject => ({
-  path: base,
-  lazy: () => import('@client/features/auth/AuthLayout'),
-  ErrorBoundary: RouteError,
-  HydrateFallback,
-  children: [
-    { path: 'login', lazy: () => import('@client/features/auth/LoginPage') },
-    { path: 'recuperar', lazy: () => import('@client/features/auth/ForgotPasswordPage') },
-    { path: 'nueva-contrasena', lazy: () => import('@client/features/auth/NewPasswordPage') },
-    ...(base === 'admin'
-      ? [{ path: 'aceptar-invitacion', lazy: () => import('@client/features/auth/AcceptInvitationPage') }]
-      : []),
-  ],
-});
 
 const adminPages = () => import('@client/features/admin/pages');
 
@@ -122,37 +105,14 @@ const companyRoutes: RouteObject[] = [
   },
 ];
 
-const platformRoutes: RouteObject[] = [
-  {
-    path: '/',
-    lazy: () => import('@client/features/platform/LandingPage'),
-    ErrorBoundary: RouteError,
-    HydrateFallback,
-  },
-  {
-    path: 'privacidad',
-    lazy: () => import('@client/features/platform/PrivacyPage'),
-    ErrorBoundary: RouteError,
-    HydrateFallback,
-  },
-  authRoutes('console'),
-  {
-    path: 'console',
-    lazy: () => import('@client/features/console/ConsoleLayout'),
-    ErrorBoundary: RouteError,
-    HydrateFallback,
-    children: [
-      { index: true, element: <Navigate to="companies" replace /> },
-      { path: 'companies', lazy: () => import('@client/features/console/CompaniesPage'), ErrorBoundary: RouteError },
-      { path: 'demos', lazy: () => import('@client/features/console/DemosPage'), ErrorBoundary: RouteError },
-      { path: 'solicitudes', lazy: () => import('@client/features/console/LeadsPage'), ErrorBoundary: RouteError },
-      { path: 'planes', lazy: () => import('@client/features/console/plans/PlansPage'), ErrorBoundary: RouteError },
-      { path: '*', Component: NotFoundPage },
-    ],
-  },
-  { path: '*', Component: NotFoundPage },
-];
+export type AppRouter = ReturnType<typeof createBrowserRouter>;
 
-export function createRouter(tenant: ClientTenant) {
-  return createBrowserRouter(tenant.type === 'company' ? companyRoutes : platformRoutes);
+/**
+ * Router del tenant. En la plataforma, sus rutas (landing y consola) viven en otro chunk que solo
+ * se descarga allí: el sitio de las empresas no carga sus imports ni sus listas de dependencias.
+ */
+export async function createRouter(tenant: ClientTenant): Promise<AppRouter> {
+  if (tenant.type === 'company') return createBrowserRouter(companyRoutes);
+  const { platformRoutes } = await import('./platform-routes');
+  return createBrowserRouter(platformRoutes);
 }

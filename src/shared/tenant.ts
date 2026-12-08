@@ -85,17 +85,6 @@ export function companyOrigin(currentUrl: string, rootDomain: string, slug: stri
   return `${url.protocol}//${slug}.${rootDomain}${port}`;
 }
 
-/**
- * Origen de la plataforma Servigo desde cualquier host (mismo protocolo y puerto).
- * Local: `http://localhost:5273`; producción: `https://servigo.roquintech.com`.
- */
-export function platformOrigin(currentUrl: string, rootDomain: string, platformSubdomain = 'servigo'): string {
-  const url = new URL(currentUrl);
-  const port = url.port ? `:${url.port}` : '';
-  const host = rootDomain === 'localhost' ? rootDomain : `${platformSubdomain}.${rootDomain}`;
-  return `${url.protocol}//${host}${port}`;
-}
-
 export interface ResolveTenantOptions {
   /** `roquintech.com` en producción, `localhost` en local. */
   rootDomain: string;

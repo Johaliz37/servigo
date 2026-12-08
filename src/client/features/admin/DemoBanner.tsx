@@ -1,6 +1,6 @@
 import { SparklesIcon } from 'lucide-react';
 import { DEMO_MAX_DAILY, demoDaysLeft } from '@shared/demo';
-import { platformOrigin } from '@shared/tenant';
+import { platformOrigin } from '@shared/demo';
 import { Button } from '@client/components/ui/button';
 import { useCompany } from '@client/app/tenant-context';
 
