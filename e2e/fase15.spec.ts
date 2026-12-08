@@ -89,46 +89,43 @@ test('una solicitud «Quiero mi empresa» llega a la consola', async ({ page }) 
 });
 
 test('los formularios se pueden reintentar tras un error y conservan lo escrito al cerrarse', async ({ page }) => {
+  // El POST se simula: no gasta el rate limit de la landing (3/min por IP) ni crea demos.
+  const sent: unknown[] = [];
+  await page.route('**/api/platform/demos', (route) => {
+    sent.push(route.request().postDataJSON());
+    return route.fulfill({
+      status: 422,
+      json: { error: 'business_rule', message: 'Ya tienes un demo activo con este correo' },
+    });
+  });
+
   const base = `e2r-${Date.now().toString(36)}`;
-  const email = `${base}@example.test`;
-  const createDemo = async (slug: string) => {
-    await page.getByRole('button', { name: 'Prueba un demo gratis' }).click();
-    const dialog = page.getByRole('dialog');
-    await dialog.getByLabel('Nombre de tu negocio').fill(`Negocio ${slug}`);
-    await dialog.getByLabel('Subdominio del demo').fill(slug);
-    await expect(dialog.getByText(`${slug}-demo.localhost está disponible`)).toBeVisible();
-    await dialog.getByLabel('Tu nombre').fill('Ana');
-    await dialog.getByLabel('Correo').fill(email);
-    const consent = dialog.getByRole('checkbox');
-    if (!(await consent.isChecked())) await consent.click();
-    return dialog;
-  };
-
   await page.goto(`${PLATFORM}/`);
-  let dialog = await createDemo(base);
-  await dialog.getByRole('button', { name: `Crear ${base}-demo` }).click();
-  await expect(dialog.getByRole('heading', { name: 'Tu demo está listo' })).toBeVisible();
-  await page.keyboard.press('Escape');
-
-  // Mismo correo: la BD lo rechaza. El reintento lleva un token de Turnstile nuevo (no un 403).
-  dialog = await createDemo(`${base}x`);
-  const submit = dialog.getByRole('button', { name: `Crear ${base}x-demo` });
+  await page.getByRole('button', { name: 'Prueba un demo gratis' }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByLabel('Nombre de tu negocio').fill(`Negocio ${base}`);
+  await dialog.getByLabel('Subdominio del demo').fill(base);
+  await expect(dialog.getByText(`${base}-demo.localhost está disponible`)).toBeVisible();
+  await dialog.getByLabel('Tu nombre').fill('Ana');
+  await dialog.getByLabel('Correo').fill(`${base}@example.test`);
+  await dialog.getByRole('checkbox').click();
+  const submit = dialog.getByRole('button', { name: `Crear ${base}-demo` });
   await submit.click();
-  await expect(dialog.getByText(/Ya tienes un demo activo/)).toBeVisible();
+  await expect(dialog.getByText('Ya tienes un demo activo con este correo')).toBeVisible();
+
+  // Tras el error el widget pide un token nuevo (cada token de Turnstile vale una vez) y se reintenta.
   await expect(submit).toBeEnabled();
-  const [retry] = await Promise.all([
-    page.waitForResponse((r) => r.url().endsWith('/api/platform/demos')),
-    submit.click(),
-  ]);
-  expect(retry.status()).toBe(422);
-  await expect(dialog.getByText(/verificar que eres una persona/)).toHaveCount(0);
+  await submit.click();
+  await expect.poll(() => sent.length).toBe(2);
+  expect(sent[1]).toMatchObject({ slug: base, turnstile: expect.any(String) });
   await page.keyboard.press('Escape');
 
   // «Quiero mi empresa»: cerrar sin querer no borra lo escrito.
-  await page.getByRole('button', { name: 'Quiero mi empresa con Servigo' }).first().click();
+  const lead = page.getByRole('button', { name: 'Quiero mi empresa con Servigo' }).first();
+  await lead.click();
   await page.getByRole('dialog').getByLabel('Nombre del negocio').fill('Taller conservado');
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).toHaveCount(0);
-  await page.getByRole('button', { name: 'Quiero mi empresa con Servigo' }).first().click();
+  await lead.click();
   await expect(page.getByRole('dialog').getByLabel('Nombre del negocio')).toHaveValue('Taller conservado');
 });

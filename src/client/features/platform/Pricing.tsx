@@ -161,7 +161,15 @@ export function Pricing({
         {plans.features.length > 0 && (
           <div className="mt-16">
             <h3 className="text-center text-xl font-semibold">Compara los planes</h3>
-            <div className="mt-6 overflow-x-auto rounded-xl border bg-card">
+            {/* En móvil la tabla se desplaza en horizontal: el contenedor debe poder enfocarse (axe). */}
+            <div
+              role="region"
+              aria-label="Comparativa de planes"
+              // Una región con scroll debe poder enfocarse para desplazarla con el teclado (WCAG 2.1.1).
+              // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+              tabIndex={0}
+              className="mt-6 overflow-x-auto rounded-xl border bg-card focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            >
               <table className="w-full min-w-[36rem] table-fixed text-left">
                 <caption className="sr-only">Qué incluye cada plan</caption>
                 <thead>
