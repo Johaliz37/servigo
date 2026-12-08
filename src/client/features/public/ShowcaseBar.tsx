@@ -7,8 +7,10 @@ import { useCompany } from '@client/app/tenant-context';
  * Aviso de los sitios de muestra (fase 16, D34): el negocio es ficticio y las reservas son de
  * prueba. Va fijo abajo y fuera del marco del sitio, así no cambia el esqueleto del Worker
  * (D27) ni mueve el contenido al montar. Se puede cerrar (solo en esta visita).
+ * Va en un chunk diferido (PublicLayout): las empresas normales no lo descargan (presupuesto de
+ * JS del sitio público, D31).
  */
-export function ShowcaseBar() {
+export default function ShowcaseBar() {
   const company = useCompany();
   const [open, setOpen] = useState(true);
   if (!company.isShowcase || !open) return null;
