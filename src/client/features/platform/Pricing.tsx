@@ -128,13 +128,14 @@ export function Pricing({
   if (!plans.plans.length) return null;
 
   return (
-    <section id="planes" aria-labelledby="planes-title" className="scroll-mt-16 border-t bg-muted/30 py-20">
+    <section id="planes" aria-labelledby="planes-title" className="scroll-mt-16 border-t py-20">
       <div className="mx-auto max-w-6xl px-4">
         <div className="text-center">
-          <h2 id="planes-title" className="text-3xl font-semibold tracking-tight">
+          <p className="text-sm font-semibold tracking-wide text-primary uppercase">Planes</p>
+          <h2 id="planes-title" className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
             Planes y precios
           </h2>
-          <p className="mt-3 text-muted-foreground">Sin permanencia y sin comisiones por reserva.</p>
+          <p className="mt-4 text-lg text-muted-foreground">Sin permanencia y sin comisiones por reserva.</p>
           <div className="mt-6">
             <BillingToggle value={billing} onChange={setBilling} />
           </div>
@@ -168,7 +169,7 @@ export function Pricing({
               // Una región con scroll debe poder enfocarse para desplazarla con el teclado (WCAG 2.1.1).
               // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
               tabIndex={0}
-              className="mt-6 overflow-x-auto rounded-xl border bg-card focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+              className="relative mt-6 overflow-x-auto rounded-xl border bg-card focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
             >
               <table className="w-full min-w-[36rem] table-fixed text-left">
                 <caption className="sr-only">Qué incluye cada plan</caption>

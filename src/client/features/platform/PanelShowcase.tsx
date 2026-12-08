@@ -113,14 +113,14 @@ export function PanelShowcase({ demoAvailable }: { demoAvailable: boolean }) {
   };
 
   return (
-    <section id="panel" aria-labelledby="panel-title" className="scroll-mt-16 py-20">
+    <section id="panel" aria-labelledby="panel-title" className="scroll-mt-16 border-t bg-muted/50 py-20">
       <div className="mx-auto max-w-6xl px-4">
         <div className="mx-auto max-w-2xl text-center">
-          <p className="text-sm font-medium tracking-wide text-primary uppercase">Panel de administración</p>
-          <h2 id="panel-title" className="mt-2 text-3xl font-semibold tracking-tight text-balance">
+          <p className="text-sm font-semibold tracking-wide text-primary uppercase">Panel de administración</p>
+          <h2 id="panel-title" className="mt-2 text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
             Todo tu negocio en un solo panel
           </h2>
-          <p className="mt-3 text-pretty text-muted-foreground">
+          <p className="mt-4 text-lg text-pretty text-muted-foreground">
             Lo que ve tu cliente es tu web. Lo que ves tú es esto: agenda, reservas, catálogo, tu sitio y las cifras que
             te dicen cómo va el negocio.
           </p>
