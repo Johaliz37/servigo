@@ -63,7 +63,8 @@ export function Component() {
   const [removing, setRemoving] = useState<MemberRow | null>(null);
   const [revoking, setRevoking] = useState<InvitationRow | null>(null);
 
-  const manageable = assignableRoles(myRole);
+  // Demo del panel (fase 17, D35): la cuenta es compartida; los miembros solo se ven.
+  const manageable = company.isPanelDemo ? [] : assignableRoles(myRole);
   const canManage = (role: MemberRole) => manageable.includes(role);
 
   const memberColumns = useMemo<ColumnDef<MemberRow>[]>(
@@ -192,7 +193,11 @@ export function Component() {
     <>
       <PageHeader
         title="Miembros"
-        description={`Personas con acceso al panel de ${company.name}.`}
+        description={
+          company.isPanelDemo
+            ? `Personas con acceso al panel de ${company.name}. En la demostración no se puede invitar ni quitar miembros.`
+            : `Personas con acceso al panel de ${company.name}.`
+        }
         actions={
           manageable.length > 0 && (
             <Button onClick={() => setInviteOpen(true)}>

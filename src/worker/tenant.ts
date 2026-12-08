@@ -101,6 +101,29 @@ export const tenantMiddleware = createMiddleware<AppEnv>(async (c, next) => {
         );
   }
 
+  // Demo del panel (fase 17, D35): sin sitio público. Las páginas llevan al panel; se cierran las
+  // reservas, el sitemap y robots. `/api/public/*` sigue abierto: lo lee la vista previa del
+  // editor del sitio (datos ficticios).
+  if (company.isPanelDemo) {
+    const closed = panelDemoClosed(url.pathname, c.req.header('accept') ?? '');
+    if (closed === 'robots') return c.text('User-agent: *\nDisallow: /\n', 200);
+    if (closed === 'not_found') return c.json({ error: 'not_found', message: 'No disponible en la demostración' }, 404);
+    if (closed === 'redirect') return c.redirect('/admin', 302);
+  }
+
   c.set('company', company);
   return next();
 });
+
+/**
+ * Qué hacer con una ruta en la demo del panel (`null` = se sirve normal). Solo se redirigen las
+ * navegaciones a páginas (piden HTML): los recursos (módulos de Vite en local, archivos
+ * estáticos) siguen su camino.
+ */
+export function panelDemoClosed(path: string, accept: string): 'redirect' | 'not_found' | 'robots' | null {
+  if (isAdminPath(path)) return null;
+  if (path === '/robots.txt') return 'robots';
+  if (path === '/sitemap.xml' || path.startsWith('/api/bookings')) return 'not_found';
+  if (isApi(path)) return null;
+  return accept.includes('text/html') ? 'redirect' : null;
+}

@@ -6,7 +6,7 @@ import { companyOrigin } from '@shared/tenant';
 import type { AppEnv } from '../env';
 import { clientIp, limited, rpc, tooMany, turnstileFailed, turnstileOk } from '../guards';
 import { apiError, parseBody, type Ctx } from '../http';
-import { rpcJson, sendInvitationEmail, UpstreamError } from '../supabase';
+import { adminClient, rpcJson, sendInvitationEmail, UpstreamError } from '../supabase';
 import { edgeCache, purgeCompany } from '../tenant';
 
 // ---------------------------------------------------------------------------
@@ -140,6 +140,34 @@ platformRoutes.post('/demos', async (c) => {
     emailSent,
   };
   return c.json(result, 201);
+});
+
+const panelDemoSchema = z.object({ slug: z.string(), email: z.string() });
+
+/**
+ * «Ver el panel por dentro» (fase 17, D35): enlace mágico de un solo uso para el usuario
+ * compartido de la demo del panel. `generateLink` no envía correo ni usa la contraseña; al
+ * abrirlo, Supabase redirige a `{slug}/admin#access_token=…` y la SPA guarda la sesión en ese
+ * origen (`detectSessionInUrl`).
+ */
+platformRoutes.post('/panel-demo', async (c) => {
+  if (await limited(c.env.PANEL_DEMO_LIMITER, `panel:${clientIp(c)}`)) return tooMany(c);
+  const { data, error } = await rpc<unknown>(c.env, 'panel_demo_login', {});
+  if (error) return businessError(c, error);
+  const demo = panelDemoSchema.safeParse(data);
+  if (!demo.success) return apiError(c, 404, 'not_found', 'La demostración del panel no está disponible ahora');
+
+  const redirectTo = `${companyOrigin(c.req.url, c.env.ROOT_DOMAIN, demo.data.slug)}/admin`;
+  const { data: link, error: linkError } = await adminClient(c.env).auth.admin.generateLink({
+    type: 'magiclink',
+    email: demo.data.email,
+    options: { redirectTo },
+  });
+  if (linkError || !link.properties?.action_link) {
+    console.error(JSON.stringify({ msg: 'panel_demo_link_failed', error: linkError?.message }));
+    return apiError(c, 500, 'auth_error', 'No pudimos abrir la demostración. Intenta de nuevo.');
+  }
+  return c.json({ url: link.properties.action_link }, 200, { 'cache-control': 'no-store' });
 });
 
 /** «Quiero mi empresa con Servigo»: la solicitud queda para revisarla en la consola. */

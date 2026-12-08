@@ -138,16 +138,38 @@ Casos concretos:
 
 **Sitios de muestra (fase 16).** Son el hotel, el lavadero y la pastelería que enseña la landing (`hotel-mirador`, `brillo-carwash`, `dulce-arte`). Para publicarlos tras desplegar la migración `showcase_sites`:
 
-1. Sube las imágenes desde tu máquina, con la URL del proyecto y su secret key (Dashboard → Project Settings → API Keys) solo en el entorno de ese comando:
+1. Sube las imágenes desde tu máquina, en la carpeta del repo. Necesitas la URL de la **API** del proyecto, que es solo el dominio: `https://<id>.supabase.co`, sin `/rest/v1/` y no la del dashboard. También necesitas la **secret key** (Dashboard → Project Settings → API Keys → Secret keys). Pon la clave solo en tu terminal: nunca en el repo ni en un chat.
 
-   ```sh
-   SUPABASE_URL=https://<proyecto>.supabase.co SUPABASE_SECRET_KEY=<secret key> node scripts/showcase/upload-images.mjs
+   En PowerShell:
+
+   ```powershell
+   $env:SUPABASE_URL = "https://<id>.supabase.co"
+   $env:SUPABASE_SECRET_KEY = "<secret key>"
+   node scripts/showcase/upload-images.mjs
+   Remove-Item Env:SUPABASE_SECRET_KEY
    ```
+
+   En Git Bash: `SUPABASE_URL=https://<id>.supabase.co SUPABASE_SECRET_KEY=<secret key> node scripts/showcase/upload-images.mjs`.
+
+   Debe terminar con «Listo: N imágenes (con sus miniaturas)».
 
 2. En el SQL Editor, ejecuta completos, en orden y por cada nicho, `01-empresa.sql`, `02-diseno.sql`, `03-horarios.sql` y `04-reservas.sql` de [`scripts/showcase/sql/`](../scripts/showcase/sql/). Son idempotentes.
 3. La landing los muestra en menos de un minuto (caché del catálogo). Comprueba los tres sitios y su franja «Sitio de ejemplo».
 
 Para entrar al panel de una muestra, pon tu correo en el bloque «Owner opcional» de su `01-empresa.sql` antes de ejecutarlo. **Limpieza mensual:** vuelve a ejecutar los tres `04-reservas.sql`; borran las reservas de prueba de los visitantes y renuevan la simulación alrededor de la fecha de hoy. Para retirar una muestra de la landing: `update public.platform_showcases set is_active = false where company_id = '<id>';`. Detalles en [`scripts/showcase/README.md`](../scripts/showcase/README.md).
+
+**Demo del panel (fase 17).** Es «Aura Estética» (`aura-estetica`): no tiene sitio público y se entra desde el botón «Ver el panel por dentro» de la landing con una cuenta compartida. La repone cada noche el workflow `panel-demo-reset`. Para activarla tras desplegar la migración `panel_demo`:
+
+1. **Pooler.** En GitHub → Settings → Environments → `production` → Variables, crea `SUPABASE_DB_POOLER_HOST` con el host del _Session pooler_. Lo encuentras en Supabase → botón _Connect_ → _Session pooler_; es algo como `aws-0-eu-west-1.pooler.supabase.com`. Los runners de GitHub no tienen IPv6 y la conexión directa a la BD solo funciona por IPv6.
+2. **Redirección de Auth.** En Authentication → URL Configuration, _Redirect URLs_ debe incluir `https://*.roquintech.com/**` (§ de despliegue). Sin eso, el enlace de entrada no vuelve al panel.
+3. **Primera carga.** En GitHub → Actions → `panel-demo-reset` → _Run workflow_. Sube las imágenes, crea la empresa y genera unos 6 meses de reservas. A partir de ahí se ejecuta solo cada noche, a las 02:00 UTC.
+4. **Comprobación.** Abre la landing, pulsa «Ver el panel por dentro» y revisa que el Inicio tenga datos y que `https://aura-estetica.roquintech.com/` lleve a `/admin`.
+
+**Para retirarla de la landing:** `update public.platform_showcases set is_active = false where kind = 'panel';` (y desactiva el workflow).
+
+**Si el workflow falla:** revisa la variable del pooler y que `SUPABASE_DB_PASSWORD` siga siendo la contraseña de la BD.
+
+**Sin GitHub Actions:** también se puede reponer a mano, ejecutando en el SQL Editor `00-reset.sql` a `04-reservas.sql` de `scripts/showcase/sql/panel/` y después `upload-images.mjs --site aura-estetica --prune`.
 
 ## 7. Keep-alive (Supabase Free)
 

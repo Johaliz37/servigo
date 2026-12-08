@@ -31,6 +31,7 @@ import {
 } from '@client/components/ui/sidebar';
 import { useCompany } from '@client/app/tenant-context';
 import { DemoBanner } from './DemoBanner';
+import { PanelDemoBanner } from './PanelDemoBanner';
 import { useSystemDarkMode } from '@client/hooks/use-system-dark-mode';
 import { useMembership } from '@client/features/auth/membership';
 import { signOut, useSession } from '@client/features/auth/session';
@@ -104,6 +105,7 @@ function UserMenu() {
   const { session } = useSession();
   const { role } = useMembership();
   const navigate = useNavigate();
+  const shared = useCompany().isPanelDemo === true;
   const email = session?.user.email ?? '';
 
   return (
@@ -126,9 +128,12 @@ function UserMenu() {
       <DropdownMenuContent side="top" align="start" className="w-(--radix-dropdown-menu-trigger-width) min-w-56">
         <DropdownMenuLabel className="truncate font-normal text-muted-foreground">{email}</DropdownMenuLabel>
         <DropdownMenuSeparator />
-        <DropdownMenuItem onSelect={() => void navigate('/admin/cuenta')}>
-          <KeyRoundIcon aria-hidden /> Cambiar contraseña
-        </DropdownMenuItem>
+        {/* Demo del panel (fase 17): la cuenta es compartida, nadie cambia su contraseña. */}
+        {!shared && (
+          <DropdownMenuItem onSelect={() => void navigate('/admin/cuenta')}>
+            <KeyRoundIcon aria-hidden /> Cambiar contraseña
+          </DropdownMenuItem>
+        )}
         <DropdownMenuItem
           onSelect={() => {
             void signOut().then(() => navigate('/admin/login', { replace: true }));
@@ -196,6 +201,7 @@ function AdminSidebar() {
 }
 
 function AdminShell() {
+  const panelDemo = useCompany().isPanelDemo === true;
   useSystemDarkMode();
   usePurgePublicOnSave();
   useBookingsRealtime();
@@ -208,17 +214,21 @@ function AdminShell() {
             <SidebarTrigger className="-ml-1" />
             <Separator orientation="vertical" className="mr-2 data-[orientation=vertical]:h-4" />
             <BranchSelector />
-            <div className="ml-auto">
-              <Button variant="outline" size="sm" asChild>
-                <Link to="/" target="_blank" rel="noopener">
-                  <ExternalLinkIcon aria-hidden />
-                  <span className="hidden sm:inline">Ver sitio público</span>
-                  <span className="sr-only sm:hidden">Ver sitio público</span>
-                </Link>
-              </Button>
-            </div>
+            {/* La demo del panel no tiene sitio público (fase 17, D35). */}
+            {!panelDemo && (
+              <div className="ml-auto">
+                <Button variant="outline" size="sm" asChild>
+                  <Link to="/" target="_blank" rel="noopener">
+                    <ExternalLinkIcon aria-hidden />
+                    <span className="hidden sm:inline">Ver sitio público</span>
+                    <span className="sr-only sm:hidden">Ver sitio público</span>
+                  </Link>
+                </Button>
+              </div>
+            )}
           </header>
           <DemoBanner />
+          <PanelDemoBanner />
           <div className="flex-1 p-4 md:p-6">
             <Outlet />
           </div>

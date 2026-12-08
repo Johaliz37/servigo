@@ -31,6 +31,7 @@ SaaS de reservas donde cada **empresa** (tenant) configura sus sedes, servicios,
 | 14 | [14-constructor-de-sitios.md](14-constructor-de-sitios.md) | Constructor de sitios: el dueño diseña su portal público (marca, tema, tipografía, encabezado, secciones y pie) con vista previa en vivo | 09, 13 |
 | 15 | [15-landing-planes-y-demos.md](15-landing-planes-y-demos.md) | Landing comercial: planes y precios configurables desde la consola, demos de 7 días autoservicio y solicitudes «Quiero mi empresa» | 03, 10, 14 |
 | 16 | [16-sitios-de-muestra.md](16-sitios-de-muestra.md) | Sitios de muestra en la landing (hotel, lavadero y pastelería, plan Pro): scripts SQL, imágenes, horarios y reservas simuladas | 14, 15 |
+| 17 | [17-demo-del-panel.md](17-demo-del-panel.md) | Demo del panel sin sitio público: se entra desde la landing con una cuenta compartida, Inicio con 6 meses de datos y reposición nocturna | 12, 16 |
 
 ```
 00 → 01 → 02 → 03 ─┬─ 04 (se puede hacer en paralelo a 05+ y conviene hacerlo pronto)

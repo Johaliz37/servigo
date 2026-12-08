@@ -66,9 +66,18 @@ export interface PublicPlans {
   features: PlanFeature[];
   extras: PublicExtra[];
   showcases: PublicShowcase[];
+  /** Hay demo del panel (fase 17, D35): la landing muestra «Ver el panel por dentro». */
+  panelDemo: boolean;
 }
 
-export const EMPTY_PLANS: PublicPlans = { currencies: [], plans: [], features: [], extras: [], showcases: [] };
+export const EMPTY_PLANS: PublicPlans = {
+  currencies: [],
+  plans: [],
+  features: [],
+  extras: [],
+  showcases: [],
+  panelDemo: false,
+};
 
 type Raw = Record<string, unknown>;
 
@@ -160,6 +169,7 @@ export function parsePublicPlans(raw: unknown): PublicPlans {
         currency: str(s.currency),
         city: str(s.city),
       })),
+    panelDemo: raw.panel_demo === true,
   };
 }
 

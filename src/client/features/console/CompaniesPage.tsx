@@ -68,6 +68,11 @@ export function Component() {
                 Muestra
               </Badge>
             )}
+            {row.original.isPanelDemo && (
+              <Badge variant="outline" title="Demo del panel: se entra desde la landing; se repone cada noche">
+                Demo del panel
+              </Badge>
+            )}
           </span>
           <a
             href={urlOf(row.original.slug)}

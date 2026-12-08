@@ -27,6 +27,8 @@ export interface TenantCompany {
   demoExpiresAt?: string | null;
   /** Sitio de muestra de la landing (fase 16, D34): franja «Sitio de ejemplo» y noindex. */
   isShowcase?: boolean;
+  /** Demo del panel (fase 17, D35): sin sitio público; se entra al panel desde la landing. */
+  isPanelDemo?: boolean;
 }
 
 /** Lo que recibe la SPA: solo llega a la SPA una plataforma o una empresa activa. */
@@ -50,6 +52,7 @@ export interface CompanyBySlugRow {
   seo: { title?: string; description?: string } | null;
   demo_expires_at?: string | null;
   is_showcase?: boolean;
+  is_panel_demo?: boolean;
 }
 
 /** URL pública de un archivo del bucket `media` (00 D14: directo a Supabase, sin proxy). */
@@ -76,6 +79,7 @@ export function toTenantCompany(row: CompanyBySlugRow, supabaseUrl: string): Ten
     seo: row.seo ?? {},
     demoExpiresAt: row.demo_expires_at ?? null,
     isShowcase: row.is_showcase === true,
+    isPanelDemo: row.is_panel_demo === true,
   };
 }
 
