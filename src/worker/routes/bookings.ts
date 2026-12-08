@@ -156,9 +156,9 @@ function bookingError(c: Ctx, error: RpcErrorBody | null) {
       return apiError(c, 404, 'unavailable', error.message ?? 'No disponible');
     case 'SV005':
       return apiError(c, 422, 'cannot_cancel', error.message ?? 'No se puede cancelar');
-    // Fase 15 (D33): tope diario o vencimiento del demo.
+    // Fase 15 (D33): tope diario o vencimiento del demo; fase 16 (D34): tope del sitio de muestra.
     case 'SV007':
-      return apiError(c, 409, 'DEMO_LIMIT', error.message ?? 'Este demo no admite más reservas ese día');
+      return apiError(c, 409, 'DEMO_LIMIT', error.message ?? 'Este sitio no admite más reservas ese día');
     default:
       console.error(JSON.stringify({ msg: 'booking_rpc_failed', code: error?.code, message: error?.message }));
       return apiError(c, 500, 'db_error', 'No pudimos guardar la reserva. Intenta de nuevo.');

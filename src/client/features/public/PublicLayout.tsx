@@ -10,6 +10,7 @@ import { SiteFrame } from '@client/features/site/SiteFrame';
 import type { SiteOutlet } from '@client/features/site/outlet';
 import { usePublicBranch, usePublicSite } from './api';
 import { Disclosure } from './Disclosure';
+import { ShowcaseBar } from './ShowcaseBar';
 import { QueryError } from './ui';
 
 /** Selector de sede (solo con varias sedes). Muestra la sede actual si se está dentro de una. */
@@ -99,15 +100,18 @@ export function Component() {
   };
 
   return (
-    <SiteFrame
-      page={page}
-      logoUrl={company.logoUrl}
-      landingPath={landingPath}
-      footer={site.data.company.footer}
-      mode="live"
-      headerExtra={<BranchSwitcher site={site.data} current={branchSlug} />}
-    >
-      <Outlet context={outlet} />
-    </SiteFrame>
+    <>
+      <SiteFrame
+        page={page}
+        logoUrl={company.logoUrl}
+        landingPath={landingPath}
+        footer={site.data.company.footer}
+        mode="live"
+        headerExtra={<BranchSwitcher site={site.data} current={branchSlug} />}
+      >
+        <Outlet context={outlet} />
+      </SiteFrame>
+      <ShowcaseBar />
+    </>
   );
 }

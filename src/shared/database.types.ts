@@ -1414,6 +1414,51 @@ export type Database = {
         };
         Relationships: [];
       };
+      platform_showcases: {
+        Row: {
+          company_id: string;
+          cover_path: string | null;
+          created_at: string;
+          daily_booking_limit: number;
+          description: string;
+          is_active: boolean;
+          niche: string;
+          sort_order: number;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          company_id: string;
+          cover_path?: string | null;
+          created_at?: string;
+          daily_booking_limit?: number;
+          description?: string;
+          is_active?: boolean;
+          niche: string;
+          sort_order?: number;
+          updated_at?: string;
+        };
+        Update: {
+          company_id?: string;
+          cover_path?: string | null;
+          created_at?: string;
+          daily_booking_limit?: number;
+          description?: string;
+          is_active?: boolean;
+          niche?: string;
+          sort_order?: number;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'platform_showcases_company_id_fkey';
+            columns: ['company_id'];
+            isOneToOne: true;
+            referencedRelation: 'companies';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       reserved_slugs: {
         Row: {
           created_at: string;
@@ -1675,6 +1720,7 @@ export type Database = {
           branches_count: number;
           created_at: string;
           id: string;
+          is_showcase: boolean;
           name: string;
           site_plan: string;
           slug: string;
@@ -2060,6 +2106,7 @@ export type Database = {
           isSetofReturn: true;
         };
       };
+      showcase_daily_limit: { Args: { p_company: string }; Returns: number };
       slug_status: { Args: { p_slug: string }; Returns: string };
       try_uuid: { Args: { p_value: string }; Returns: string };
       update_booking_admin: { Args: { p_booking: string; p_payload: Json }; Returns: Json };

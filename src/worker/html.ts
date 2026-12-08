@@ -95,7 +95,10 @@ export function buildHead(
     meta('name', 'twitter:card', page?.image ? 'summary_large_image' : 'summary'),
     themeColor ? meta('name', 'theme-color', themeColor) : '',
     favicon ? `<link rel="icon" href="${escapeHtml(favicon)}">` : '',
-    isPrivate ? meta('name', 'robots', 'noindex, nofollow') : '',
+    // Los sitios de muestra (fase 16, D34) son negocios ficticios: fuera de los buscadores.
+    isPrivate || (tenant.type === 'company' && tenant.company.isShowcase)
+      ? meta('name', 'robots', 'noindex, nofollow')
+      : '',
     `<script>window.__TENANT__=${inlineJson(tenant)}</script>`,
     initialData && Object.keys(initialData).length
       ? `<script>window.__PUBLIC__=${inlineJson(initialData)}</script>`

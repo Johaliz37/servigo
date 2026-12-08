@@ -1,0 +1,189 @@
+{
+  "$comment": "Fotos de los sitios de muestra (fase 16, D34). Todas de Unsplash con la licencia gratuita (sin Unsplash+). `prepare-images.mjs` las descarga y genera images/, manifest.json y CREDITS.md. El orden fija el uuid de cada imagen: añade al final, no reordenes.",
+  "sites": [
+    {
+      "slug": "hotel-mirador",
+      "companyId": "50000000-0000-4000-a000-000000000001",
+      "logo": { "text": "Mirador", "sub": "HOTEL · VALENCIA", "bg": "#0f3b4c", "fg": "#f3e3c3" },
+      "images": [
+        {
+          "key": "hero",
+          "entity": "site",
+          "unsplash": "FyaDPGP6p-U",
+          "alt": "Fachada del hotel con balcones escalonados y palmeras"
+        },
+        {
+          "key": "about",
+          "entity": "site",
+          "unsplash": "zSG-kd-L6vw",
+          "alt": "Vestíbulo del hotel con muebles de diseño y paredes de madera"
+        },
+        { "key": "cta", "entity": "site", "unsplash": "sB8Oq8hH0hw", "alt": "Habitación con balcón y vistas al mar" },
+        { "key": "galeria-1", "entity": "site", "unsplash": "-l1mdvHjaR4", "alt": "Recepción y zona de descanso" },
+        { "key": "galeria-2", "entity": "site", "unsplash": "cS4Ly93l_RA", "alt": "Piscina exterior con tumbonas" },
+        {
+          "key": "galeria-3",
+          "entity": "site",
+          "unsplash": "6MYm-cUJRB0",
+          "alt": "Cama con ropa blanca recién preparada"
+        },
+        {
+          "key": "galeria-4",
+          "entity": "site",
+          "unsplash": "UK1HWOif44E",
+          "alt": "Arquitectura moderna reflejada en el agua"
+        },
+        { "key": "galeria-5", "entity": "site", "unsplash": "EHgbqnDiI-U", "alt": "Plato del menú degustación" },
+        { "key": "galeria-6", "entity": "site", "unsplash": "jeXB6KMJENg", "alt": "Piscina de la azotea al atardecer" },
+        {
+          "key": "sede",
+          "entity": "branches",
+          "unsplash": "ksgmDySsx7E",
+          "alt": "Edificio del hotel bajo el cielo azul"
+        },
+        { "key": "doble", "entity": "catalog", "unsplash": "oxeCZrodz78", "alt": "Habitación doble superior" },
+        {
+          "key": "suite",
+          "entity": "catalog",
+          "unsplash": "Yo-OcToq2XE",
+          "alt": "Suite con vistas a la ciudad y bañera"
+        },
+        { "key": "spa", "entity": "catalog", "unsplash": "1DKlZVunUNM", "alt": "Piscina interior del spa" },
+        { "key": "cena", "entity": "catalog", "unsplash": "_WI3DGseB3g", "alt": "Plato de la cena degustación" },
+        { "key": "desayuno", "entity": "catalog", "unsplash": "SdvrF7U-tVI", "alt": "Desayuno buffet con bollería" }
+      ]
+    },
+    {
+      "slug": "brillo-carwash",
+      "companyId": "60000000-0000-4000-a000-000000000001",
+      "logo": { "text": "Brillo", "sub": "CAR WASH · SEVILLA", "bg": "#111827", "fg": "#38bdf8" },
+      "images": [
+        { "key": "hero", "entity": "site", "unsplash": "eP8h7YVhFHk", "alt": "Lavado a presión de un coche negro" },
+        { "key": "about", "entity": "site", "unsplash": "phP5Qa0CauQ", "alt": "Lavado a mano con esponja" },
+        {
+          "key": "cta",
+          "entity": "site",
+          "unsplash": "a-U02mxH6gw",
+          "alt": "Carrocería negra con reflejos rojos y naranjas"
+        },
+        { "key": "galeria-1", "entity": "site", "unsplash": "DtrI63-Z46I", "alt": "Dos coches cubiertos de espuma" },
+        {
+          "key": "galeria-2",
+          "entity": "site",
+          "unsplash": "iXpjQNP__EQ",
+          "alt": "Pulido del capó con máquina orbital"
+        },
+        {
+          "key": "galeria-3",
+          "entity": "site",
+          "unsplash": "pdMgepnEapo",
+          "alt": "Limpieza del salpicadero con brocha"
+        },
+        { "key": "galeria-4", "entity": "site", "unsplash": "Df9XCGX9Y2U", "alt": "Paño de microfibra sobre el capó" },
+        { "key": "galeria-5", "entity": "site", "unsplash": "FMbWFDiVRPs", "alt": "Berlina negra recién lavada" },
+        { "key": "galeria-6", "entity": "site", "unsplash": "c-ebQX7w9FI", "alt": "Encerado a mano en el taller" },
+        { "key": "sede", "entity": "branches", "unsplash": "s-lYPf-s1Po", "alt": "Coche en el túnel de lavado" },
+        {
+          "key": "express",
+          "entity": "catalog",
+          "unsplash": "MTeoQOv_F14",
+          "alt": "Lavado exterior de un deportivo rojo"
+        },
+        {
+          "key": "completo",
+          "entity": "catalog",
+          "unsplash": "jBL6jiMgwlM",
+          "alt": "Interior de un coche con asientos de cuero impecables"
+        },
+        {
+          "key": "integral",
+          "entity": "catalog",
+          "unsplash": "s99-JP8P3Hg",
+          "alt": "Detallado a mano de la carrocería"
+        },
+        {
+          "key": "ceramico",
+          "entity": "catalog",
+          "unsplash": "wn1MXSuycIc",
+          "alt": "Coche rojo con acabado brillante"
+        },
+        { "key": "suv", "entity": "catalog", "unsplash": "O7WzqmeYoqc", "alt": "SUV blanco" },
+        { "key": "tapiceria", "entity": "catalog", "unsplash": "bjx6NQFNJLA", "alt": "Asiento de cuero limpio" },
+        {
+          "key": "ambientador",
+          "entity": "catalog",
+          "unsplash": "wi37IN_ZTmg",
+          "alt": "Ambientador de cristal colgado del retrovisor"
+        }
+      ]
+    },
+    {
+      "slug": "dulce-arte",
+      "companyId": "70000000-0000-4000-a000-000000000001",
+      "logo": { "text": "Dulce Arte", "sub": "PASTELERÍA · MEDELLÍN", "bg": "#fdf2f4", "fg": "#9d174d" },
+      "images": [
+        {
+          "key": "hero",
+          "entity": "site",
+          "unsplash": "RjTC_-Qmfjc",
+          "alt": "Vitrina de la pastelería llena de postres"
+        },
+        {
+          "key": "about",
+          "entity": "site",
+          "unsplash": "eR3LPfuDzGk",
+          "alt": "Pastelera decorando una torta con crema rosada"
+        },
+        { "key": "cta", "entity": "site", "unsplash": "iJRpwXrxlJo", "alt": "Mesa de postres con cupcakes y pasteles" },
+        { "key": "galeria-1", "entity": "site", "unsplash": "pVY9k8pzTzM", "alt": "Vitrina con pasteles variados" },
+        { "key": "galeria-2", "entity": "site", "unsplash": "F3_MMTa0Sf4", "alt": "Macarons de colores en fila" },
+        {
+          "key": "galeria-3",
+          "entity": "site",
+          "unsplash": "KZJz7pBAKDU",
+          "alt": "Cupcakes con crema pastel y chispas"
+        },
+        {
+          "key": "galeria-4",
+          "entity": "site",
+          "unsplash": "letaB_WGcU4",
+          "alt": "Torta rosada y blanca recién terminada"
+        },
+        { "key": "galeria-5", "entity": "site", "unsplash": "wyTrSHeGwJ8", "alt": "Surtido de macarons y postres" },
+        {
+          "key": "galeria-6",
+          "entity": "site",
+          "unsplash": "Ns2aJ5OXKds",
+          "alt": "Croissants y rodillo sobre una tabla de madera"
+        },
+        {
+          "key": "sede",
+          "entity": "branches",
+          "unsplash": "4JmOnskebE8",
+          "alt": "Local de la pastelería en tonos pastel"
+        },
+        {
+          "key": "encargo",
+          "entity": "catalog",
+          "unsplash": "vdx5hPQhXFk",
+          "alt": "Torta blanca con salsa de chocolate"
+        },
+        { "key": "taller", "entity": "catalog", "unsplash": "Hx7xdwhj2AY", "alt": "Manos amasando en el taller" },
+        {
+          "key": "degustacion",
+          "entity": "catalog",
+          "unsplash": "GqmPjmfpmxo",
+          "alt": "Torta de bodas de tres pisos con flores"
+        },
+        {
+          "key": "brownie",
+          "entity": "catalog",
+          "unsplash": "dKT6Q7q2UKs",
+          "alt": "Brownie con helado y salsa de chocolate"
+        },
+        { "key": "cupcakes", "entity": "catalog", "unsplash": "D4z32hwYTBw", "alt": "Caja con seis cupcakes surtidos" },
+        { "key": "velas", "entity": "catalog", "unsplash": "mo28-RNn8j4", "alt": "Torta con velas encendidas" }
+      ]
+    }
+  ]
+}

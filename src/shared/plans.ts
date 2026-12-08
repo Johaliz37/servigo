@@ -4,6 +4,7 @@
  * Los datos viven en la BD (tablas `platform_*`) y se editan en /console/planes.
  */
 import { currencyDigits } from './pricing';
+import { SLUG_REGEX } from './tenant';
 
 export type SitePlanCode = 'basic' | 'pro';
 export type ExtraPriceMode = 'fixed' | 'from' | 'quote';
@@ -47,14 +48,27 @@ export interface PublicExtra {
   note: string;
 }
 
+/** Sitio de muestra que la landing enseña (fase 16, D34). */
+export interface PublicShowcase {
+  slug: string;
+  name: string;
+  niche: string;
+  description: string;
+  /** Ruta de Storage de la foto de la tarjeta (`null` si no tiene). */
+  coverPath: string | null;
+  currency: string;
+  city: string;
+}
+
 export interface PublicPlans {
   currencies: PlanCurrency[];
   plans: PublicPlan[];
   features: PlanFeature[];
   extras: PublicExtra[];
+  showcases: PublicShowcase[];
 }
 
-export const EMPTY_PLANS: PublicPlans = { currencies: [], plans: [], features: [], extras: [] };
+export const EMPTY_PLANS: PublicPlans = { currencies: [], plans: [], features: [], extras: [], showcases: [] };
 
 type Raw = Record<string, unknown>;
 
@@ -132,6 +146,19 @@ export function parsePublicPlans(raw: unknown): PublicPlans {
         priceMode: e.price_mode === 'from' || e.price_mode === 'quote' ? e.price_mode : 'fixed',
         prices: parseAmounts(e.prices),
         note: str(e.note),
+      })),
+    // Un slug que no cumple el patrón no llega a un enlace de la landing.
+    showcases: list(raw.showcases)
+      .filter(isObj)
+      .filter((s) => SLUG_REGEX.test(str(s.slug)) && str(s.name) && str(s.niche))
+      .map((s) => ({
+        slug: str(s.slug),
+        name: str(s.name),
+        niche: str(s.niche),
+        description: str(s.description),
+        coverPath: str(s.cover_path) || null,
+        currency: str(s.currency),
+        city: str(s.city),
       })),
   };
 }
