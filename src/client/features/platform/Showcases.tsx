@@ -11,18 +11,19 @@ import { ROOT_DOMAIN } from '@client/lib/platform';
 export function Showcases({ showcases }: { showcases: PublicShowcase[] }) {
   if (showcases.length === 0) return null;
   return (
-    <section id="ejemplos" aria-labelledby="ejemplos-title" className="scroll-mt-16 border-t bg-muted/40 py-20">
+    <section id="ejemplos" aria-labelledby="ejemplos-title" className="scroll-mt-16 py-20">
       <div className="mx-auto max-w-6xl px-4">
         <div className="mx-auto max-w-2xl text-center">
-          <h2 id="ejemplos-title" className="text-3xl font-semibold tracking-tight">
+          <p className="text-sm font-semibold tracking-wide text-primary uppercase">Ejemplos</p>
+          <h2 id="ejemplos-title" className="mt-2 text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
             Mira Servigo en acción
           </h2>
-          <p className="mt-3 text-pretty text-muted-foreground">
-            Sitios de ejemplo con el plan Pro. Navégalos como un cliente y prueba a reservar: las reservas son de
-            prueba.
+          <p className="mt-4 text-lg text-pretty text-muted-foreground">
+            Así ven tus clientes tu web. Sitios de ejemplo con el plan Pro: navégalos y prueba a reservar (las reservas
+            son de prueba).
           </p>
         </div>
-        <ul className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {showcases.map((s) => {
             const href = companyOrigin(window.location.href, ROOT_DOMAIN, s.slug);
             const full = mediaUrl(s.coverPath);
