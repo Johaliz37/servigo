@@ -44,7 +44,7 @@
     "@fullcalendar/daygrid": "6.1.22",
     "@fullcalendar/interaction": "6.1.22",
     "@fullcalendar/list": "6.1.22",
-    "@fullcalendar/react": "6.1.22",
+    "@fullcalendar/react": "7.1.5",
     "@fullcalendar/timegrid": "6.1.22",
     "@hookform/resolvers": "7.0.8",
     "@supabase/supabase-js": "2.119.2",
