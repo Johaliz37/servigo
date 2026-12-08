@@ -1422,6 +1422,8 @@ export type Database = {
           daily_booking_limit: number;
           description: string;
           is_active: boolean;
+          kind: string;
+          login_email: string | null;
           niche: string;
           sort_order: number;
           updated_at: string;
@@ -1434,6 +1436,8 @@ export type Database = {
           daily_booking_limit?: number;
           description?: string;
           is_active?: boolean;
+          kind?: string;
+          login_email?: string | null;
           niche: string;
           sort_order?: number;
           updated_at?: string;
@@ -1445,6 +1449,8 @@ export type Database = {
           daily_booking_limit?: number;
           description?: string;
           is_active?: boolean;
+          kind?: string;
+          login_email?: string | null;
           niche?: string;
           sort_order?: number;
           updated_at?: string;
@@ -1720,6 +1726,7 @@ export type Database = {
           branches_count: number;
           created_at: string;
           id: string;
+          is_panel_demo: boolean;
           is_showcase: boolean;
           name: string;
           site_plan: string;
@@ -1902,6 +1909,7 @@ export type Database = {
         Returns: boolean;
       };
       is_hex_color: { Args: { p_color: string }; Returns: boolean };
+      is_panel_demo: { Args: { p_company: string }; Returns: boolean };
       is_platform_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
       is_valid_timezone: { Args: { p_tz: string }; Returns: boolean };
       list_company_members: {
@@ -1958,6 +1966,7 @@ export type Database = {
         };
       };
       mask_name: { Args: { p_name: string }; Returns: string };
+      panel_demo_login: { Args: Record<PropertyKey, never>; Returns: Json };
       pick_discount: {
         Args: {
           p_at: string;
@@ -2081,6 +2090,7 @@ export type Database = {
         Args: { p_booking: string; p_capacity?: number; p_force?: boolean; p_starts_at: string };
         Returns: Json;
       };
+      reset_panel_demo: { Args: { p_company: string }; Returns: undefined };
       service_fields: {
         Args: { p_company: string; p_service: string };
         Returns: {

@@ -31,6 +31,7 @@ const FOLDER: Record<string, string> = {
   'hotel-mirador': 'hotel',
   'brillo-carwash': 'lavadero',
   'dulce-arte': 'pasteleria',
+  'aura-estetica': 'panel',
 };
 const sqlFiles = readdirSync(sqlDir).flatMap((d) =>
   readdirSync(join(sqlDir, d))

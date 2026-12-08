@@ -96,7 +96,7 @@ export function buildHead(
     themeColor ? meta('name', 'theme-color', themeColor) : '',
     favicon ? `<link rel="icon" href="${escapeHtml(favicon)}">` : '',
     // Los sitios de muestra (fase 16, D34) son negocios ficticios: fuera de los buscadores.
-    isPrivate || (tenant.type === 'company' && tenant.company.isShowcase)
+    isPrivate || (tenant.type === 'company' && (tenant.company.isShowcase || tenant.company.isPanelDemo))
       ? meta('name', 'robots', 'noindex, nofollow')
       : '',
     `<script>window.__TENANT__=${inlineJson(tenant)}</script>`,

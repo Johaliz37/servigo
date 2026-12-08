@@ -23,6 +23,7 @@
     { "name": "CLIENT_ERROR_LIMITER", "namespace_id": "1003", "simple": { "limit": 10, "period": 60 } },
     { "name": "PLATFORM_FORM_LIMITER", "namespace_id": "1004", "simple": { "limit": 3, "period": 60 } },
     { "name": "PLATFORM_SLUG_LIMITER", "namespace_id": "1005", "simple": { "limit": 30, "period": 60 } },
+    { "name": "PANEL_DEMO_LIMITER", "namespace_id": "1006", "simple": { "limit": 10, "period": 60 } },
   ],
   "observability": { "enabled": true },
   "env": {
@@ -44,6 +45,7 @@
         { "name": "CLIENT_ERROR_LIMITER", "namespace_id": "1003", "simple": { "limit": 10, "period": 60 } },
         { "name": "PLATFORM_FORM_LIMITER", "namespace_id": "1004", "simple": { "limit": 3, "period": 60 } },
         { "name": "PLATFORM_SLUG_LIMITER", "namespace_id": "1005", "simple": { "limit": 30, "period": 60 } },
+        { "name": "PANEL_DEMO_LIMITER", "namespace_id": "1006", "simple": { "limit": 10, "period": 60 } },
       ],
       // Sin URL *.workers.dev: el Worker solo responde en roquintech.com.
       "workers_dev": false,

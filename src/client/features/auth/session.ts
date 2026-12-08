@@ -27,7 +27,11 @@ export function useSession(): SessionState {
 }
 
 export async function signOut(): Promise<void> {
-  await supabase.auth.signOut();
+  // En la demo del panel (fase 17, D35) la cuenta es compartida: `global` (por defecto)
+  // revocaría las sesiones de todos los visitantes. Ahí solo se cierra esta pestaña.
+  const tenant = window.__TENANT__;
+  const shared = tenant?.type === 'company' && tenant.company.isPanelDemo === true;
+  await supabase.auth.signOut(shared ? { scope: 'local' } : undefined);
 }
 
 /**

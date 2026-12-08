@@ -184,6 +184,64 @@
         { "key": "cupcakes", "entity": "catalog", "unsplash": "D4z32hwYTBw", "alt": "Caja con seis cupcakes surtidos" },
         { "key": "velas", "entity": "catalog", "unsplash": "mo28-RNn8j4", "alt": "Torta con velas encendidas" }
       ]
+    },
+    {
+      "slug": "aura-estetica",
+      "companyId": "80000000-0000-4000-a000-000000000001",
+      "logo": { "text": "Aura", "sub": "ESTÉTICA · MADRID", "bg": "#f5efe9", "fg": "#8a5a44" },
+      "images": [
+        {
+          "key": "hero",
+          "entity": "site",
+          "unsplash": "Pe9IXUuC6QU",
+          "alt": "Clienta recibiendo un tratamiento facial"
+        },
+        {
+          "key": "about",
+          "entity": "site",
+          "unsplash": "FkB2CUuqU_c",
+          "alt": "Sala de descanso luminosa con tumbonas"
+        },
+        { "key": "cta", "entity": "site", "unsplash": "E30Dik5cHO8", "alt": "Cremas y sérums sobre mármol" },
+        { "key": "galeria-1", "entity": "site", "unsplash": "PqyzuzFiQfY", "alt": "Tratamiento facial en cabina" },
+        { "key": "galeria-2", "entity": "site", "unsplash": "ZbzYDboN7fg", "alt": "Masaje con piedras calientes" },
+        { "key": "galeria-3", "entity": "site", "unsplash": "gb6gtiTZKB8", "alt": "Manicura en el salón" },
+        { "key": "galeria-4", "entity": "site", "unsplash": "7LAbLSKbkaQ", "alt": "Aplicación de sérum en la mejilla" },
+        {
+          "key": "galeria-5",
+          "entity": "site",
+          "unsplash": "mXqdq1rzzz0",
+          "alt": "Clienta con mascarilla frente al espejo"
+        },
+        {
+          "key": "galeria-6",
+          "entity": "site",
+          "unsplash": "dMjkQJs58uo",
+          "alt": "Productos cosméticos en tonos rosa"
+        },
+        {
+          "key": "sede-salamanca",
+          "entity": "branches",
+          "unsplash": "npE_I2GzpHY",
+          "alt": "Sala de espera de la sede Salamanca"
+        },
+        {
+          "key": "sede-chamberi",
+          "entity": "branches",
+          "unsplash": "AV0KNliGvQc",
+          "alt": "Recepción de la sede Chamberí"
+        },
+        { "key": "sede-pozuelo", "entity": "branches", "unsplash": "-i6kaig732w", "alt": "Cabina de la sede Pozuelo" },
+        { "key": "facial", "entity": "catalog", "unsplash": "g-m8EDc4X6Q", "alt": "Higiene facial profunda" },
+        { "key": "laser", "entity": "catalog", "unsplash": "cZQetI50v7Q", "alt": "Depilación láser en el brazo" },
+        { "key": "manicura", "entity": "catalog", "unsplash": "DtoWpHt2_d8", "alt": "Manicura semipermanente" },
+        { "key": "masaje", "entity": "catalog", "unsplash": "YeekhTXpTgY", "alt": "Masaje con saquitos de hierbas" },
+        { "key": "cera", "entity": "catalog", "unsplash": "EM9VdLxwqPs", "alt": "Depilación con cera" },
+        { "key": "peeling", "entity": "catalog", "unsplash": "HtXyytr9304", "alt": "Peeling químico facial" },
+        { "key": "led", "entity": "catalog", "unsplash": "Nak_RYfCONc", "alt": "Fototerapia LED" },
+        { "key": "cejas", "entity": "catalog", "unsplash": "YCMkMQevCIE", "alt": "Diseño de cejas" },
+        { "key": "serum", "entity": "catalog", "unsplash": "JiqTLjzEH18", "alt": "Crema hidratante" }
+      ]
     }
   ]
 }

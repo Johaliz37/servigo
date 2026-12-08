@@ -5,6 +5,7 @@ import { DEMO_DAYS, DEMO_MAX_DAILY } from '@shared/demo';
 import { currencyForCountry } from '@shared/plans';
 import { Button } from '@client/components/ui/button';
 import { Pricing, type LeadIntent } from './Pricing';
+import { PanelShowcase } from './PanelShowcase';
 import { Showcases } from './Showcases';
 
 // Los formularios (react-hook-form, zod, Turnstile) van en un chunk aparte: no frenan el primer pintado.
@@ -95,6 +96,9 @@ export function Component() {
                 Ejemplos
               </a>
             )}
+            <a href="#panel" className="hover:text-foreground">
+              Panel
+            </a>
             {plans && plans.plans.length > 0 && (
               <a href="#planes" className="hover:text-foreground">
                 Planes
@@ -132,6 +136,11 @@ export function Component() {
             </Button>
           </div>
           <p className="mt-3 text-sm text-muted-foreground">{DEMO_DAYS} días con el plan Pro, sin tarjeta.</p>
+          <p className="mt-6 text-sm">
+            <a href="#panel" className="font-medium text-primary underline-offset-4 hover:underline">
+              ¿Quieres verlo antes? Mira el panel por dentro ↓
+            </a>
+          </p>
         </section>
         <section aria-label="Funciones" className="mx-auto grid max-w-5xl gap-6 px-4 pb-20 sm:grid-cols-2">
           {FEATURES.map((f) => (
@@ -144,6 +153,8 @@ export function Component() {
         </section>
 
         <Showcases showcases={showcases} />
+
+        <PanelShowcase demoAvailable={plans?.panelDemo === true} />
 
         {plans && currency && <Pricing plans={plans} currency={currency} onChoose={openLead} />}
 

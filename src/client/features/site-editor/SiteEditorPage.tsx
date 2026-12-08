@@ -244,11 +244,14 @@ function SiteEditor({ source, site }: { source: DraftSource; site: PublicSite })
         <Button size="sm" variant="outline" onClick={() => setResetOpen(true)}>
           Restablecer
         </Button>
-        <Button size="sm" variant="outline" asChild>
-          <a href="/" target="_blank" rel="noopener noreferrer">
-            <ExternalLinkIcon aria-hidden /> Ver mi sitio<span className="sr-only"> (pestaña nueva)</span>
-          </a>
-        </Button>
+        {/* La demo del panel no tiene sitio público (fase 17, D35): solo la vista previa. */}
+        {!company.isPanelDemo && (
+          <Button size="sm" variant="outline" asChild>
+            <a href="/" target="_blank" rel="noopener noreferrer">
+              <ExternalLinkIcon aria-hidden /> Ver mi sitio<span className="sr-only"> (pestaña nueva)</span>
+            </a>
+          </Button>
+        )}
         <Button size="sm" variant="outline" disabled={!changed || save.isPending} onClick={() => setDiscardOpen(true)}>
           Descartar
         </Button>

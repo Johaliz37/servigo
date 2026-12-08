@@ -15,6 +15,8 @@ export interface ConsoleCompany {
   plan: SitePlan;
   /** Sitio de muestra de la landing (fase 16, D34). */
   isShowcase: boolean;
+  /** Demo del panel (fase 17, D35). */
+  isPanelDemo: boolean;
   branchesCount: number;
   bookingsThisMonth: number;
   createdAt: string;
@@ -35,6 +37,7 @@ export function useConsoleCompanies() {
         status: c.status,
         plan: parseSitePlan(c.site_plan),
         isShowcase: c.is_showcase,
+        isPanelDemo: c.is_panel_demo,
         branchesCount: c.branches_count,
         bookingsThisMonth: c.bookings_this_month,
         createdAt: c.created_at,

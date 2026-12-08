@@ -30,6 +30,8 @@ adminRoutes.post('/invite', async (c) => {
   const company = c.get('company');
   const jwt = bearerToken(c);
   if (!company || !jwt) return apiError(c, 401, 'unauthorized', 'Inicia sesión');
+  // Demo del panel (fase 17, D35): la cuenta es compartida; nada de correos ni miembros.
+  if (company.isPanelDemo) return apiError(c, 403, 'panel_demo', 'No disponible en la demostración');
 
   const body = await parseBody(c, inviteMemberSchema);
   if ('response' in body) return body.response;
@@ -62,6 +64,8 @@ adminRoutes.post('/invitations/:id/resend', async (c) => {
   const company = c.get('company');
   const jwt = bearerToken(c);
   if (!company || !jwt) return apiError(c, 401, 'unauthorized', 'Inicia sesión');
+  // Demo del panel (fase 17, D35): la cuenta es compartida; nada de correos ni miembros.
+  if (company.isPanelDemo) return apiError(c, 403, 'panel_demo', 'No disponible en la demostración');
 
   const expiresAt = new Date(Date.now() + INVITATION_DAYS * 86_400_000).toISOString();
   const { data, error } = await userClient(c.env, jwt)
