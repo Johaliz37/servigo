@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ExternalLinkIcon, RotateCcwIcon } from 'lucide-react';
+import { AlertTriangleIcon, ExternalLinkIcon, RotateCcwIcon } from 'lucide-react';
 import { toast } from 'sonner';
 import { parseFooter } from '@shared/content';
 import { LEGAL_NOTICE_PATH, REGIME_NAMES, regimeForTimezone, taxIdLabel } from '@shared/legal';
@@ -107,8 +107,9 @@ function PrivacyForm({ record }: { record: CompanyRow }) {
         </AlertDescription>
       </Alert>
       {missingLegal && (
-        <Alert variant="destructive" className="mb-6">
-          <AlertTitle>Faltan datos para el aviso legal</AlertTitle>
+        <Alert className="mb-6 border-destructive">
+          <AlertTriangleIcon className="text-destructive" aria-hidden />
+          <AlertTitle className="text-destructive">Faltan datos para el aviso legal</AlertTitle>
           <AlertDescription>
             {regime === 'ES'
               ? `En España la LSSI (art. 10) obliga a publicar la razón social y el NIF del titular del sitio. Falta ${missingLegal}: añádelo en Configuración › Empresa.`

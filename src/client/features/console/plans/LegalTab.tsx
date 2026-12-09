@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ExternalLinkIcon } from 'lucide-react';
+import { AlertTriangleIcon, ExternalLinkIcon } from 'lucide-react';
 import { toast } from 'sonner';
 import { LEGAL_NOTICE_PATH, missingPlatformLegal, parsePlatformLegal, taxIdLabel } from '@shared/legal';
 import { platformLegalFormSchema, type PlatformLegalForm } from '@shared/platform';
@@ -75,8 +75,9 @@ function LegalForm({ row }: { row: LegalRow }) {
         , que se muestran en la versión de Colombia o de España según el país de la visita.
       </p>
       {missing.length > 0 && (
-        <Alert variant="destructive">
-          <AlertTitle>Faltan datos obligatorios</AlertTitle>
+        <Alert className="border-destructive">
+          <AlertTriangleIcon className="text-destructive" aria-hidden />
+          <AlertTitle className="text-destructive">Faltan datos obligatorios</AlertTitle>
           <AlertDescription>
             Falta: {missing.join(', ')}. En España la LSSI (art. 10) exige identificar al titular, y en Colombia el
             Decreto 1377 de 2013 (art. 13) pide los datos del responsable en la política de privacidad.
