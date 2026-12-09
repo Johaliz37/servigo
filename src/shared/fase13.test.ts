@@ -14,7 +14,8 @@ import {
   type CatalogRecord,
 } from './catalog';
 import { errorMessage, GENERIC_ERROR } from './errors';
-import { consentLabel, isAnonymizedPhone, privacyTemplate } from './privacy';
+import { privacyTemplate } from './legal-texts';
+import { consentLabel, isAnonymizedPhone } from './privacy';
 
 describe('privacidad (D31)', () => {
   it('plantilla con los datos de la empresa y los derechos de la Ley 1581', () => {

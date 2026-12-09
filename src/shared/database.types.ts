@@ -1337,6 +1337,46 @@ export type Database = {
           },
         ];
       };
+      platform_legal: {
+        Row: {
+          address: string;
+          country: string;
+          email: string;
+          eu_representative: string;
+          id: boolean;
+          legal_name: string;
+          phone: string;
+          registry: string;
+          tax_id: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          address?: string;
+          country?: string;
+          email?: string;
+          eu_representative?: string;
+          id?: boolean;
+          legal_name?: string;
+          phone?: string;
+          registry?: string;
+          tax_id?: string;
+          updated_at?: string;
+        };
+        Update: {
+          address?: string;
+          country?: string;
+          email?: string;
+          eu_representative?: string;
+          id?: boolean;
+          legal_name?: string;
+          phone?: string;
+          registry?: string;
+          tax_id?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
       platform_plan_features: {
         Row: {
           created_at: string;

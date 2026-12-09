@@ -12,6 +12,7 @@ import {
   type PublicSite,
   type PublicSitemap,
 } from '@shared/public-site';
+import { LEGAL_NOTICE_PATH } from '@shared/legal';
 import { PRIVACY_PATH } from '@shared/privacy';
 import { mediaUrl, type TenantCompany } from '@shared/tenant';
 import type { PageMeta } from './html';
@@ -49,7 +50,12 @@ export async function lookupPage(env: Env, company: TenantCompany, path: string)
       const branch = only ? await publicReads.branch<PublicBranch>(env, company, only) : null;
       return {
         ...empty,
-        meta: path === PRIVACY_PATH ? { title: `Política de privacidad · ${company.name}` } : null,
+        meta:
+          path === PRIVACY_PATH
+            ? { title: `Política de privacidad · ${company.name}` }
+            : path === LEGAL_NOTICE_PATH
+              ? { title: `Aviso legal · ${company.name}` }
+              : null,
         data: {
           [publicDataKey.site()]: site.data,
           ...(only && branch?.data ? { [publicDataKey.branch(only)]: branch.data } : {}),

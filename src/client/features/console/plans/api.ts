@@ -3,7 +3,7 @@
  * (RLS: solo el superadmin) y después purga la caché de la landing en el Worker.
  */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { Tables, TablesInsert } from '@shared/database.types';
+import type { Tables, TablesInsert, TablesUpdate } from '@shared/database.types';
 import { apiFetch } from '@client/lib/api';
 import { supabase } from '@client/lib/supabase';
 
@@ -102,5 +102,35 @@ export function useSetDefaultCurrency() {
       .update({ is_default: true, is_active: true })
       .eq('code', code);
     if (on.error) throw on.error;
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Titular de la plataforma (D36): una sola fila, la lee la landing con el catálogo.
+// ---------------------------------------------------------------------------
+
+export type LegalRow = Tables<'platform_legal'>;
+const LEGAL_KEY = ['console', 'legal'];
+
+export function usePlatformLegal() {
+  return useQuery({
+    queryKey: LEGAL_KEY,
+    queryFn: async (): Promise<LegalRow> => {
+      const { data, error } = await supabase.from('platform_legal').select('*').single();
+      if (error) throw error;
+      return data;
+    },
+  });
+}
+
+export function useSavePlatformLegal() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (values: Omit<TablesUpdate<'platform_legal'>, 'id' | 'updated_at'>) => {
+      const { error } = await supabase.from('platform_legal').update(values).eq('id', true);
+      if (error) throw error;
+      await purgeLanding();
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: LEGAL_KEY }),
   });
 }

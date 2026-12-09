@@ -20,6 +20,12 @@ export const platformRoutes: RouteObject[] = [
     ErrorBoundary: RouteError,
     HydrateFallback,
   },
+  {
+    path: 'aviso-legal',
+    lazy: () => import('@client/features/platform/LegalNoticePage'),
+    ErrorBoundary: RouteError,
+    HydrateFallback,
+  },
   authRoutes('console'),
   {
     path: 'console',

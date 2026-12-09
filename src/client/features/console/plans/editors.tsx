@@ -33,7 +33,7 @@ function FieldError({ error }: { error?: string }) {
   return error ? <p className="text-sm text-destructive">{error}</p> : null;
 }
 
-function TextField({
+export function TextField({
   id,
   label,
   value,

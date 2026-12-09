@@ -75,6 +75,7 @@ const companyRoutes: RouteObject[] = [
         Component: ProductPage,
       },
       { path: 'privacidad', lazy: () => import('@client/features/public/PrivacyPage') },
+      { path: 'aviso-legal', lazy: () => import('@client/features/public/LegalNoticePage') },
       // Fase 10: reserva y consulta (chunks propios: teléfono, calendario y Turnstile).
       { path: 's/:branchSlug/reservar/:serviceId?', lazy: () => import('@client/features/booking/BookingWizard') },
       { path: 'reserva/:code', lazy: () => import('@client/features/booking/BookingPage') },
