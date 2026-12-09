@@ -3,6 +3,7 @@
  * tolerante, moneda por país y formato de precios. Sin zod: lo carga la landing.
  * Los datos viven en la BD (tablas `platform_*`) y se editan en /console/planes.
  */
+import { EMPTY_PLATFORM_LEGAL, parsePlatformLegal, type PlatformLegal } from './legal';
 import { currencyDigits } from './pricing';
 import { SLUG_REGEX } from './tenant';
 
@@ -68,6 +69,8 @@ export interface PublicPlans {
   showcases: PublicShowcase[];
   /** Hay demo del panel (fase 17, D35): la landing muestra «Ver el panel por dentro». */
   panelDemo: boolean;
+  /** Titular de la plataforma para la privacidad y el aviso legal de la landing (D36). */
+  legal: PlatformLegal;
 }
 
 export const EMPTY_PLANS: PublicPlans = {
@@ -77,6 +80,7 @@ export const EMPTY_PLANS: PublicPlans = {
   extras: [],
   showcases: [],
   panelDemo: false,
+  legal: EMPTY_PLATFORM_LEGAL,
 };
 
 type Raw = Record<string, unknown>;
@@ -170,6 +174,7 @@ export function parsePublicPlans(raw: unknown): PublicPlans {
         city: str(s.city),
       })),
     panelDemo: raw.panel_demo === true,
+    legal: parsePlatformLegal(raw.legal),
   };
 }
 

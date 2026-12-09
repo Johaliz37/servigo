@@ -584,6 +584,11 @@ export function Component() {
                 </Link>
               </li>
               <li>
+                <Link to="/aviso-legal" className="hover:text-white">
+                  Aviso legal
+                </Link>
+              </li>
+              <li>
                 <Link to="/console" className="hover:text-white">
                   Acceso de administración
                 </Link>

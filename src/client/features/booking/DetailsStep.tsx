@@ -3,6 +3,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { customerSchema } from '@shared/booking';
+import { regimeForTimezone, type LegalRegime } from '@shared/legal';
 import { consentLabel, PRIVACY_PATH } from '@shared/privacy';
 import { buildAnswersSchema, defaultAnswers, type BookingField } from '@shared/booking-fields';
 import { Button } from '@client/components/ui/button';
@@ -10,20 +11,24 @@ import { Checkbox } from '@client/components/ui/checkbox';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@client/components/ui/form';
 import { Input } from '@client/components/ui/input';
 import { Textarea } from '@client/components/ui/textarea';
+import { useCompany } from '@client/app/tenant-context';
 import { DynamicFields } from './DynamicFields';
 import type { BookingDraft } from './draft';
 import { PhoneField } from './PhoneField';
 
-function detailsSchema(fields: readonly BookingField[], requireEmail: boolean, terms: boolean) {
+function detailsSchema(fields: readonly BookingField[], requireEmail: boolean, terms: boolean, regime: LegalRegime) {
   return z.object({
     customer: customerSchema.superRefine((c, ctx) => {
       if (requireEmail && !c.email) ctx.addIssue({ code: 'custom', path: ['email'], message: 'Escribe tu correo' });
     }),
     answers: buildAnswersSchema(fields),
     accept_terms: z.boolean().refine((v) => !terms || v, { error: 'Debes aceptar los términos para reservar' }),
-    privacy_consent: z
-      .boolean()
-      .refine((v) => v, { error: 'Debes autorizar el tratamiento de tus datos para reservar' }),
+    privacy_consent: z.boolean().refine((v) => v, {
+      error:
+        regime === 'ES'
+          ? 'Debes aceptar la política de privacidad para reservar'
+          : 'Debes autorizar el tratamiento de tus datos para reservar',
+    }),
   });
 }
 
@@ -50,7 +55,12 @@ export function DetailsStep({
   onSubmit: (values: Pick<BookingDraft, 'customer' | 'answers' | 'accept_terms' | 'privacy_consent'>) => void;
 }) {
   const hasTerms = termsText.trim().length > 0;
-  const schema = useMemo(() => detailsSchema(fields, requireEmail, hasTerms), [fields, requireEmail, hasTerms]);
+  // Texto de la casilla según el país de la empresa (D36).
+  const regime = regimeForTimezone(useCompany().timezone);
+  const schema = useMemo(
+    () => detailsSchema(fields, requireEmail, hasTerms, regime),
+    [fields, requireEmail, hasTerms, regime],
+  );
   const form = useForm<z.input<typeof schema>, unknown, z.output<typeof schema>>({
     resolver: zodResolver(schema),
     defaultValues: {
@@ -171,7 +181,7 @@ export function DetailsStep({
                 <FormControl>
                   <Checkbox checked={field.value === true} onCheckedChange={(v) => field.onChange(v === true)} />
                 </FormControl>
-                <FormLabel className="leading-snug font-normal">{consentLabel(companyName)}</FormLabel>
+                <FormLabel className="leading-snug font-normal">{consentLabel(companyName, regime)}</FormLabel>
               </div>
               <a
                 href={PRIVACY_PATH}

@@ -2,7 +2,9 @@ import { useState } from 'react';
 import { ExternalLinkIcon, RotateCcwIcon } from 'lucide-react';
 import { toast } from 'sonner';
 import { parseFooter } from '@shared/content';
-import { MAX_PRIVACY_LENGTH, PRIVACY_PATH, privacyTemplate } from '@shared/privacy';
+import { LEGAL_NOTICE_PATH, REGIME_NAMES, regimeForTimezone, taxIdLabel } from '@shared/legal';
+import { privacyTemplate } from '@shared/legal-texts';
+import { MAX_PRIVACY_LENGTH, PRIVACY_PATH } from '@shared/privacy';
 import { Alert, AlertDescription, AlertTitle } from '@client/components/ui/alert';
 import { Button } from '@client/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@client/components/ui/card';
@@ -31,12 +33,23 @@ function PrivacyScreen() {
 }
 
 const templateFor = (r: CompanyRow) =>
-  privacyTemplate({
-    name: r.name,
-    email: r.contact_email,
-    phone: r.contact_phone,
-    address: parseFooter(r.footer).address || null,
-  });
+  privacyTemplate(
+    {
+      name: r.name,
+      email: r.contact_email,
+      phone: r.contact_phone,
+      address: parseFooter(r.footer).address || null,
+      legalName: r.legal_name,
+      taxId: r.tax_id,
+    },
+    regimeForTimezone(r.timezone),
+  );
+
+/** Lo que cita cada plantilla (D36). */
+const LAW_NOTE = {
+  CO: 'la Ley 1581 de 2012 y el Decreto 1074 de 2015',
+  ES: 'el RGPD, la LOPDGDD (LO 3/2018) y la LSSI',
+} as const;
 
 /**
  * Política de privacidad (fase 13, D31). Sin texto propio, el sitio muestra la plantilla con
@@ -45,6 +58,13 @@ const templateFor = (r: CompanyRow) =>
 function PrivacyForm({ record }: { record: CompanyRow }) {
   const update = useUpdateCompany();
   const usingTemplate = record.privacy_policy === null;
+  const regime = regimeForTimezone(record.timezone);
+  const missingLegal = [
+    !record.legal_name?.trim() && 'la razón social',
+    !record.tax_id?.trim() && `el ${taxIdLabel(regime)}`,
+  ]
+    .filter(Boolean)
+    .join(' y ');
   const [text, setText] = useState(record.privacy_policy ?? templateFor(record));
   const tooLong = text.length > MAX_PRIVACY_LENGTH;
 
@@ -76,10 +96,26 @@ function PrivacyForm({ record }: { record: CompanyRow }) {
       <Alert className="mb-6">
         <AlertTitle>{usingTemplate ? 'Estás usando la plantilla' : 'Usas un texto propio'}</AlertTitle>
         <AlertDescription>
-          La plantilla sigue la Ley 1581 de 2012 (Colombia) y toma el nombre, correo, teléfono y dirección de tu
-          empresa. Es una guía: revísala con tu asesor y ajústala a lo que de verdad haces con los datos.
+          Tu empresa está en {REGIME_NAMES[regime]} (según su zona horaria), así que la plantilla sigue{' '}
+          {LAW_NOTE[regime]} y toma el nombre, la razón social, el {taxIdLabel(regime)}, el correo, el teléfono y la
+          dirección de tu empresa. Es una guía: revísala con tu asesor y ajústala a lo que de verdad haces con los
+          datos. Tu sitio también publica un{' '}
+          <a href={LEGAL_NOTICE_PATH} target="_blank" rel="noopener" className="underline">
+            aviso legal
+          </a>{' '}
+          con esos mismos datos.
         </AlertDescription>
       </Alert>
+      {missingLegal && (
+        <Alert variant="destructive" className="mb-6">
+          <AlertTitle>Faltan datos para el aviso legal</AlertTitle>
+          <AlertDescription>
+            {regime === 'ES'
+              ? `En España la LSSI (art. 10) obliga a publicar la razón social y el NIF del titular del sitio. Falta ${missingLegal}: añádelo en Configuración › Empresa.`
+              : `El Estatuto del Consumidor (art. 50) pide identificar al vendedor con su razón social y NIT. Falta ${missingLegal}: añádelo en Configuración › Empresa.`}
+          </AlertDescription>
+        </Alert>
+      )}
       <div className="grid gap-6 xl:grid-cols-2">
         <Card>
           <CardHeader>

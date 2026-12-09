@@ -25,6 +25,7 @@ import {
   type PlanRow,
 } from './api';
 import { CurrencyEditor, ExtraEditor, PlanEditor } from './editors';
+import { LegalTab } from './LegalTab';
 
 /** Un plan o extra que ya pidió alguien no se borra (FK o trigger): se explica qué hacer. */
 function deleteError(error: unknown): string {
@@ -404,6 +405,7 @@ export function Component() {
             <TabsTrigger value="features">Comparativa</TabsTrigger>
             <TabsTrigger value="extras">Servicios opcionales</TabsTrigger>
             <TabsTrigger value="currencies">Monedas</TabsTrigger>
+            <TabsTrigger value="legal">Datos legales</TabsTrigger>
           </TabsList>
           <TabsContent value="plans" className="mt-4">
             <PlansTab catalog={catalog.data} />
@@ -416,6 +418,9 @@ export function Component() {
           </TabsContent>
           <TabsContent value="currencies" className="mt-4">
             <CurrenciesTab catalog={catalog.data} />
+          </TabsContent>
+          <TabsContent value="legal" className="mt-4">
+            <LegalTab />
           </TabsContent>
         </Tabs>
       )}

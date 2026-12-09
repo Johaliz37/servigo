@@ -1,8 +1,14 @@
 import type { Control, FieldValues, Path } from 'react-hook-form';
+import { platformConsentLabel } from '@shared/legal-texts';
 import { Checkbox } from '@client/components/ui/checkbox';
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@client/components/ui/form';
+import { visitorRegime } from '@client/lib/platform';
 
-/** Autorización de datos personales con enlace a la política de Servigo (campo `privacy_consent`). */
+/**
+ * Casilla de datos personales con enlace a la política de Servigo (campo `privacy_consent`). El
+ * texto depende del país de la visita (D36): autorización en Colombia, lectura de la política en
+ * España (allí la base es la solicitud, art. 6.1.b RGPD).
+ */
 export function ConsentField<T extends FieldValues>({ control }: { control: Control<T> }) {
   return (
     <FormField
@@ -15,7 +21,7 @@ export function ConsentField<T extends FieldValues>({ control }: { control: Cont
               <Checkbox checked={field.value === true} onCheckedChange={(v) => field.onChange(v === true)} />
             </FormControl>
             <FormLabel className="leading-snug font-normal">
-              Autorizo a Roquintech a usar mis datos para atender esta solicitud.{' '}
+              {platformConsentLabel(visitorRegime())}{' '}
               <a href="/privacidad" target="_blank" rel="noreferrer" className="underline">
                 Política de privacidad
               </a>

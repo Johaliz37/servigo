@@ -7,6 +7,7 @@
  * portada; `src/worker/shell-parity.test.tsx` compara ambos. Si cambias el marcado aquí, cámbialo allí.
  */
 import { useState, type ReactNode } from 'react';
+import { LEGAL_NOTICE_PATH } from '@shared/legal';
 import { PRIVACY_PATH } from '@shared/privacy';
 import { placeholderBackground, type SitePage } from '@shared/site-builder/page';
 import type { Footer } from '@shared/content';
@@ -180,7 +181,7 @@ export { Socials as SiteSocials };
 export function SiteFooter({ page, footer }: { page: SitePage; footer: Partial<Footer> }) {
   const style = page.config.footer.style;
   const c = page.contact;
-  // La política de privacidad va siempre (Ley 1581, D31); `showLegal` decide los enlaces propios.
+  // Privacidad y aviso legal van siempre (D31, D36); `showLegal` decide los enlaces propios.
   const links = page.config.footer.showLegal ? (footer.links ?? []) : [];
   return (
     <footer className={`w-footer footer-${style}`} data-section="footer">
@@ -224,6 +225,7 @@ export function SiteFooter({ page, footer }: { page: SitePage; footer: Partial<F
             </a>
           ))}
           <a href={PRIVACY_PATH}>Política de privacidad</a>
+          <a href={LEGAL_NOTICE_PATH}>Aviso legal</a>
         </nav>
         <p className="w-legal">
           © {new Date().getFullYear()} {page.name}

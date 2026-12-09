@@ -69,6 +69,9 @@ export interface PublicPrivacy {
   /** `null`: la empresa no escribió una propia → plantilla (`privacyTemplate`). */
   policy: string | null;
   updated_at: string | null;
+  /** Razón social y NIT/NIF del perfil (D36), para la plantilla y el aviso legal. */
+  legal_name: string | null;
+  tax_id: string | null;
 }
 
 export function usePublicPrivacy() {

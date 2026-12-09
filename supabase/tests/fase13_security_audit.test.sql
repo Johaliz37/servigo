@@ -50,7 +50,8 @@ grant execute on function pg_temp.fx(text), pg_temp.other(text) to anon, authent
 
 -- Política de privacidad ------------------------------------------------------------------
 select tests.authenticate_as_anon();
-select is(public.get_public_privacy('pv-co'), '{"policy": null, "updated_at": null}'::jsonb,
+select is(public.get_public_privacy('pv-co'),
+  '{"policy": null, "updated_at": null, "legal_name": null, "tax_id": null}'::jsonb,
   'sin texto propio: policy null (la SPA usa la plantilla)');
 select is(public.get_public_privacy('no-existe'), null, 'empresa inexistente → null');
 

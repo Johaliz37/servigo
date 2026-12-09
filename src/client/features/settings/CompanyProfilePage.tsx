@@ -1,9 +1,10 @@
 import { useEffect } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Link } from 'react-router';
-import { useForm, type Control } from 'react-hook-form';
+import { useForm, useWatch, type Control } from 'react-hook-form';
 import { toast } from 'sonner';
 import { companyProfileSchema, type CompanyProfile, type CompanyProfileInput } from '@shared/content';
+import { regimeForTimezone } from '@shared/legal';
 import { Button } from '@client/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@client/components/ui/card';
 import {
@@ -90,6 +91,8 @@ function ProfileForm({ row }: { row: CompanyRow }) {
 
   // Si llega una versión nueva de la fila (otra pestaña), se recarga el formulario.
   useEffect(() => form.reset(toForm(row)), [row, form]);
+  // NIT en Colombia, NIF en España (D36): lo decide la zona horaria del propio formulario.
+  const regime = regimeForTimezone(useWatch({ control: form.control, name: 'timezone' }));
 
   async function submit(values: CompanyProfile) {
     try {
@@ -116,12 +119,15 @@ function ProfileForm({ row }: { row: CompanyRow }) {
           <Card>
             <CardHeader>
               <CardTitle>Datos</CardTitle>
-              <CardDescription>Se muestran en el sitio y en las reservas.</CardDescription>
+              <CardDescription>
+                Se muestran en el sitio y en las reservas. La razón social y el NIT o NIF salen en el aviso legal de tu
+                sitio.
+              </CardDescription>
             </CardHeader>
             <CardContent className="grid gap-4 sm:grid-cols-2">
               <TextField control={form.control} name="name" label="Nombre comercial" className="sm:col-span-2" />
               <TextField control={form.control} name="legal_name" label="Razón social" />
-              <TextField control={form.control} name="tax_id" label="NIT / identificación" />
+              <TextField control={form.control} name="tax_id" label={regime === 'ES' ? 'NIF / CIF' : 'NIT'} />
               <TextField control={form.control} name="contact_email" label="Correo de contacto" type="email" />
               <TextField control={form.control} name="contact_phone" label="Teléfono" type="tel" />
               <TextField

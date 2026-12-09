@@ -160,3 +160,19 @@ export const currencyFormSchema = z.object({
   is_active: z.boolean(),
 });
 export type CurrencyForm = z.input<typeof currencyFormSchema>;
+
+/** Titular de la plataforma (D36): datos del aviso legal y de la privacidad de la landing. */
+export const platformLegalFormSchema = z.object({
+  legal_name: z.string().trim().max(160),
+  tax_id: z.string().trim().max(40),
+  country: z.enum(['CO', 'ES']),
+  address: z.string().trim().max(240),
+  email: z
+    .string()
+    .trim()
+    .pipe(z.union([z.literal(''), emailSchema])),
+  phone: z.string().trim().max(40),
+  registry: z.string().trim().max(300),
+  eu_representative: z.string().trim().max(300),
+});
+export type PlatformLegalForm = z.input<typeof platformLegalFormSchema>;
