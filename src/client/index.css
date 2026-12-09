@@ -114,24 +114,40 @@
   --color-sidebar-ring: var(--sidebar-ring);
 }
 
-/* Landing de Servigo: identidad propia (índigo corporativo y azul marino). La activa la landing
-   en <html> al montarse, así también la toman sus diálogos (portales); el panel y la consola
-   siguen con el tema base o la marca de cada empresa. */
+/* Landing de Servigo: identidad de marca (docs/landing/new design, D37). Paleta: Tinta #0E1A2B,
+   Verde #0CA678, Verde claro #2FD39C, Coral #FF7A59, Menta #E8F7F0; el verde como texto sobre
+   blanco es #0A7D5C (AA). Botón principal: fondo verde con texto en tinta. La activa la landing en
+   <html> al montarse, así también la toman sus diálogos (portales); el panel y la consola siguen
+   con el tema base o la marca de cada empresa. Tipografía: la del sistema (D32, sin tocar la CSP). */
+@theme {
+  --color-sg-ink: #0e1a2b;
+  --color-sg-ink-soft: #16263d;
+  --color-sg-green: #0ca678;
+  --color-sg-green-light: #2fd39c;
+  --color-sg-green-text: #0a7d5c;
+  --color-sg-coral: #ff7a59;
+  --color-sg-mint: #e8f7f0;
+  --color-sg-mint-border: #d5e6de;
+  --color-sg-mist: #a9b4c4;
+}
 .landing-theme {
-  --foreground: oklch(0.21 0.04 265);
-  --card-foreground: oklch(0.21 0.04 265);
-  --popover-foreground: oklch(0.21 0.04 265);
-  --primary: oklch(0.47 0.2 268);
-  --primary-foreground: oklch(0.99 0 0);
-  --secondary: oklch(0.96 0.015 268);
-  --secondary-foreground: oklch(0.3 0.12 268);
-  --accent: oklch(0.96 0.02 268);
-  --accent-foreground: oklch(0.3 0.12 268);
-  --muted: oklch(0.975 0.006 265);
-  --muted-foreground: oklch(0.46 0.03 265);
-  --border: oklch(0.92 0.012 265);
-  --input: oklch(0.9 0.015 265);
-  --ring: oklch(0.6 0.17 268);
+  --background: #ffffff;
+  --foreground: #0e1a2b;
+  --card: #ffffff;
+  --card-foreground: #0e1a2b;
+  --popover: #ffffff;
+  --popover-foreground: #0e1a2b;
+  --primary: #0ca678;
+  --primary-foreground: #0e1a2b;
+  --secondary: #e8f7f0;
+  --secondary-foreground: #0e1a2b;
+  --accent: #e8f7f0;
+  --accent-foreground: #0a7d5c;
+  --muted: #f3f6f8;
+  --muted-foreground: #4a5568;
+  --border: #e1e7ec;
+  --input: #cfd8e0;
+  --ring: #0ca678;
 }
 @media (prefers-reduced-motion: no-preference) {
   html.landing-theme {

@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import {
   ArrowRightIcon,
+  BellRingIcon,
   Building2Icon,
   CakeSliceIcon,
   CalendarCheckIcon,
@@ -29,6 +30,8 @@ import heroPanel from './img/panel-inicio.webp';
 import heroPhone from './img/panel-movil.webp';
 import { PanelShowcase } from './PanelShowcase';
 import { Pricing, type LeadIntent } from './Pricing';
+import { SectionHeader } from './SectionHeader';
+import { ServigoLogo, ServigoMark } from './ServigoLogo';
 import { Showcases } from './Showcases';
 
 // Los formularios (react-hook-form, zod, Turnstile) van en un chunk aparte: no frenan el primer pintado.
@@ -167,32 +170,10 @@ function initialDialog(): Dialog {
   return null;
 }
 
-/** Encabezado común de las secciones: antetítulo, título y entradilla. */
-function SectionHeader({ id, eyebrow, title, text }: { id: string; eyebrow: string; title: string; text?: string }) {
-  return (
-    <div className="mx-auto max-w-2xl text-center">
-      <p className="text-sm font-semibold tracking-wide text-primary uppercase">{eyebrow}</p>
-      <h2 id={id} className="mt-2 text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
-        {title}
-      </h2>
-      {text && <p className="mt-4 text-lg text-pretty text-muted-foreground">{text}</p>}
-    </div>
-  );
-}
-
-function Logo({ inverted = false }: { inverted?: boolean }) {
-  return (
-    <span className="flex items-center gap-2">
-      <span
-        aria-hidden
-        className="grid size-8 place-items-center rounded-lg bg-gradient-to-br from-indigo-500 to-indigo-700 text-sm font-bold text-white shadow-sm"
-      >
-        S
-      </span>
-      <span className={inverted ? 'text-lg font-semibold text-white' : 'text-lg font-semibold'}>Servigo</span>
-    </span>
-  );
-}
+/** Botones sobre fondo tinta: verde claro con texto en tinta, y contorno blanco. */
+const DARK_PRIMARY = 'h-12 bg-sg-green-light px-6 font-semibold text-sg-ink hover:bg-sg-green-light/90';
+const DARK_OUTLINE =
+  'h-12 border-white/25 bg-transparent px-6 font-semibold text-white hover:bg-white/10 hover:text-white';
 
 /** Landing comercial de Servigo (fases 15–17): producto, ejemplos, panel, planes, demo y solicitud. */
 export function Component() {
@@ -253,15 +234,16 @@ export function Component() {
 
   return (
     <div className="min-h-svh bg-background">
-      <header className="sticky top-0 z-20 border-b border-white/10 bg-slate-950/90 text-white backdrop-blur">
+      <header className="sticky top-0 z-20 border-b border-white/10 bg-sg-ink/95 text-white backdrop-blur">
         <div className="mx-auto flex h-16 max-w-6xl items-center gap-8 px-4">
           <a
             href="#inicio"
-            className="rounded-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            aria-label="Servigo, ir al inicio"
+            className="rounded-md focus-visible:ring-2 focus-visible:ring-sg-green-light focus-visible:outline-none"
           >
-            <Logo inverted />
+            <ServigoLogo inverted />
           </a>
-          <nav aria-label="Principal" className="hidden gap-6 text-sm text-slate-300 md:flex">
+          <nav aria-label="Principal" className="hidden gap-6 text-sm font-medium text-sg-mist md:flex">
             {nav.map((n) => (
               <a key={n.href} href={n.href} className="transition-colors hover:text-white">
                 {n.label}
@@ -272,12 +254,16 @@ export function Component() {
             <Button
               variant="ghost"
               size="sm"
-              className="hidden text-slate-200 hover:bg-white/10 hover:text-white sm:inline-flex"
+              className="hidden text-sg-mist hover:bg-white/10 hover:text-white sm:inline-flex"
               onClick={() => openLead()}
             >
               Hablar con ventas
             </Button>
-            <Button size="sm" className="bg-indigo-500 text-white hover:bg-indigo-400" onClick={openDemo}>
+            <Button
+              size="sm"
+              className="bg-sg-green-light font-semibold text-sg-ink hover:bg-sg-green-light/90"
+              onClick={openDemo}
+            >
               Prueba gratis
             </Button>
           </div>
@@ -286,46 +272,45 @@ export function Component() {
 
       <main id="inicio">
         {/* Hero ------------------------------------------------------------------------------- */}
-        <section className="relative overflow-hidden bg-slate-950 text-white">
+        <section className="relative overflow-hidden bg-sg-ink text-white">
           <div
             aria-hidden
-            className="pointer-events-none absolute inset-0 bg-[radial-gradient(60rem_30rem_at_80%_-10%,rgb(99_102_241/0.35),transparent),radial-gradient(40rem_25rem_at_0%_110%,rgb(14_165_233/0.18),transparent)]"
+            className="pointer-events-none absolute inset-0 bg-[radial-gradient(55rem_28rem_at_85%_-10%,rgb(12_166_120/0.32),transparent),radial-gradient(35rem_22rem_at_0%_105%,rgb(255_122_89/0.14),transparent)]"
           />
           <div
             aria-hidden
-            className="pointer-events-none absolute inset-0 bg-[linear-gradient(rgb(255_255_255/0.04)_1px,transparent_1px),linear-gradient(90deg,rgb(255_255_255/0.04)_1px,transparent_1px)] [mask-image:radial-gradient(ellipse_at_center,black,transparent_75%)] bg-[size:48px_48px]"
+            className="pointer-events-none absolute inset-0 bg-[radial-gradient(rgb(255_255_255/0.07)_1px,transparent_1px)] [mask-image:radial-gradient(ellipse_at_center,black,transparent_75%)] bg-[size:24px_24px]"
           />
-          <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-4 py-20 lg:grid-cols-[1fr_1.1fr] lg:py-28">
+          {/* La «S» de la marca, como marca de agua. */}
+          <ServigoMark className="pointer-events-none absolute -right-24 -bottom-32 hidden size-[34rem] opacity-[0.05] lg:block" />
+          <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-4 pt-16 pb-24 lg:grid-cols-[1fr_1.1fr] lg:pt-24 lg:pb-32">
             <div>
-              <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-sm text-indigo-200">
-                <SparklesIcon className="size-4" aria-hidden />
-                Software de reservas para negocios de servicios
+              <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 py-1 pr-3 pl-1 text-sm text-sg-mist">
+                <span className="rounded-full bg-sg-coral px-2 py-0.5 text-xs font-bold text-sg-ink">Nuevo</span>
+                Reservas en línea para tu negocio
               </p>
-              <h1 className="mt-6 text-4xl font-semibold tracking-tight text-balance sm:text-5xl lg:text-6xl">
-                Tu web y tus reservas, <span className="text-indigo-300">en piloto automático</span>
+              <h1 className="mt-6 text-4xl font-extrabold tracking-[-0.035em] text-balance sm:text-5xl lg:text-[3.6rem] lg:leading-[1.05]">
+                Tu web y tus reservas, <span className="text-sg-green-light">en piloto automático</span>
               </h1>
-              <p className="mt-6 max-w-xl text-lg text-pretty text-slate-300">
+              <p className="mt-6 max-w-xl text-lg text-pretty text-sg-mist">
                 Muestra tus servicios, publica tus horarios y recibe reservas las 24 horas desde tu propia web. Tú
                 gestionas todo desde un panel claro, con las cifras de tu negocio al día.
               </p>
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                <Button size="lg" className="h-12 bg-indigo-500 px-6 text-white hover:bg-indigo-400" onClick={openDemo}>
+                <Button size="lg" className={DARK_PRIMARY} onClick={openDemo}>
                   Prueba un demo gratis
                   <ArrowRightIcon aria-hidden />
                 </Button>
-                <Button
-                  size="lg"
-                  variant="outline"
-                  className="h-12 border-white/25 bg-transparent px-6 text-white hover:bg-white/10 hover:text-white"
-                  onClick={() => openLead()}
-                >
+                <Button size="lg" variant="outline" className={DARK_OUTLINE} onClick={() => openLead()}>
                   Quiero mi empresa con Servigo
                 </Button>
               </div>
-              <ul className="mt-8 grid gap-2 text-sm text-slate-300 sm:grid-cols-3">
+              <ul className="mt-8 grid gap-2 text-sm text-sg-mist sm:grid-cols-3">
                 {['0 % de comisión', 'Sin permanencia', `${DEMO_DAYS} días gratis, sin tarjeta`].map((t) => (
                   <li key={t} className="flex items-center gap-2">
-                    <CheckIcon className="size-4 shrink-0 text-emerald-400" aria-hidden />
+                    <span className="grid size-5 shrink-0 place-items-center rounded-full bg-sg-green/20">
+                      <CheckIcon className="size-3.5 text-sg-green-light" aria-hidden />
+                    </span>
                     {t}
                   </li>
                 ))}
@@ -333,24 +318,25 @@ export function Component() {
               <p className="mt-6 text-sm">
                 <a
                   href="#panel"
-                  className="font-medium text-indigo-200 underline-offset-4 hover:text-white hover:underline"
+                  className="font-medium text-sg-green-light underline-offset-4 hover:text-white hover:underline"
                 >
                   ¿Quieres verlo antes? Mira el panel por dentro ↓
                 </a>
               </p>
             </div>
 
-            {/* Producto: el panel real (escritorio y móvil). */}
+            {/* Producto: el panel real (escritorio y móvil) y un aviso de reserva. */}
             <div className="relative lg:pl-6">
-              <div className="overflow-hidden rounded-xl border border-white/10 bg-slate-900 shadow-2xl ring-1 shadow-indigo-950/60 ring-white/10">
-                <div
-                  aria-hidden
-                  className="flex items-center gap-1.5 border-b border-white/10 bg-slate-800/80 px-3 py-2"
-                >
-                  <span className="size-2.5 rounded-full bg-red-400/80" />
-                  <span className="size-2.5 rounded-full bg-amber-400/80" />
-                  <span className="size-2.5 rounded-full bg-green-400/80" />
-                  <span className="ml-3 truncate rounded bg-slate-950/60 px-2 py-0.5 text-xs text-slate-400">
+              <div
+                aria-hidden
+                className="absolute -inset-6 rounded-[2rem] bg-[radial-gradient(closest-side,rgb(47_211_156/0.22),transparent)] blur-2xl"
+              />
+              <div className="relative overflow-hidden rounded-xl border border-white/10 bg-sg-ink-soft shadow-2xl ring-1 shadow-black/40 ring-white/10">
+                <div aria-hidden className="flex items-center gap-1.5 border-b border-white/10 bg-white/5 px-3 py-2">
+                  <span className="size-2.5 rounded-full bg-sg-coral/80" />
+                  <span className="size-2.5 rounded-full bg-amber-300/80" />
+                  <span className="size-2.5 rounded-full bg-sg-green-light/80" />
+                  <span className="ml-3 truncate rounded bg-sg-ink/70 px-2 py-0.5 text-xs text-sg-mist">
                     tunegocio.roquintech.com/admin
                   </span>
                 </div>
@@ -363,7 +349,7 @@ export function Component() {
                   className="block h-auto w-full"
                 />
               </div>
-              <div className="absolute -bottom-8 -left-2 hidden w-32 overflow-hidden rounded-[1.4rem] border-4 border-slate-800 bg-slate-800 shadow-2xl sm:block lg:-left-4 lg:w-40">
+              <div className="absolute -bottom-8 -left-2 hidden w-32 overflow-hidden rounded-[1.4rem] border-4 border-sg-ink-soft bg-sg-ink-soft shadow-2xl sm:block lg:-left-4 lg:w-40">
                 <img
                   src={heroPhone}
                   alt="El mismo panel en un celular"
@@ -374,23 +360,51 @@ export function Component() {
                   className="block h-auto w-full rounded-[1.1rem]"
                 />
               </div>
+              {/* Ilustrativo: cómo llega una reserva al panel. */}
+              <div
+                aria-hidden
+                className="absolute -top-5 right-2 hidden items-center gap-3 rounded-xl bg-white py-2.5 pr-4 pl-3 text-sg-ink shadow-xl shadow-black/30 sm:flex lg:-right-4"
+              >
+                <span className="grid size-9 place-items-center rounded-lg bg-sg-mint">
+                  <BellRingIcon className="size-4.5 text-sg-green-text" />
+                </span>
+                <span className="text-left">
+                  <span className="flex items-center gap-1.5 text-xs font-bold">
+                    Nueva reserva <span className="size-1.5 rounded-full bg-sg-coral" />
+                  </span>
+                  <span className="block text-xs text-muted-foreground">Hoy · 17:30 · Corte y barba</span>
+                </span>
+              </div>
             </div>
           </div>
         </section>
 
+        {/* Cifras clave: tarjeta que monta sobre el borde del hero. -------------------------------- */}
+        <section aria-label="Servigo en cifras" className="relative z-10 -mt-12 px-4">
+          <dl className="mx-auto grid max-w-5xl grid-cols-2 gap-y-8 rounded-2xl border bg-card px-4 py-8 text-center shadow-xl shadow-sg-ink/10 md:grid-cols-4 md:divide-x">
+            {stats.map((s) => (
+              // La cifra se ve arriba, pero el lector de pantalla lee «etiqueta: cifra».
+              <div key={s.label} className="flex flex-col-reverse px-2">
+                <dt className="mt-1 text-sm text-muted-foreground">{s.label}</dt>
+                <dd className="text-3xl font-extrabold tracking-[-0.03em] text-sg-ink sm:text-4xl">{s.value}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+
         {/* Para quién -------------------------------------------------------------------------- */}
-        <section aria-labelledby="nichos-title" className="border-b bg-muted/50 py-10">
+        <section aria-labelledby="nichos-title" className="py-14">
           <div className="mx-auto max-w-6xl px-4">
-            <h2 id="nichos-title" className="text-center text-sm font-medium text-muted-foreground">
+            <h2 id="nichos-title" className="text-center text-sm font-semibold text-muted-foreground">
               Hecho para negocios que viven de su agenda
             </h2>
-            <ul className="mt-6 flex flex-wrap justify-center gap-3">
+            <ul className="mt-6 flex flex-wrap justify-center gap-2 sm:gap-3">
               {NICHES.map((n) => (
                 <li
                   key={n.label}
-                  className="flex items-center gap-2 rounded-full border bg-background px-4 py-2 text-sm font-medium shadow-xs"
+                  className="flex items-center gap-2 rounded-full border border-sg-mint-border bg-sg-mint px-3 py-1.5 text-xs font-medium sm:px-4 sm:py-2 sm:text-sm"
                 >
-                  <n.icon className="size-4 text-primary" aria-hidden />
+                  <n.icon className="size-4 text-sg-green-text" aria-hidden />
                   {n.label}
                 </li>
               ))}
@@ -398,21 +412,8 @@ export function Component() {
           </div>
         </section>
 
-        {/* Cifras clave ------------------------------------------------------------------------ */}
-        <section aria-label="Servigo en cifras" className="py-16">
-          <dl className="mx-auto grid max-w-5xl grid-cols-2 gap-8 px-4 text-center md:grid-cols-4">
-            {stats.map((s) => (
-              // La cifra se ve arriba, pero el lector de pantalla lee «etiqueta: cifra».
-              <div key={s.label} className="flex flex-col-reverse">
-                <dt className="mt-1 text-sm text-muted-foreground">{s.label}</dt>
-                <dd className="text-4xl font-semibold tracking-tight text-primary">{s.value}</dd>
-              </div>
-            ))}
-          </dl>
-        </section>
-
         {/* Funciones --------------------------------------------------------------------------- */}
-        <section id="funciones" aria-labelledby="funciones-title" className="scroll-mt-16 border-t py-20">
+        <section id="funciones" aria-labelledby="funciones-title" className="scroll-mt-16 py-20">
           <div className="mx-auto max-w-6xl px-4">
             <SectionHeader
               id="funciones-title"
@@ -420,17 +421,17 @@ export function Component() {
               title="Todo lo que necesitas para vender tus servicios en línea"
               text="Una sola herramienta para tu web, tu agenda y tus clientes. Sin instalar nada y sin pagar comisiones."
             />
-            <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {FEATURES.map((f) => (
                 <div
                   key={f.title}
-                  className="group rounded-2xl border bg-card p-6 transition-shadow hover:shadow-lg hover:shadow-indigo-500/5"
+                  className="group grid grid-cols-[auto_1fr] gap-x-4 rounded-2xl border bg-card p-5 transition-all hover:-translate-y-0.5 hover:border-sg-green/50 hover:shadow-lg hover:shadow-sg-green/10 sm:block sm:p-6"
                 >
-                  <span className="grid size-11 place-items-center rounded-xl bg-accent text-primary">
+                  <span className="row-span-2 grid size-11 place-items-center rounded-xl bg-sg-mint text-sg-green-text transition-colors group-hover:bg-sg-green group-hover:text-sg-ink">
                     <f.icon className="size-5" aria-hidden />
                   </span>
-                  <h3 className="mt-5 font-semibold">{f.title}</h3>
-                  <p className="mt-2 text-sm text-muted-foreground">{f.text}</p>
+                  <h3 className="self-end font-bold sm:mt-5">{f.title}</h3>
+                  <p className="mt-1 text-sm text-muted-foreground sm:mt-2">{f.text}</p>
                 </div>
               ))}
             </div>
@@ -438,25 +439,33 @@ export function Component() {
         </section>
 
         {/* Cómo funciona ----------------------------------------------------------------------- */}
-        <section aria-labelledby="pasos-title" className="bg-muted/50 py-20">
+        <section aria-labelledby="pasos-title" className="bg-sg-mint py-20">
           <div className="mx-auto max-w-6xl px-4">
             <SectionHeader id="pasos-title" eyebrow="Cómo funciona" title="De cero a recibir reservas, hoy mismo" />
-            <ol className="mt-14 grid gap-8 md:grid-cols-3">
+            <ol className="relative mt-14 grid gap-8 md:grid-cols-3">
+              {/* Línea que une los pasos. */}
+              <span
+                aria-hidden
+                className="absolute top-12 right-[16%] left-[16%] hidden border-t-2 border-dashed border-sg-green/40 md:block"
+              />
               {STEPS.map((s, i) => (
-                <li key={s.title} className="relative rounded-2xl border bg-card p-8">
+                <li
+                  key={s.title}
+                  className="relative grid grid-cols-[auto_1fr] gap-x-4 rounded-2xl border border-sg-mint-border bg-card p-6 shadow-sm md:block md:p-8 md:text-center"
+                >
                   <span
                     aria-hidden
-                    className="grid size-10 place-items-center rounded-full bg-primary text-sm font-semibold text-primary-foreground"
+                    className="row-span-2 grid size-10 place-items-center rounded-full bg-sg-ink text-sm font-extrabold text-sg-green-light ring-4 ring-sg-mint md:mx-auto"
                   >
                     {i + 1}
                   </span>
-                  <h3 className="mt-5 text-lg font-semibold">{s.title}</h3>
-                  <p className="mt-2 text-muted-foreground">{s.text}</p>
+                  <h3 className="self-center text-lg font-bold md:mt-5">{s.title}</h3>
+                  <p className="mt-1 text-muted-foreground md:mt-2">{s.text}</p>
                 </li>
               ))}
             </ol>
             <div className="mt-10 text-center">
-              <Button size="lg" onClick={openDemo} className="h-12 px-6">
+              <Button size="lg" onClick={openDemo} className="h-12 px-6 font-semibold">
                 Crear mi demo en un minuto
                 <ArrowRightIcon aria-hidden />
               </Button>
@@ -471,21 +480,24 @@ export function Component() {
         {plans && currency && <Pricing plans={plans} currency={currency} onChoose={openLead} />}
 
         {/* Confianza --------------------------------------------------------------------------- */}
-        <section aria-labelledby="confianza-title" className="border-t bg-muted/50 py-20">
+        <section aria-labelledby="confianza-title" className="bg-sg-ink py-20 text-white">
           <div className="mx-auto max-w-6xl px-4">
             <SectionHeader
               id="confianza-title"
               eyebrow="Confianza"
               title="Seguridad y privacidad, de serie"
               text="Tus clientes te confían sus datos. Servigo te ayuda a cuidarlos desde el primer día."
+              inverted
             />
             <div className="mt-14 grid gap-6 md:grid-cols-3">
               {TRUST.map((t) => (
-                <div key={t.title} className="flex gap-4 rounded-2xl border bg-card p-6">
-                  <t.icon className="mt-0.5 size-6 shrink-0 text-primary" aria-hidden />
+                <div key={t.title} className="flex gap-4 rounded-2xl border border-white/10 bg-white/[0.04] p-6">
+                  <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-sg-green/15">
+                    <t.icon className="size-5 text-sg-green-light" aria-hidden />
+                  </span>
                   <div>
-                    <h3 className="font-semibold">{t.title}</h3>
-                    <p className="mt-1 text-sm text-muted-foreground">{t.text}</p>
+                    <h3 className="font-bold">{t.title}</h3>
+                    <p className="mt-1 text-sm text-sg-mist">{t.text}</p>
                   </div>
                 </div>
               ))}
@@ -499,13 +511,16 @@ export function Component() {
             <SectionHeader id="faq-title" eyebrow="Preguntas" title="Preguntas frecuentes" />
             <div className="mx-auto mt-12 grid max-w-5xl gap-4 md:grid-cols-2">
               {FAQ.map((item) => (
-                <details key={item.q} className="group h-fit rounded-xl border bg-card p-5 open:shadow-sm">
-                  <summary className="cursor-pointer list-none font-medium marker:hidden">
+                <details
+                  key={item.q}
+                  className="group h-fit rounded-xl border bg-card p-5 transition-colors open:border-sg-green/40 open:bg-sg-mint/40"
+                >
+                  <summary className="cursor-pointer list-none font-semibold marker:hidden">
                     <span className="flex items-center justify-between gap-4">
                       {item.q}
                       <span
                         aria-hidden
-                        className="grid size-6 shrink-0 place-items-center rounded-full bg-accent text-primary transition-transform group-open:rotate-45"
+                        className="grid size-6 shrink-0 place-items-center rounded-full bg-sg-mint font-bold text-sg-green-text transition-transform group-open:rotate-45 group-open:bg-sg-green group-open:text-sg-ink"
                       >
                         +
                       </span>
@@ -519,47 +534,48 @@ export function Component() {
         </section>
 
         {/* Llamada final ----------------------------------------------------------------------- */}
-        <section aria-labelledby="cta-title" className="relative overflow-hidden bg-slate-950 py-20 text-white">
-          <div
-            aria-hidden
-            className="pointer-events-none absolute inset-0 bg-[radial-gradient(50rem_25rem_at_50%_120%,rgb(99_102_241/0.4),transparent)]"
-          />
-          <div className="relative mx-auto max-w-3xl px-4 text-center">
-            <h2 id="cta-title" className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
-              Empieza hoy a recibir reservas en línea
-            </h2>
-            <p className="mt-4 text-lg text-slate-300">
-              Pruébalo {DEMO_DAYS} días con el plan Pro, sin tarjeta. Si te convence, conservas todo lo que
-              configuraste.
-            </p>
-            <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-              <Button size="lg" className="h-12 bg-indigo-500 px-6 text-white hover:bg-indigo-400" onClick={openDemo}>
-                Crear mi demo gratis
-                <ArrowRightIcon aria-hidden />
-              </Button>
-              <Button
-                size="lg"
-                variant="outline"
-                className="h-12 border-white/25 bg-transparent px-6 text-white hover:bg-white/10 hover:text-white"
-                onClick={() => openLead()}
-              >
-                Quiero mi empresa con Servigo
-              </Button>
+        <section aria-labelledby="cta-title" className="px-4 pb-20">
+          <div className="relative mx-auto max-w-6xl overflow-hidden rounded-3xl bg-sg-ink px-6 py-16 text-white sm:px-12">
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-0 bg-[radial-gradient(40rem_22rem_at_50%_120%,rgb(12_166_120/0.45),transparent),radial-gradient(20rem_14rem_at_100%_0%,rgb(255_122_89/0.18),transparent)]"
+            />
+            <ServigoMark className="pointer-events-none absolute -top-10 -left-10 size-56 opacity-[0.07]" />
+            <div className="relative mx-auto max-w-3xl text-center">
+              <h2 id="cta-title" className="text-3xl font-extrabold tracking-[-0.03em] text-balance sm:text-[2.6rem]">
+                Empieza hoy a recibir reservas en línea
+              </h2>
+              <p className="mt-4 text-lg text-sg-mist">
+                Pruébalo {DEMO_DAYS} días con el plan Pro, sin tarjeta. Si te convence, conservas todo lo que
+                configuraste.
+              </p>
+              <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+                <Button size="lg" className={DARK_PRIMARY} onClick={openDemo}>
+                  Crear mi demo gratis
+                  <ArrowRightIcon aria-hidden />
+                </Button>
+                <Button size="lg" variant="outline" className={DARK_OUTLINE} onClick={() => openLead()}>
+                  Quiero mi empresa con Servigo
+                </Button>
+              </div>
             </div>
           </div>
         </section>
       </main>
 
-      <footer className="bg-slate-950 text-slate-400">
-        <div className="mx-auto grid max-w-6xl gap-10 border-t border-white/10 px-4 py-14 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="lg:col-span-2">
-            <Logo inverted />
+      <footer className="bg-sg-ink text-sg-mist">
+        <div className="mx-auto grid max-w-6xl grid-cols-2 gap-10 px-4 py-14 lg:grid-cols-4">
+          <div className="col-span-2">
+            <ServigoLogo inverted />
+            <p className="mt-3 text-xs font-semibold tracking-[0.25em] text-sg-mist uppercase">
+              Reservas en línea para tu negocio
+            </p>
             <p className="mt-4 max-w-sm text-sm">
               Tu web y tu agenda de reservas en un solo lugar. Un producto de Roquintech.
             </p>
           </div>
           <nav aria-label="Producto">
-            <h2 className="text-sm font-semibold text-white">Producto</h2>
+            <h2 className="text-sm font-bold text-white">Producto</h2>
             <ul className="mt-4 space-y-2 text-sm">
               {nav.map((n) => (
                 <li key={n.href}>
@@ -571,7 +587,7 @@ export function Component() {
             </ul>
           </nav>
           <nav aria-label="Empresa">
-            <h2 className="text-sm font-semibold text-white">Empresa</h2>
+            <h2 className="text-sm font-bold text-white">Empresa</h2>
             <ul className="mt-4 space-y-2 text-sm">
               <li>
                 <button type="button" onClick={() => openLead()} className="hover:text-white">

@@ -13,6 +13,7 @@ import {
 import { Badge } from '@client/components/ui/badge';
 import { Button } from '@client/components/ui/button';
 import { cn } from '@client/lib/utils';
+import { SectionHeader } from './SectionHeader';
 
 export interface LeadIntent {
   plan?: string;
@@ -27,7 +28,7 @@ function BillingToggle({ value, onChange }: { value: Billing; onChange: (b: Bill
       aria-pressed={value === b}
       onClick={() => onChange(b)}
       className={cn(
-        'rounded-full px-4 py-1.5 text-sm font-medium transition-colors',
+        'rounded-full px-4 py-1.5 text-sm font-semibold transition-colors',
         value === b ? 'bg-background text-foreground shadow-sm' : 'text-foreground/80 hover:text-foreground',
       )}
     >
@@ -35,7 +36,11 @@ function BillingToggle({ value, onChange }: { value: Billing; onChange: (b: Bill
     </button>
   );
   return (
-    <div role="group" aria-label="Forma de pago" className="inline-flex rounded-full bg-muted p-1">
+    <div
+      role="group"
+      aria-label="Forma de pago"
+      className="inline-flex rounded-full border border-sg-mint-border bg-sg-mint p-1"
+    >
       {option('monthly', 'Mensual')}
       {option('annual', 'Anual · 2 meses gratis')}
     </div>
@@ -55,26 +60,29 @@ function PlanCard({
 }) {
   const price = plan.prices[currency.code];
   const annual = billing === 'annual' && price?.annual != null;
+  const muted = plan.isFeatured ? 'text-sg-mist' : 'text-muted-foreground';
   return (
     <div
       className={cn(
-        'relative flex flex-col rounded-xl border bg-card p-6',
-        plan.isFeatured && 'border-primary shadow-lg ring-1 ring-primary',
+        'relative flex flex-col rounded-2xl border bg-card p-7',
+        plan.isFeatured && 'border-sg-ink bg-sg-ink text-white shadow-2xl shadow-sg-ink/25 md:-my-3 md:py-10',
       )}
     >
-      {plan.isFeatured && <Badge className="absolute -top-3 left-6">El más elegido</Badge>}
-      <h3 className="text-lg font-semibold">{plan.name}</h3>
-      {plan.tagline && <p className="mt-1 min-h-10 text-sm text-muted-foreground">{plan.tagline}</p>}
-      <div className="mt-6">
+      {plan.isFeatured && (
+        <Badge className="absolute -top-3 left-7 bg-sg-coral font-bold text-sg-ink">El más elegido</Badge>
+      )}
+      <h3 className="text-lg font-bold">{plan.name}</h3>
+      {plan.tagline && <p className={cn('mt-1 min-h-10 text-sm', muted)}>{plan.tagline}</p>}
+      <div className="mt-6 mb-6">
         {price ? (
           <>
             <p className="flex items-baseline gap-1">
-              <span className="text-4xl font-semibold tracking-tight">
+              <span className="text-4xl font-extrabold tracking-[-0.03em]">
                 {formatPlanPrice(annual ? price.annual! : price.monthly, currency)}
               </span>
-              <span className="text-sm text-muted-foreground">{annual ? '/año' : '/mes'}</span>
+              <span className={cn('text-sm', muted)}>{annual ? '/año' : '/mes'}</span>
             </p>
-            <p className="mt-1 min-h-5 text-sm text-muted-foreground">
+            <p className={cn('mt-1 min-h-5 text-sm', muted)}>
               {annual
                 ? `Equivale a ${formatPlanPrice(Math.round((price.annual! / 12) * 100) / 100, currency)}/mes${
                     freeMonths(price) > 0 ? ` · ${freeMonths(price)} meses gratis` : ''
@@ -88,7 +96,16 @@ function PlanCard({
           <p className="text-lg font-medium">Consúltanos</p>
         )}
       </div>
-      <Button className="mt-6" variant={plan.isFeatured ? 'default' : 'outline'} onClick={onChoose}>
+      <Button
+        className={cn(
+          'mt-auto font-semibold',
+          plan.isFeatured
+            ? 'bg-sg-green-light text-sg-ink hover:bg-sg-green-light/90'
+            : 'border-sg-ink/20 hover:border-sg-green hover:bg-sg-mint',
+        )}
+        variant={plan.isFeatured ? 'default' : 'outline'}
+        onClick={onChoose}
+      >
         {plan.ctaLabel}
       </Button>
     </div>
@@ -100,7 +117,7 @@ function Cell({ value }: { value: string | undefined }) {
   if (cell.kind === 'yes')
     return (
       <>
-        <CheckIcon className="mx-auto size-5 text-emerald-600 dark:text-emerald-400" aria-hidden />
+        <CheckIcon className="mx-auto size-5 text-sg-green-text" aria-hidden />
         <span className="sr-only">Incluido</span>
       </>
     );
@@ -131,12 +148,13 @@ export function Pricing({
     <section id="planes" aria-labelledby="planes-title" className="scroll-mt-16 border-t py-20">
       <div className="mx-auto max-w-6xl px-4">
         <div className="text-center">
-          <p className="text-sm font-semibold tracking-wide text-primary uppercase">Planes</p>
-          <h2 id="planes-title" className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
-            Planes y precios
-          </h2>
-          <p className="mt-4 text-lg text-muted-foreground">Sin permanencia y sin comisiones por reserva.</p>
-          <div className="mt-6">
+          <SectionHeader
+            id="planes-title"
+            eyebrow="Planes"
+            title="Planes y precios"
+            text="Sin permanencia y sin comisiones por reserva."
+          />
+          <div className="mt-8">
             <BillingToggle value={billing} onChange={setBilling} />
           </div>
         </div>
@@ -157,11 +175,14 @@ export function Pricing({
             />
           ))}
         </div>
-        {currency.taxNote && <p className="mt-4 text-center text-sm text-muted-foreground">{currency.taxNote}</p>}
+        {currency.taxNote && <p className="mt-8 text-center text-sm text-muted-foreground">{currency.taxNote}</p>}
 
         {plans.features.length > 0 && (
           <div className="mt-16">
-            <h3 className="text-center text-xl font-semibold">Compara los planes</h3>
+            <h3 className="text-center text-2xl font-extrabold tracking-[-0.02em]">Compara los planes</h3>
+            <p className="mt-2 text-center text-sm text-muted-foreground sm:hidden">
+              Desliza la tabla para ver todos los planes →
+            </p>
             {/* En móvil la tabla se desplaza en horizontal: el contenedor debe poder enfocarse (axe). */}
             <div
               role="region"
@@ -171,18 +192,24 @@ export function Pricing({
               tabIndex={0}
               className="relative mt-6 overflow-x-auto rounded-xl border bg-card focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
             >
-              <table className="w-full min-w-[36rem] table-fixed text-left">
+              <table className="w-full min-w-[34rem] table-fixed text-left">
                 <caption className="sr-only">Qué incluye cada plan</caption>
                 <thead>
                   <tr className="border-b">
-                    <th scope="col" className="w-2/5 p-4 text-sm font-medium text-muted-foreground">
+                    <th
+                      scope="col"
+                      className="sticky left-0 z-10 w-[36%] bg-card p-3 text-sm font-medium text-muted-foreground shadow-[6px_0_8px_-6px_rgb(14_26_43/0.2)] sm:w-2/5 sm:p-4 sm:shadow-none"
+                    >
                       Incluye
                     </th>
                     {plans.plans.map((p) => (
                       <th
                         key={p.code}
                         scope="col"
-                        className={cn('p-4 text-center font-semibold', p.isFeatured && 'text-primary')}
+                        className={cn(
+                          'p-3 text-center font-semibold sm:p-4',
+                          p.isFeatured && 'bg-sg-mint text-sg-green-text',
+                        )}
                       >
                         {p.name}
                       </th>
@@ -192,11 +219,14 @@ export function Pricing({
                 <tbody>
                   {plans.features.map((f) => (
                     <tr key={f.label} className="border-b last:border-0">
-                      <th scope="row" className="p-4 text-sm font-normal">
+                      <th
+                        scope="row"
+                        className="sticky left-0 z-10 bg-card p-3 text-sm font-normal shadow-[6px_0_8px_-6px_rgb(14_26_43/0.2)] sm:p-4 sm:shadow-none"
+                      >
                         {f.label}
                       </th>
                       {plans.plans.map((p) => (
-                        <td key={p.code} className="p-4 text-center">
+                        <td key={p.code} className={cn('p-3 text-center sm:p-4', p.isFeatured && 'bg-sg-mint/50')}>
                           <Cell value={f.values[p.code]} />
                         </td>
                       ))}
@@ -210,20 +240,27 @@ export function Pricing({
 
         {plans.extras.length > 0 && (
           <div className="mt-16">
-            <h3 className="text-center text-xl font-semibold">Servicios opcionales</h3>
+            <h3 className="text-center text-2xl font-extrabold tracking-[-0.02em]">Servicios opcionales</h3>
             <p className="mt-2 text-center text-sm text-muted-foreground">
               Te ayudamos a arrancar. Se contratan una sola vez, con cualquier plan.
             </p>
             <div className="mt-6 grid gap-6 md:grid-cols-3">
               {plans.extras.map((extra) => (
-                <div key={extra.code} className="flex flex-col rounded-xl border bg-card p-6">
-                  <h4 className="font-semibold">{extra.name}</h4>
-                  <p className="mt-1 text-lg font-medium">{extraPriceLabel(extra, currency)}</p>
+                <div
+                  key={extra.code}
+                  className="flex flex-col rounded-2xl border bg-card p-6 transition-colors hover:border-sg-green/50"
+                >
+                  <h4 className="font-bold">{extra.name}</h4>
+                  <p className="mt-1 text-lg font-extrabold text-sg-green-text">{extraPriceLabel(extra, currency)}</p>
                   {extra.description && (
                     <p className="mt-2 flex-1 text-sm text-muted-foreground">{extra.description}</p>
                   )}
-                  {extra.note && <p className="mt-2 text-sm font-medium text-primary">{extra.note}</p>}
-                  <Button variant="outline" className="mt-4" onClick={() => onChoose({ extras: [extra.code] })}>
+                  {extra.note && <p className="mt-2 text-sm font-semibold text-sg-green-text">{extra.note}</p>}
+                  <Button
+                    variant="outline"
+                    className="mt-4 border-sg-ink/20 font-semibold hover:border-sg-green hover:bg-sg-mint"
+                    onClick={() => onChoose({ extras: [extra.code] })}
+                  >
                     Lo quiero
                   </Button>
                 </div>

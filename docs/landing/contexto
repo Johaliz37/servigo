@@ -1,0 +1,11 @@
+1. De acuerdo al plan en C:\Users\Usuario\.claude\plans\de-acuerdo-a-esta-robust-key-of-5ba112f8-8468-4246-ba0c-542adfa8bc4b.md:
+> Agrega a la landing la sección de planes junto son sus precios, donde se pueda ver claramente la diferencia entre ellos.
+> Ofrece opciones adicionales como Configuración adicional, carga de datos, lo que se menciona en el plan.
+2. La landing debe poder ofrecer l opción de construir un Demo, con:
+> Durabilidad de 7 días.
+> Máximo 3 reservas por día.
+> Plan Pro.
+> El subdiminio ser el que se de y al final poner "-demo", por ejemplo: Empresa: "miempresa" el slug queda miempresa-demo.
+3. Desde la consola, poder ver los demos que han hecho, y decidir qué hacer, formalizarla, eliminar, activarla más días.
+4. Opción de Quiero mi Empresa con Servigo, y debe pedir datos necesarios para validar desde consola.
+

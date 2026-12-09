@@ -9,6 +9,8 @@ export default tseslint.config(
   {
     ignores: [
       'dist',
+      // Exportaciones de la herramienta de diseño (referencia, no código de la app).
+      'docs/**',
       '.wrangler',
       'coverage',
       'playwright-report',
