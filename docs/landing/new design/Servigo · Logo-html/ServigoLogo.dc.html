@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Logo Servigo</title>
+<link rel="stylesheet" href="./vendor/google-fonts/fonts.css">
+<script src="./vendor/open-from-disk.js" data-key="83a2aff4-4964-4c3f-81c5-5d364809d31b" data-page="ServigoLogo.dc.html" onerror="if(location.protocol==='file:')document.addEventListener('DOMContentLoaded',function(){document.body.textContent='This page needs the files beside it. Extract the whole .zip file first, then open the page from the extracted folder.'})"></script>
+<script src="./vendor/react.js"></script>
+<script src="./vendor/react-dom.js"></script>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;600;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#0A7D5C}a:hover{color:#076349}
+</style>
+</helmet>
+<div style="width: 960px; height: 480px; display: flex; flex-direction: column; font-family: Figtree, sans-serif">
+<div style="height: 240px; background: #FFFFFF; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px">
+<div style="display: flex; align-items: center; gap: 18px">
+<svg width="84" height="84" viewBox="0 0 64 64" role="img" aria-label="Símbolo de Servigo">
+<g transform="translate(-2 -2)">
+<path d="M36 14 H26 A10 10 0 0 0 26 34 H38 A10 10 0 0 1 38 54 H18" fill="none" stroke="{{green}}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"></path>
+<circle cx="50" cy="14" r="5.5" fill="{{coral}}"></circle>
+</g>
+</svg>
+<div style="font-size: 72px; font-weight: 800; letter-spacing: -2.5px; line-height: 1; color: #0E1A2B">servi<span style="color: {{green}}">go</span></div>
+</div>
+<div style="font-size: 13px; font-weight: 600; letter-spacing: 4px; color: #4A5568">RESERVAS EN LÍNEA PARA TU NEGOCIO</div>
+</div>
+<div style="height: 240px; background: #0E1A2B; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px">
+<div style="display: flex; align-items: center; gap: 18px">
+<svg width="84" height="84" viewBox="0 0 64 64" role="img" aria-label="Símbolo de Servigo sobre fondo oscuro">
+<g transform="translate(-2 -2)">
+<path d="M36 14 H26 A10 10 0 0 0 26 34 H38 A10 10 0 0 1 38 54 H18" fill="none" stroke="{{green}}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"></path>
+<circle cx="50" cy="14" r="5.5" fill="{{coral}}"></circle>
+</g>
+</svg>
+<div style="font-size: 72px; font-weight: 800; letter-spacing: -2.5px; line-height: 1; color: #FFFFFF">servi<span style="color: {{green}}">go</span></div>
+</div>
+<div style="font-size: 13px; font-weight: 600; letter-spacing: 4px; color: #A9B4C4">RESERVAS EN LÍNEA PARA TU NEGOCIO</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"green":{"editor":"color","default":"#0CA678","options":["#0CA678","#14B8A6","#3B82F6","#7C5CFF"]},"coral":{"editor":"color","default":"#FF7A59","options":["#FF7A59","#FFB224","#F43F5E","#0CA678"]},"$preview":{"width":960,"height":480}}'>
+class Component extends DCLogic {
+renderVals() {
+return { green: this.props.green ?? '#0CA678', coral: this.props.coral ?? '#FF7A59' };
+}
+}
+</script>
+</body>
+</html>

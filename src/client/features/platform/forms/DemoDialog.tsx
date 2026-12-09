@@ -93,7 +93,12 @@ export default function DemoDialog({ open, onOpenChange }: { open: boolean; onOp
             </DialogHeader>
             <p className="text-sm">
               Tu sitio de prueba:{' '}
-              <a href={done.url} target="_blank" rel="noreferrer" className="font-medium text-primary underline">
+              <a
+                href={done.url}
+                target="_blank"
+                rel="noreferrer"
+                className="font-semibold text-sg-green-text underline"
+              >
                 {done.url.replace(/^https?:\/\//, '')}
               </a>
             </p>

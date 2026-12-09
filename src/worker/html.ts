@@ -29,6 +29,17 @@ export const PLATFORM_TITLE = 'Servigo · Reservas en línea para tu negocio';
 export const PLATFORM_DESCRIPTION =
   'Servigo es la plataforma de reservas para barberías, spas y negocios de servicios: catálogo, agenda y reservas en línea.';
 
+/** Símbolo de Servigo (docs/landing/new design) como favicon `data:` (la CSP ya admite `img-src data:`). */
+export const PLATFORM_FAVICON =
+  'data:image/svg+xml,' +
+  encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#0E1A2B"/>' +
+      '<g transform="translate(3.5 3) scale(.9)"><path d="M36 14H26a10 10 0 0 0 0 20h12a10 10 0 0 1 0 20H18" fill="none" ' +
+      'stroke="#0CA678" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="50" cy="14" r="5.5" fill="#FF7A59"/></g></svg>',
+  );
+/** Color «Tinta» de la marca para la barra del navegador móvil. */
+export const PLATFORM_THEME_COLOR = '#0E1A2B';
+
 export interface HeadContent {
   title: string;
   /** Etiquetas a añadir al final de `<head>` (ya escapadas). */
@@ -80,6 +91,8 @@ export function buildHead(
     siteName = 'Servigo';
     title = path.startsWith('/console') ? 'Consola · Servigo' : PLATFORM_TITLE;
     description = PLATFORM_DESCRIPTION;
+    favicon = PLATFORM_FAVICON;
+    themeColor = PLATFORM_THEME_COLOR;
   }
 
   const meta = (attr: 'name' | 'property', key: string, content: string) =>
