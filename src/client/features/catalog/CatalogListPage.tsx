@@ -169,7 +169,7 @@ function CatalogList({ kind }: { kind: CatalogKind }) {
         />
       ) : (
         <div className="space-y-4">
-          <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+          <div data-tour="catalog-filters" className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
             <div className="relative sm:w-72">
               <SearchIcon
                 className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
@@ -388,7 +388,7 @@ function SortableTable({
   }
 
   return (
-    <div className="overflow-x-auto rounded-md border">
+    <div data-tour="catalog-list" className="overflow-x-auto rounded-md border">
       <DndContext
         sensors={sensors}
         collisionDetection={closestCenter}

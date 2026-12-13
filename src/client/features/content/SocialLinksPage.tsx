@@ -107,7 +107,7 @@ function SocialLinks() {
           </div>
         }
       />
-      <div className="max-w-3xl space-y-4">
+      <div data-tour="social-content" className="max-w-3xl space-y-4">
         <Alert>
           <InfoIcon aria-hidden />
           <AlertDescription>
@@ -120,7 +120,7 @@ function SocialLinks() {
         </Alert>
 
         <div className="flex justify-end">
-          <Button onClick={() => setEditing('new')}>
+          <Button data-tour="social-add" onClick={() => setEditing('new')}>
             <PlusIcon aria-hidden /> Añadir red
           </Button>
         </div>

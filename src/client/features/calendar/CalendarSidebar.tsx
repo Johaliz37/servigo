@@ -88,6 +88,7 @@ export function CalendarSidebar({
     <div className="space-y-6 p-3">
       {editable && (
         <Button
+          data-tour="calendar-create"
           onClick={onCreate}
           variant="outline"
           className="h-12 rounded-2xl px-5 text-sm font-medium shadow-md hover:shadow-lg"
@@ -109,7 +110,7 @@ export function CalendarSidebar({
         aria-label="Mini calendario"
       />
 
-      <section aria-labelledby="layers-title" className="space-y-2">
+      <section data-tour="calendar-layers" aria-labelledby="layers-title" className="space-y-2">
         <h2 id="layers-title" className="text-sm font-medium">
           Mis calendarios
         </h2>
@@ -164,7 +165,7 @@ export function CalendarSidebar({
       </section>
 
       {editable && (
-        <section aria-labelledby="templates-title" className="space-y-2">
+        <section data-tour="calendar-templates" aria-labelledby="templates-title" className="space-y-2">
           <h2 id="templates-title" className="flex items-center gap-2 text-sm font-medium">
             <SparklesIcon className="size-4" aria-hidden /> Plantillas rápidas
           </h2>

@@ -120,7 +120,7 @@ function SettingsForm({ initial }: { initial: BookingSettings }) {
       <PageHeader title="Reservas" description="Reglas que aplican a todas las reservas en línea." />
       <Form {...form}>
         <form onSubmit={form.handleSubmit(submit)} className="max-w-3xl space-y-6" noValidate>
-          <Card>
+          <Card data-tour="settings-confirm">
             <CardHeader>
               <CardTitle>Confirmación y datos</CardTitle>
             </CardHeader>
@@ -139,7 +139,7 @@ function SettingsForm({ initial }: { initial: BookingSettings }) {
             </CardContent>
           </Card>
 
-          <Card>
+          <Card data-tour="settings-schedule">
             <CardHeader>
               <CardTitle>Horarios</CardTitle>
               <CardDescription>Cuándo se puede reservar.</CardDescription>
@@ -175,7 +175,7 @@ function SettingsForm({ initial }: { initial: BookingSettings }) {
             </CardContent>
           </Card>
 
-          <Card>
+          <Card data-tour="settings-cancel">
             <CardHeader>
               <CardTitle>Cancelación</CardTitle>
             </CardHeader>
@@ -195,7 +195,7 @@ function SettingsForm({ initial }: { initial: BookingSettings }) {
             </CardContent>
           </Card>
 
-          <Card>
+          <Card data-tour="settings-terms">
             <CardHeader>
               <CardTitle>Términos y condiciones</CardTitle>
               <CardDescription>El cliente los acepta al reservar. Déjalo vacío si no aplica.</CardDescription>

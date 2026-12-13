@@ -208,7 +208,7 @@ export function Component() {
       />
 
       <div className="space-y-8">
-        <section className="space-y-3">
+        <section data-tour="members-list" className="space-y-3">
           <DataTable
             columns={memberColumns}
             data={members.data ?? []}
@@ -218,7 +218,7 @@ export function Component() {
           />
         </section>
 
-        <section className="space-y-3">
+        <section data-tour="members-invitations" className="space-y-3">
           <h2 className="flex items-center gap-2 text-lg font-semibold">
             <MailIcon className="size-4" aria-hidden /> Invitaciones pendientes
           </h2>

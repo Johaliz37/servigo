@@ -138,7 +138,7 @@ function BranchSponsors({ branch, branches }: { branch: BranchRow; branches: Bra
 
   return (
     <div className="max-w-3xl space-y-4">
-      <div className="flex items-center justify-between gap-4 rounded-lg border p-3">
+      <div data-tour="sponsors-toggle" className="flex items-center justify-between gap-4 rounded-lg border p-3">
         <div className="space-y-1">
           <Label htmlFor="show-sponsors">Mostrar sección de patrocinadores en {branch.name}</Label>
           <p className="text-sm text-muted-foreground">
@@ -154,7 +154,7 @@ function BranchSponsors({ branch, branches }: { branch: BranchRow; branches: Bra
       </div>
 
       <div className="flex justify-end">
-        <Button onClick={() => setEditing('new')}>
+        <Button data-tour="sponsors-add" onClick={() => setEditing('new')}>
           <PlusIcon aria-hidden /> Nuevo patrocinador
         </Button>
       </div>
