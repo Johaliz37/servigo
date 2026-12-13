@@ -116,7 +116,7 @@ function ProfileForm({ row }: { row: CompanyRow }) {
       <PageHeader title="Empresa" description="Datos de la empresa, ícono y cómo se ve tu sitio al compartirlo." />
       <Form {...form}>
         <form onSubmit={form.handleSubmit(submit)} className="max-w-3xl space-y-6" noValidate>
-          <Card>
+          <Card data-tour="company-data">
             <CardHeader>
               <CardTitle>Datos</CardTitle>
               <CardDescription>
@@ -225,7 +225,7 @@ function ProfileForm({ row }: { row: CompanyRow }) {
             </CardContent>
           </Card>
 
-          <Card>
+          <Card data-tour="company-share">
             <CardHeader>
               <CardTitle>Al compartir</CardTitle>
               <CardDescription>Título, descripción e imagen en buscadores, WhatsApp y redes.</CardDescription>

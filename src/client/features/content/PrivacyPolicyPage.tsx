@@ -93,7 +93,7 @@ function PrivacyForm({ record }: { record: CompanyRow }) {
           </Button>
         }
       />
-      <Alert className="mb-6">
+      <Alert data-tour="privacy-status" className="mb-6">
         <AlertTitle>{usingTemplate ? 'Estás usando la plantilla' : 'Usas un texto propio'}</AlertTitle>
         <AlertDescription>
           Tu empresa está en {REGIME_NAMES[regime]} (según su zona horaria), así que la plantilla sigue{' '}
@@ -117,7 +117,7 @@ function PrivacyForm({ record }: { record: CompanyRow }) {
           </AlertDescription>
         </Alert>
       )}
-      <div className="grid gap-6 xl:grid-cols-2">
+      <div data-tour="privacy-editor" className="grid gap-6 xl:grid-cols-2">
         <Card>
           <CardHeader>
             <CardTitle>Texto</CardTitle>

@@ -74,78 +74,84 @@ function Branches() {
           </Button>
         }
       />
-      {rows.length === 0 ? (
-        <EmptyState icon={BuildingIcon} title="Aún no hay sedes" />
-      ) : (
-        <SortableList
-          items={rows}
-          label={(b) => b.name}
-          disabled={reorder.isPending}
-          onReorder={(ids) => reorder.mutate(ids, { onError: (e) => toast.error(messageOf(e)) })}
-          renderItem={(branch, handle) => {
-            const lastActive = branch.is_active && activeCount === 1;
-            const cover = mediaUrl(branch.cover_image_path, 'thumb');
-            return (
-              <div className="flex items-center gap-3 rounded-lg border bg-card p-3" data-testid="branch-card">
-                {handle}
-                <div className="flex aspect-video w-14 shrink-0 items-center justify-center overflow-hidden rounded-md bg-muted sm:w-24">
-                  {cover ? (
-                    <img src={cover} alt="" className="size-full object-cover" />
-                  ) : (
-                    <BuildingIcon className="size-6 text-muted-foreground" aria-hidden />
-                  )}
-                </div>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate font-medium">{branch.name}</p>
-                  <p className="truncate text-sm text-muted-foreground">
-                    {[branch.city, branch.address].filter(Boolean).join(' · ') || `/${branch.slug}`}
-                  </p>
-                  <div className="mt-1 flex flex-wrap gap-1">
-                    {!branch.is_active && <Badge variant="secondary">Inactiva</Badge>}
-                    {branch.own_availability && <Badge variant="outline">Horario propio</Badge>}
-                    {branch.own_catalog && <Badge variant="outline">Catálogo propio</Badge>}
-                  </div>
-                </div>
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <span>
-                      <Switch
-                        checked={branch.is_active}
-                        disabled={lastActive || setActive.isPending}
-                        onCheckedChange={(v) => toggle(branch, v)}
-                        aria-label={`${branch.name} activa`}
-                      />
-                    </span>
-                  </TooltipTrigger>
-                  <TooltipContent>
-                    {lastActive ? 'Debe quedar al menos una sede activa' : branch.is_active ? 'Inactivar' : 'Activar'}
-                  </TooltipContent>
-                </Tooltip>
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" size="icon" aria-label={`Acciones de ${branch.name}`}>
-                      <MoreHorizontalIcon />
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end">
-                    <DropdownMenuItem onSelect={() => setEditing(branch)}>
-                      <PencilIcon aria-hidden /> Editar
-                    </DropdownMenuItem>
-                    {branch.own_catalog && (
-                      <DropdownMenuItem onSelect={() => navigate(`${branch.id}/catalogo`)}>
-                        <ListChecksIcon aria-hidden /> Catálogo de la sede
-                      </DropdownMenuItem>
+      <div data-tour="branches-list">
+        {rows.length === 0 ? (
+          <EmptyState icon={BuildingIcon} title="Aún no hay sedes" />
+        ) : (
+          <SortableList
+            items={rows}
+            label={(b) => b.name}
+            disabled={reorder.isPending}
+            onReorder={(ids) => reorder.mutate(ids, { onError: (e) => toast.error(messageOf(e)) })}
+            renderItem={(branch, handle) => {
+              const lastActive = branch.is_active && activeCount === 1;
+              const cover = mediaUrl(branch.cover_image_path, 'thumb');
+              return (
+                <div className="flex items-center gap-3 rounded-lg border bg-card p-3" data-testid="branch-card">
+                  {handle}
+                  <div className="flex aspect-video w-14 shrink-0 items-center justify-center overflow-hidden rounded-md bg-muted sm:w-24">
+                    {cover ? (
+                      <img src={cover} alt="" className="size-full object-cover" />
+                    ) : (
+                      <BuildingIcon className="size-6 text-muted-foreground" aria-hidden />
                     )}
-                    <DropdownMenuItem variant="destructive" disabled={lastActive} onSelect={() => setDeleting(branch)}>
-                      <Trash2Icon aria-hidden /> Borrar
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              </div>
-            );
-          }}
-        />
-      )}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate font-medium">{branch.name}</p>
+                    <p className="truncate text-sm text-muted-foreground">
+                      {[branch.city, branch.address].filter(Boolean).join(' · ') || `/${branch.slug}`}
+                    </p>
+                    <div className="mt-1 flex flex-wrap gap-1">
+                      {!branch.is_active && <Badge variant="secondary">Inactiva</Badge>}
+                      {branch.own_availability && <Badge variant="outline">Horario propio</Badge>}
+                      {branch.own_catalog && <Badge variant="outline">Catálogo propio</Badge>}
+                    </div>
+                  </div>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <span>
+                        <Switch
+                          checked={branch.is_active}
+                          disabled={lastActive || setActive.isPending}
+                          onCheckedChange={(v) => toggle(branch, v)}
+                          aria-label={`${branch.name} activa`}
+                        />
+                      </span>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                      {lastActive ? 'Debe quedar al menos una sede activa' : branch.is_active ? 'Inactivar' : 'Activar'}
+                    </TooltipContent>
+                  </Tooltip>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="ghost" size="icon" aria-label={`Acciones de ${branch.name}`}>
+                        <MoreHorizontalIcon />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                      <DropdownMenuItem onSelect={() => setEditing(branch)}>
+                        <PencilIcon aria-hidden /> Editar
+                      </DropdownMenuItem>
+                      {branch.own_catalog && (
+                        <DropdownMenuItem onSelect={() => navigate(`${branch.id}/catalogo`)}>
+                          <ListChecksIcon aria-hidden /> Catálogo de la sede
+                        </DropdownMenuItem>
+                      )}
+                      <DropdownMenuItem
+                        variant="destructive"
+                        disabled={lastActive}
+                        onSelect={() => setDeleting(branch)}
+                      >
+                        <Trash2Icon aria-hidden /> Borrar
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </div>
+              );
+            }}
+          />
+        )}
+      </div>
       <BranchSheet
         branch={editing === 'new' ? null : editing}
         open={editing !== null}

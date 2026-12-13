@@ -172,7 +172,12 @@ export function Component() {
         }
       />
 
-      <div role="tablist" aria-label="Vista" className="mb-4 flex gap-1 overflow-x-auto border-b">
+      <div
+        data-tour="bookings-tabs"
+        role="tablist"
+        aria-label="Vista"
+        className="mb-4 flex gap-1 overflow-x-auto border-b"
+      >
         {INBOX_TABS.map((t) => (
           <button
             key={t.id}
@@ -196,6 +201,7 @@ export function Component() {
       </div>
 
       <form
+        data-tour="bookings-filters"
         role="search"
         className="mb-4 grid gap-3 sm:grid-cols-2 2xl:grid-cols-[minmax(12rem,2fr)_repeat(3,minmax(9rem,1fr))_auto_auto]"
         onSubmit={(e) => {
@@ -411,7 +417,7 @@ function InboxTable({
   };
 
   return (
-    <div className="overflow-x-auto rounded-md border">
+    <div data-tour="bookings-table" className="overflow-x-auto rounded-md border">
       <Table>
         <TableHeader>
           <TableRow>

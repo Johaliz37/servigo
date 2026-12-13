@@ -1,4 +1,4 @@
-import { ChevronsUpDownIcon, ExternalLinkIcon, KeyRoundIcon, LogOutIcon } from 'lucide-react';
+import { ChevronsUpDownIcon, ExternalLinkIcon, HeartHandshakeIcon, KeyRoundIcon, LogOutIcon } from 'lucide-react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 import { ROLE_LABELS } from '@shared/permissions';
 import { Button } from '@client/components/ui/button';
@@ -40,6 +40,7 @@ import { ADMIN_NAV } from './nav';
 import { usePurgePublicOnSave } from './purge-public';
 import { useBookingsRealtime, usePendingCount } from '@client/features/bookings/realtime';
 import { RequireMember } from './RequireMember';
+import { GuideButton, OnboardingProvider, useOnboarding } from '@client/features/onboarding/Onboarding';
 
 const ALL = '__all__';
 
@@ -47,11 +48,15 @@ function BranchSelector() {
   const { branches, selectedId, select, loading } = useSelectedBranch();
   if (loading || branches.length === 0) return null;
   if (branches.length === 1) {
-    return <span className="truncate text-sm text-muted-foreground">Sede: {branches[0]?.name}</span>;
+    return (
+      <span data-tour="branch-selector" className="truncate text-sm text-muted-foreground">
+        Sede: {branches[0]?.name}
+      </span>
+    );
   }
   return (
     <Select value={selectedId ?? ALL} onValueChange={(v) => select(v === ALL ? null : v)}>
-      <SelectTrigger size="sm" className="w-48" aria-label="Sede">
+      <SelectTrigger size="sm" className="w-48" aria-label="Sede" data-tour="branch-selector">
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
@@ -106,6 +111,7 @@ function UserMenu() {
   const { role } = useMembership();
   const navigate = useNavigate();
   const shared = useCompany().isPanelDemo === true;
+  const { openWelcome } = useOnboarding();
   const email = session?.user.email ?? '';
 
   return (
@@ -134,6 +140,9 @@ function UserMenu() {
             <KeyRoundIcon aria-hidden /> Cambiar contraseña
           </DropdownMenuItem>
         )}
+        <DropdownMenuItem onSelect={openWelcome}>
+          <HeartHandshakeIcon aria-hidden /> Ver bienvenida
+        </DropdownMenuItem>
         <DropdownMenuItem
           onSelect={() => {
             void signOut().then(() => navigate('/admin/login', { replace: true }));
@@ -156,7 +165,7 @@ function AdminSidebar() {
       <SidebarHeader>
         <CompanyBrand />
       </SidebarHeader>
-      <SidebarContent>
+      <SidebarContent data-tour="admin-menu">
         {ADMIN_NAV.map((group) => {
           const items = group.items.filter((item) => can(item.action));
           if (items.length === 0) return null;
@@ -207,33 +216,36 @@ function AdminShell() {
   useBookingsRealtime();
   return (
     <BranchProvider>
-      <SidebarProvider>
-        <AdminSidebar />
-        <SidebarInset className="min-w-0">
-          <header className="sticky top-0 z-10 flex h-14 shrink-0 items-center gap-2 border-b bg-background/95 px-4 backdrop-blur print:hidden">
-            <SidebarTrigger className="-ml-1" />
-            <Separator orientation="vertical" className="mr-2 data-[orientation=vertical]:h-4" />
-            <BranchSelector />
-            {/* La demo del panel no tiene sitio público (fase 17, D35). */}
-            {!panelDemo && (
-              <div className="ml-auto">
-                <Button variant="outline" size="sm" asChild>
-                  <Link to="/" target="_blank" rel="noopener">
-                    <ExternalLinkIcon aria-hidden />
-                    <span className="hidden sm:inline">Ver sitio público</span>
-                    <span className="sr-only sm:hidden">Ver sitio público</span>
-                  </Link>
-                </Button>
+      <OnboardingProvider>
+        <SidebarProvider>
+          <AdminSidebar />
+          <SidebarInset className="min-w-0">
+            <header className="sticky top-0 z-10 flex h-14 shrink-0 items-center gap-2 border-b bg-background/95 px-4 backdrop-blur print:hidden">
+              <SidebarTrigger className="-ml-1" />
+              <Separator orientation="vertical" className="mr-2 data-[orientation=vertical]:h-4" />
+              <BranchSelector />
+              <div className="ml-auto flex items-center gap-2">
+                <GuideButton />
+                {/* La demo del panel no tiene sitio público (fase 17, D35). */}
+                {!panelDemo && (
+                  <Button variant="outline" size="sm" asChild>
+                    <Link to="/" target="_blank" rel="noopener">
+                      <ExternalLinkIcon aria-hidden />
+                      <span className="hidden sm:inline">Ver sitio público</span>
+                      <span className="sr-only sm:hidden">Ver sitio público</span>
+                    </Link>
+                  </Button>
+                )}
               </div>
-            )}
-          </header>
-          <DemoBanner />
-          <PanelDemoBanner />
-          <div className="flex-1 p-4 md:p-6">
-            <Outlet />
-          </div>
-        </SidebarInset>
-      </SidebarProvider>
+            </header>
+            <DemoBanner />
+            <PanelDemoBanner />
+            <div className="flex-1 p-4 md:p-6">
+              <Outlet />
+            </div>
+          </SidebarInset>
+        </SidebarProvider>
+      </OnboardingProvider>
     </BranchProvider>
   );
 }

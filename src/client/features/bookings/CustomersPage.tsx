@@ -108,6 +108,7 @@ export function Component() {
     <>
       <PageHeader title="Clientes" description="Se crean solos con cada reserva (por teléfono)." />
       <form
+        data-tour="customers-search"
         role="search"
         className="mb-4 flex max-w-md gap-2"
         onSubmit={(e) => {
@@ -134,7 +135,7 @@ export function Component() {
         </Button>
       </form>
 
-      <div className="overflow-x-auto rounded-md border">
+      <div data-tour="customers-table" className="overflow-x-auto rounded-md border">
         <Table>
           <TableHeader>
             <TableRow>

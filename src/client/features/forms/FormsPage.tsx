@@ -126,7 +126,7 @@ function FormsBuilder() {
 
       <div className="grid gap-6 lg:grid-cols-[14rem_minmax(0,1fr)] 2xl:grid-cols-[14rem_minmax(0,1fr)_minmax(0,24rem)]">
         {/* Alcance: generales o un servicio */}
-        <nav aria-label="Grupos de campos" className="lg:sticky lg:top-20 lg:self-start">
+        <nav data-tour="forms-groups" aria-label="Grupos de campos" className="lg:sticky lg:top-20 lg:self-start">
           <div className="lg:hidden">
             <Label htmlFor="forms-scope" className="mb-2">
               Campos de
@@ -168,7 +168,7 @@ function FormsBuilder() {
         </nav>
 
         {/* Constructor */}
-        <section aria-labelledby="builder-title" className="min-w-0 space-y-4">
+        <section data-tour="forms-builder" aria-labelledby="builder-title" className="min-w-0 space-y-4">
           <div className="flex flex-wrap items-end justify-between gap-2">
             <div>
               <h2 id="builder-title" className="text-lg font-semibold">
@@ -277,6 +277,7 @@ function FormsBuilder() {
 
         {/* Vista previa: lo que verá el cliente (mismo componente del sitio). */}
         <aside
+          data-tour="forms-preview"
           aria-label="Vista previa"
           className="lg:col-start-2 2xl:sticky 2xl:top-20 2xl:col-start-auto 2xl:self-start"
         >

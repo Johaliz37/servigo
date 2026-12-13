@@ -673,7 +673,11 @@ function CalendarView({
           {title}
         </p>
         <Select value={scope.type === 'branch' ? scope.branch.id : GENERAL} onValueChange={onScope}>
-          <SelectTrigger className="w-full max-w-56 sm:w-52" aria-label="Sede del calendario">
+          <SelectTrigger
+            className="w-full max-w-56 sm:w-52"
+            aria-label="Sede del calendario"
+            data-tour="calendar-scope"
+          >
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -732,6 +736,7 @@ function CalendarView({
       <div className="flex min-h-0 flex-1">
         {panelOpen && <aside className="hidden w-64 shrink-0 overflow-y-auto border-r md:block">{sidebar}</aside>}
         <div
+          data-tour="calendar-grid"
           className={cn(
             'sv-calendar min-w-0 flex-1 p-2 md:p-3',
             eventsQuery.isPending && 'opacity-60',

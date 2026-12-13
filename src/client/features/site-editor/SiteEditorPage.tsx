@@ -220,7 +220,7 @@ function SiteEditor({ source, site }: { source: DraftSource; site: PublicSite })
             </Button>
           ))}
         </div>
-        <div className="flex rounded-lg bg-muted p-0.5" role="group" aria-label="Dispositivo">
+        <div className="flex rounded-lg bg-muted p-0.5" role="group" aria-label="Dispositivo" data-tour="site-device">
           <Button
             size="sm"
             variant={device === 'desktop' ? 'default' : 'ghost'}
@@ -255,7 +255,7 @@ function SiteEditor({ source, site }: { source: DraftSource; site: PublicSite })
         <Button size="sm" variant="outline" disabled={!changed || save.isPending} onClick={() => setDiscardOpen(true)}>
           Descartar
         </Button>
-        <Button size="sm" disabled={!dirty || save.isPending} onClick={() => void publish()}>
+        <Button size="sm" data-tour="site-save" disabled={!dirty || save.isPending} onClick={() => void publish()}>
           {save.isPending ? 'Guardando…' : 'Guardar'}
         </Button>
       </div>
@@ -301,7 +301,10 @@ function SiteEditor({ source, site }: { source: DraftSource; site: PublicSite })
       )}
 
       <div className="grid min-h-0 flex-1 lg:grid-cols-[minmax(320px,400px)_minmax(0,1fr)]">
-        <aside className={cn('flex min-h-0 flex-col border-r bg-background', view === 'preview' && 'max-lg:hidden')}>
+        <aside
+          data-tour="site-panel"
+          className={cn('flex min-h-0 flex-col border-r bg-background', view === 'preview' && 'max-lg:hidden')}
+        >
           <Tabs defaultValue="brand" className="min-h-0 flex-1 gap-0">
             <TabsList
               variant="line"
@@ -337,6 +340,7 @@ function SiteEditor({ source, site }: { source: DraftSource; site: PublicSite })
         </aside>
 
         <section
+          data-tour="site-preview"
           aria-label="Vista previa"
           className={cn('flex min-h-0 flex-col gap-2 bg-muted/40 p-3 md:p-4', view === 'edit' && 'max-lg:hidden')}
         >

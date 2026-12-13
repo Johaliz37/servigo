@@ -136,7 +136,11 @@ export function Component() {
 
       {empty && <ShareCard />}
 
-      <section aria-label="Indicadores" className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+      <section
+        data-tour="dashboard-kpis"
+        aria-label="Indicadores"
+        className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-5"
+      >
         <Kpi
           label="Reservas"
           loading={kpis.isPending}
@@ -187,12 +191,12 @@ export function Component() {
         />
       </section>
 
-      <div className="mb-6 grid gap-4 lg:grid-cols-2">
+      <div data-tour="dashboard-today" className="mb-6 grid gap-4 lg:grid-cols-2">
         <ShortList kind="today" title="Próximas de hoy" branchId={selectedId} tz={tz} today={today} />
         <ShortList kind="pending" title="Pendientes por confirmar" branchId={selectedId} tz={tz} today={today} />
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div data-tour="dashboard-charts" className="grid gap-4 lg:grid-cols-2">
         <ChartCard
           title="Reservas en el tiempo"
           description={`Sin canceladas, por ${bucket === 'day' ? 'día' : bucket === 'week' ? 'semana' : 'mes'}`}
@@ -359,7 +363,7 @@ function RangeBar({
   onCustom: (r: DateRange) => void;
 }) {
   return (
-    <div className="mb-6 flex flex-wrap items-end gap-3">
+    <div data-tour="dashboard-range" className="mb-6 flex flex-wrap items-end gap-3">
       <div role="group" aria-label="Rango" className="inline-flex rounded-lg border p-0.5">
         {RANGE_PRESETS.map((p) => (
           <button
